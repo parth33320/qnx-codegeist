@@ -107,3 +107,23 @@ async def notify_forge_approval(
             return resp.status_code < 300
     except Exception:
         return False
+
+
+async def check_forge_issue_done(issue_key: Optional[str]) -> bool:
+    """Polls Forge webtrigger to see if the linked Jira issue was moved to Done via Rovo/Jira."""
+    webhook_url = os.environ.get("JIRA_WEBHOOK_URL", "").strip()
+    if not webhook_url or not issue_key or issue_key == "SYNCED":
+        return False
+
+    try:
+        async with httpx.AsyncClient(timeout=5.0) as client:
+            resp = await client.post(
+                webhook_url,
+                json={"event": "QNX_CHECK_STATUS", "issueKey": issue_key},
+            )
+            if resp.status_code >= 300:
+                return False
+            data = resp.json()
+            return bool(isinstance(data, dict) and data.get("done"))
+    except Exception:
+        return False

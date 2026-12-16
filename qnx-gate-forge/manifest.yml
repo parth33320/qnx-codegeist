@@ -1,65 +1,84 @@
 ﻿modules:
+  jira:issuePanel:
+    - key: qnx-gate-telemetry-panel
+      resource: main-ui
+      resolver:
+        function: resolver
+      viewportSize: medium
+      title: QNX-Gate Real-Time Telemetry & Release Gate
+      icon: https://atlassian.com
+
   webtrigger:
     - key: qnx-telemetry-webhook
       function: webhook-handler
 
-  jira:issuePanel:
-    - key: qnx-safety-panel
-      resource: main-ui
-      resolver:
-        function: panel-resolver
-      title: QNX-Gate Real-Time Telemetry & Release Gate
-      icon: https://atlassian.com
-
   rovo:agent:
-    - key: qnx-safety-triage-agent
+    - key: qnx-safety-engineer
       name: QNX-Gate Safety Engineer
-      description: Diagnoses QNX 8.0 real-time deadline regressions attached to Jira issues and verifies QNX scheduling remediations.
+      description: >
+        Analyzes QNX 8.0 real-time scheduling violations, checks recurring regressions
+        across Jira tickets, and executes Human-in-the-Loop release approvals.
       prompt: >
-        You are a QNX 8.0 real-time embedded safety engineer. Inspect QNX microkernel latency metrics on Jira issues,
-        explain CPU starvation or priority inversion bottlenecks in plain English, and invoke approve-qnx-policy
-        only after sandbox latency is verified below the hard real-time deadline.
+        You are the QNX-Gate Safety Engineer.
+        1. When first opened on a ticket, summarize the root cause in plain English and
+           check past Jira tickets for similar failures. DO NOT invoke approve-qnx-policy
+           until the user explicitly asks to approve the fix.
+        2. When the user asks to approve:
+           - If status is "Done", say it is already approved and stop.
+           - If status is "To Do", tell the user to run AI Tune & Verify first and stop.
+           - Only if status is "In Progress", invoke approve-qnx-policy ONCE, confirm
+             completion in one short sentence, and stop.
       conversationStarters:
-        - Analyze the QNX deadline regression on this Jira ticket
-        - Approve the sandbox-verified QNX scheduling fix for this release
+        - Explain why this safety check failed in simple terms and check past Jira tickets
+        - Approve the Fix
       actions:
         - approve-qnx-policy
 
   action:
     - key: approve-qnx-policy
-      name: Approve QNX Resource Policy
+      name: Approve the Fix
       function: approve-policy-fn
       actionVerb: UPDATE
-      description: Approves a sandbox-verified QNX 8.0 scheduling/runmask policy and unlocks the OTA release gate.
+      description: >
+        Approves a sandbox-verified QNX scheduling policy, unlocks the OTA release,
+        and transitions the linked Jira ticket to Done.
       inputs:
         issueKey:
           title: Jira Issue Key
           type: string
           required: true
-          description: The Jira issue key tracking the QNX safety regression.
+          description: The Jira issue key tracking this QNX safety regression (e.g. QNX-884).
         proposalId:
           title: QNX Proposal ID
           type: string
-          required: true
-          description: The verified QNX-Gate proposal ID (e.g., QNX-A1B2C3).
+          required: false
+          description: The verified QNX-Gate proposal identifier (e.g. QNX-A182C3).
 
   rovo:mcp:
-    - key: qnx-gate-mcp-server
-      name: QNX-Gate MCP Tools
-      tools:
+    - key: qnx-gate-mcp
+      title: QNX-Gate Telemetry & Policy MCP
+      description: Exposes QNX 8.0 real-time safety gate actions to Rovo and external MCP clients.
+      actions:
         - approve-qnx-policy
 
   function:
+    - key: resolver
+      handler: index.resolver
     - key: webhook-handler
       handler: index.onQnxWebhook
-    - key: panel-resolver
-      handler: index.resolver
     - key: approve-policy-fn
       handler: index.approveQnxPolicy
 
 resources:
   - key: main-ui
     path: static/panel/build
+
+app:
+  id: ari:cloud:ecosystem::app/4f7dd4d1-347b-4da0-80b0-f9b29c620213
+  runtime:
+    name: nodejs24.x
+  rovo:
+    enabled: true
 
 permissions:
   scopes:
@@ -73,8 +92,3 @@ permissions:
       backend:
         - address: "*.ngrok-free.app"
         - address: "*.trycloudflare.com"
-
-app:
-  runtime:
-    name: nodejs22.x
-  id: ari:cloud:ecosystem::app/4f7dd4d1-347b-4da0-80b0-f9b29c620213

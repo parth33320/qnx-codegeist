@@ -63,6 +63,28 @@ async function transitionIssueToStatus(issueKey, targetPattern, categoryKey, com
 export async function onQnxWebhook(req) {
   const payload = JSON.parse(req.body || "{}");
 
+  // Outbound poll from local QNX dashboard -> check if Rovo/Jira moved ticket to Done
+  if (payload.event === "QNX_CHECK_STATUS" && payload.issueKey) {
+    const issueRes = await api.asApp().requestJira(route`/rest/api/3/issue/${payload.issueKey}?fields=status`, {
+      method: "GET",
+      headers: { Accept: "application/json" },
+    });
+    if (!issueRes.ok) {
+      return { statusCode: 200, body: JSON.stringify({ done: false, status: "UNKNOWN" }) };
+    }
+    const issueData = await issueRes.json();
+    const statusName = issueData.fields?.status?.name || "Unknown";
+    const categoryKey = (issueData.fields?.status?.statusCategory?.key || "").toLowerCase();
+    return {
+      statusCode: 200,
+      body: JSON.stringify({
+        issueKey: payload.issueKey,
+        status: statusName,
+        done: categoryKey === "done",
+      }),
+    };
+  }
+
   // Step 3 AI Tune & Sandbox Verify -> move Jira ticket to In Progress
   if (payload.event === "QNX_POLICY_VERIFIED" && payload.issueKey) {
     const afterNote = payload.after_latency_us ? ` (Sandbox latency: ${payload.after_latency_us} µs)` : "";
@@ -140,6 +162,35 @@ export async function onQnxWebhook(req) {
 }
 
 export async function approveQnxPolicy({ issueKey, proposalId }) {
+  if (!issueKey) {
+    return { approved: false, error: "Missing Jira issueKey." };
+  }
+
+  const issueRes = await api.asApp().requestJira(route`/rest/api/3/issue/${issueKey}?fields=status`, {
+    method: "GET",
+    headers: { Accept: "application/json" },
+  });
+  if (issueRes.ok) {
+    const issueData = await issueRes.json();
+    const statusName = issueData.fields?.status?.name || "Unknown";
+    const categoryKey = (issueData.fields?.status?.statusCategory?.key || "").toLowerCase();
+
+    if (categoryKey === "done") {
+      return {
+        approved: false,
+        status: statusName,
+        message: `Blocked: ${issueKey} is already Done—no duplicate approval needed.`,
+      };
+    }
+    if (categoryKey !== "indeterminate") {
+      return {
+        approved: false,
+        status: statusName,
+        message: `Blocked: ${issueKey} is still in "${statusName}". Run AI Tune & Verify (In Progress) before approving.`,
+      };
+    }
+  }
+
   const qnxHostUrl = process.env.QNX_GATE_PUBLIC_URL;
   if (qnxHostUrl && proposalId) {
     await api.fetch(`${qnxHostUrl.replace(/\/$/, "")}/api/hitl/approve`, {
@@ -149,14 +200,12 @@ export async function approveQnxPolicy({ issueKey, proposalId }) {
     });
   }
 
-  if (issueKey) {
-    await transitionIssueToStatus(
-      issueKey,
-      /^done$|complete|resolve|close/i,
-      "done",
-      `✅ QNX-Gate Policy (${proposalId || "VERIFIED"}) approved via Rovo/Jira. Issue moved to Done and OTA release unlocked.`
-    );
-  }
+  await transitionIssueToStatus(
+    issueKey,
+    /^done$|complete|resolve|close/i,
+    "done",
+    `✅ QNX-Gate Policy (${proposalId || "VERIFIED"}) approved via Rovo/Jira. Issue moved to Done and OTA release unlocked.`
+  );
   return { approved: true, status: "Done", issueKey, proposalId };
 }
 

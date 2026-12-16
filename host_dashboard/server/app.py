@@ -31,7 +31,12 @@ from host_dashboard.server.optimizer import (
     analyze_telemetry,
     generate_ai_fix,
 )
-from host_dashboard.server.forge_bridge import notify_forge_webhook, notify_forge_in_progress, notify_forge_approval
+from host_dashboard.server.forge_bridge import (
+    notify_forge_webhook,
+    notify_forge_in_progress,
+    notify_forge_approval,
+    check_forge_issue_done,
+)
 from host_dashboard.server.audit_store import (
     save_proposal_trace,
     mark_proposal_approved,
@@ -114,7 +119,7 @@ def dashboard():
 
 
 @app.get("/api/telemetry")
-def get_telemetry(profile: str = "automotive"):
+async def get_telemetry(profile: str = "automotive"):
     st = _get_profile_state(profile)
     live = run_qnx_probe(deadline_us=st["deadline_us"], contender_name=st["contenders"][0]["name"])
     if live:
@@ -158,6 +163,16 @@ def get_telemetry(profile: str = "automotive"):
     report["recall_risk_usd"] = st["recall_risk_usd"]
     report["twin_kind"] = st["twin_kind"]
     report["qnx_live"] = live is not None
+
+    # Outbound sync: if Rovo/Jira moved the ticket to Done, auto-approve locally
+    if st.get("awaiting_hitl") and st.get("jira_issue_key") and st.get("pending_proposal_id"):
+        if await check_forge_issue_done(st["jira_issue_key"]):
+            from pydantic import BaseModel
+            class HitlDecision(BaseModel):
+                proposal_id: str
+                approved_by: str = "rovo-jira"
+            await approve_hitl(HitlDecision(proposal_id=st["pending_proposal_id"], approved_by="rovo-jira"))
+
     return report
 
 
@@ -176,7 +191,7 @@ async def inject_chaos(req: ChaosRequest):
         {"pid": 209, "name": sec[0], "cpu_pct": 68.0, "priority": 22, "runmask": "0x01", "fault_mode": "priority_inversion"},
         {"pid": 215, "name": sec[-1], "cpu_pct": 54.5, "priority": 20, "runmask": "0x01", "fault_mode": "mem_stream"},
     ]
-    report = get_telemetry(req.profile)
+    report = await get_telemetry(req.profile)
     issue_key = await notify_forge_webhook(report)
     if issue_key:
         st["jira_issue_key"] = issue_key
@@ -186,14 +201,14 @@ async def inject_chaos(req: ChaosRequest):
 
 
 @app.post("/api/reset")
-def reset_demo(req: ChaosRequest):
+async def reset_demo(req: ChaosRequest):
     """Start over: stop the bad update on QNX and forget this scenario's fault and waiting fixes.
     The History (audit log) is kept."""
     key = req.profile if req.profile in PROFILES else "automotive"
     stop_qnx_chaos()
     _STATE.pop(key, None)
     _drop_pending(key)
-    return get_telemetry(key)
+    return await get_telemetry(key)
 
 
 def _drop_pending(profile: str) -> None:
@@ -227,14 +242,14 @@ async def inject_blind_random_stress(req: ChaosRequest):
     start_qnx_chaos(priority=contenders[0]["priority"], seconds=120, mode=st.get("workload_mode", "cpu_burn"))
     st["max_latency_us"] = int(st["deadline_us"] * random.uniform(2.2, 4.6))
     st["contenders"] = contenders
-    report = get_telemetry(req.profile)
+    report = await get_telemetry(req.profile)
     report["blind_test_id"] = blind_id
     return report
 
 
 @app.post("/api/optimize")
 async def run_closed_loop_optimize(req: OptimizeRequest):
-    before = get_telemetry(req.profile)
+    before = await get_telemetry(req.profile)
     fix = await generate_ai_fix(before, ai_mode=req.ai_mode)
     attempts = fix.pop("attempts", [])
     verified_latency = int(fix.pop("verified_latency_us", int(before["deadline_us"] * 0.14)))
@@ -251,6 +266,7 @@ async def run_closed_loop_optimize(req: OptimizeRequest):
             "fix": fix,
             "verified_latency_us": verified_latency,
         }
+        st["pending_proposal_id"] = proposal_id
 
     save_proposal_trace(
         proposal_id=proposal_id,
@@ -352,7 +368,7 @@ async def approve_hitl(req: ApproveRequest):
         profile=prop["profile"],
         after_latency_us=prop["verified_latency_us"],
     )
-    report = get_telemetry(prop["profile"])
+    report = await get_telemetry(prop["profile"])
     report["jira_issue_key"] = jira_issue_key
     report["jira_transitioned_done"] = jira_done
     return report
