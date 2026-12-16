@@ -56,9 +56,8 @@
 
   rovo:mcp:
     - key: qnx-gate-mcp
-      title: QNX-Gate Telemetry & Policy MCP
-      description: Exposes QNX 8.0 real-time safety gate actions to Rovo and external MCP clients.
-      actions:
+      name: QNX-Gate Telemetry & Policy MCP
+      tools:
         - approve-qnx-policy
 
   function:
@@ -78,7 +77,14 @@ app:
   runtime:
     name: nodejs24.x
   rovo:
-    enabled: true
+    tag: qnx-gate
+    description: Real-time QNX 8.0 safety gatekeeper and Rovo release approval assistant for Jira.
+    keywords:
+      - qnx
+      - rtos
+      - safety
+      - devops
+      - automotive
 
 permissions:
   scopes:
