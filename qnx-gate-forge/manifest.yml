@@ -67,6 +67,8 @@ permissions:
     - write:jira-work
     - storage:app
   external:
+    scripts:
+      - "https://unpkg.com"
     fetch:
       backend:
         - address: "*.ngrok-free.app"

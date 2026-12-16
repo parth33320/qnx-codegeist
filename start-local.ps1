@@ -26,10 +26,18 @@ function Find-First([string[]]$Paths) {
     return $null
 }
 
+function Get-QnxKeyArgs {
+    foreach ($k in @("$HOME\.ssh\id_ed25519", "$HOME\.ssh\qnx_vm_ed25519")) {
+        if (Test-Path $k) { return @("-i", $k) }
+    }
+    return @()
+}
+
 function Test-QnxSsh([int]$Port) {
     $ErrorActionPreference = "Continue"
+    $keyArgs = Get-QnxKeyArgs
     $out = & ssh -c aes128-ctr -m hmac-sha2-256 -o BatchMode=yes -o ConnectTimeout=3 -o StrictHostKeyChecking=no `
-        -o UserKnownHostsFile=/dev/null -o LogLevel=QUIET -p $Port root@127.0.0.1 "uname -sr" 2>$null
+        -o UserKnownHostsFile=/dev/null -o LogLevel=QUIET @keyArgs -p $Port root@127.0.0.1 "uname -sr" 2>$null
     return ($LASTEXITCODE -eq 0 -and "$out" -match "QNX")
 }
 
@@ -47,7 +55,7 @@ function Start-QnxVm([string]$Name, [int]$Port, [string]$Disk, [string]$DiskForm
     if (-not $qemu) { $qemu = "C:\Program Files\qemu\qemu-system-x86_64.exe" }
     if (-not (Test-Path $qemu)) { Write-Warning "QEMU not found (winget install SoftwareFreedomConservancy.QEMU)."; return $false }
     $vmArgs = @(
-        "-smp", "4", "-m", "1G", "-cpu", "max",
+        "-machine", "pc", "-smp", "4", "-m", "1G", "-cpu", "max",
         "-kernel", "`"$QnxImage`"",
         "-netdev", "user,id=net0,hostfwd=tcp:127.0.0.1:${Port}-:22",
         "-device", "virtio-net-pci,netdev=net0",
@@ -63,9 +71,13 @@ Write-Host "=== QNX-Gate Local Launcher ===" -ForegroundColor Cyan
 
 $live = $false
 if (-not $Demo) {
-    $vmDir = Join-Path $env:USERPROFILE "qnx-vm\output"
-    if (-not $QnxImage) { $QnxImage = Find-First @("$vmDir\ifs.bin", "$vmDir\ifs-x86_64.bin") }
-    if (-not $DiskImage) { $DiskImage = Find-First @("$vmDir\disk-qemu.vmdk", "$vmDir\disk-x86_64.vmdk") }
+    $vmDirs = @("C:\qnx-qemu-vm\output", (Join-Path $env:USERPROFILE "qnx-vm\output"), (Join-Path $env:USERPROFILE "qnx-qemu-vm\output"))
+    if (-not $QnxImage) {
+        $QnxImage = Find-First ($vmDirs | ForEach-Object { @("$_\ifs.bin", "$_\ifs-x86_64.bin") })
+    }
+    if (-not $DiskImage) {
+        $DiskImage = Find-First ($vmDirs | ForEach-Object { @("$_\disk-qemu.vmdk", "$_\disk-x86_64.vmdk") })
+    }
 
     # --- Prod QNX VM (port 2222) ---
     if (Test-QnxSsh $ProdPort) {

@@ -31,7 +31,7 @@ from host_dashboard.server.optimizer import (
     analyze_telemetry,
     generate_ai_fix,
 )
-from host_dashboard.server.forge_bridge import notify_forge_webhook, notify_forge_approval
+from host_dashboard.server.forge_bridge import notify_forge_webhook, notify_forge_in_progress, notify_forge_approval
 from host_dashboard.server.audit_store import (
     save_proposal_trace,
     mark_proposal_approved,
@@ -273,8 +273,19 @@ async def run_closed_loop_optimize(req: OptimizeRequest):
         "attempts": attempts,
         "fix": fix,
     }
+    jira_issue_key = st.get("jira_issue_key")
+    jira_in_progress = False
+    if sandbox_verified and jira_issue_key:
+        jira_in_progress = await notify_forge_in_progress(
+            issue_key=jira_issue_key,
+            proposal_id=proposal_id,
+            profile=st["profile"],
+            after_latency_us=verified_latency,
+        )
+    resp["jira_issue_key"] = jira_issue_key
+    resp["jira_in_progress"] = jira_in_progress
     if sandbox_verified:
-        _PROPOSALS[proposal_id]["opt"] = resp  # full result, so the page can show it again after a refresh
+        _PROPOSALS[proposal_id]["opt"] = resp
     return resp
 
 

@@ -3,10 +3,29 @@ import Resolver from "@forge/resolver";
 
 const resolverDef = new Resolver();
 
-async function transitionIssueToDone(issueKey, commentText) {
+async function resolveProjectKey(preferredKey) {
+  const check = await api.asApp().requestJira(route`/rest/api/3/project/${preferredKey}`, {
+    method: "GET",
+    headers: { Accept: "application/json" },
+  });
+  if (check.ok) return preferredKey;
+
+  const listRes = await api.asApp().requestJira(route`/rest/api/3/project/search?maxResults=1`, {
+    method: "GET",
+    headers: { Accept: "application/json" },
+  });
+  if (listRes.ok) {
+    const data = await listRes.json();
+    if (data.values && data.values.length > 0) {
+      return data.values[0].key;
+    }
+  }
+  return preferredKey;
+}
+
+async function transitionIssueToStatus(issueKey, targetPattern, categoryKey, commentText) {
   if (!issueKey) return false;
 
-  // 1. Discover available transitions for this Jira issue and move it to Done
   const transRes = await api.asApp().requestJira(route`/rest/api/3/issue/${issueKey}/transitions`, {
     method: "GET",
     headers: { Accept: "application/json" },
@@ -14,21 +33,19 @@ async function transitionIssueToDone(issueKey, commentText) {
   if (transRes.ok) {
     const transData = await transRes.json();
     const transitions = transData.transitions || [];
-    const doneTransition =
-      transitions.find((t) => /^done$/i.test(t.name || "")) ||
-      transitions.find((t) => (t.to?.statusCategory?.key || "").toLowerCase() === "done") ||
-      transitions.find((t) => /done|complete|resolve|close/i.test(t.name || ""));
+    const matched =
+      transitions.find((t) => targetPattern.test(t.name || "")) ||
+      transitions.find((t) => (t.to?.statusCategory?.key || "").toLowerCase() === categoryKey);
 
-    if (doneTransition) {
+    if (matched) {
       await api.asApp().requestJira(route`/rest/api/3/issue/${issueKey}/transitions`, {
         method: "POST",
         headers: { Accept: "application/json", "Content-Type": "application/json" },
-        body: JSON.stringify({ transition: { id: doneTransition.id } }),
+        body: JSON.stringify({ transition: { id: matched.id } }),
       });
     }
   }
 
-  // 2. Append audit comment confirming HITL sign-off and verified latency
   await api.asApp().requestJira(route`/rest/api/3/issue/${issueKey}/comment`, {
     method: "POST",
     headers: { Accept: "application/json", "Content-Type": "application/json" },
@@ -46,11 +63,28 @@ async function transitionIssueToDone(issueKey, commentText) {
 export async function onQnxWebhook(req) {
   const payload = JSON.parse(req.body || "{}");
 
+  // Step 3 AI Tune & Sandbox Verify -> move Jira ticket to In Progress
+  if (payload.event === "QNX_POLICY_VERIFIED" && payload.issueKey) {
+    const afterNote = payload.after_latency_us ? ` (Sandbox latency: ${payload.after_latency_us} µs)` : "";
+    await transitionIssueToStatus(
+      payload.issueKey,
+      /in progress|progress|review/i,
+      "indeterminate",
+      `🔧 QNX-Gate AI Policy (${payload.proposalId || "VERIFIED"}) passed sandbox verification${afterNote}. Moved to In Progress awaiting HITL approval.`
+    );
+    return {
+      statusCode: 200,
+      body: JSON.stringify({ transitioned: true, status: "In Progress", issueKey: payload.issueKey }),
+    };
+  }
+
   // Step 4 HITL Approval callback -> move Jira ticket to Done
   if (payload.event === "QNX_POLICY_APPROVED" && payload.issueKey) {
     const afterNote = payload.after_latency_us ? ` (Verified latency: ${payload.after_latency_us} µs)` : "";
-    await transitionIssueToDone(
+    await transitionIssueToStatus(
       payload.issueKey,
+      /^done$|complete|resolve|close/i,
+      "done",
       `✅ QNX-Gate Policy (${payload.proposalId || "VERIFIED"}) approved via HITL Gate${afterNote}. Issue moved to Done and OTA release unlocked.`
     );
     return {
@@ -60,7 +94,7 @@ export async function onQnxWebhook(req) {
   }
 
   // Step 2 Regression Alert -> create new Jira Bug ticket
-  const projectKey = process.env.JIRA_PROJECT_KEY || "QNX";
+  const projectKey = await resolveProjectKey(process.env.JIRA_PROJECT_KEY || "QNX");
   const safetyProc = payload.metrics?.safety_proc || payload.safety_proc || "safety_cluster";
   const maxLatency = payload.metrics?.max_latency_us ?? payload.max_latency_us ?? 49600;
   const deadlineUs = payload.metrics?.deadline_us ?? payload.deadline_us ?? 16000;
@@ -116,8 +150,10 @@ export async function approveQnxPolicy({ issueKey, proposalId }) {
   }
 
   if (issueKey) {
-    await transitionIssueToDone(
+    await transitionIssueToStatus(
       issueKey,
+      /^done$|complete|resolve|close/i,
+      "done",
       `✅ QNX-Gate Policy (${proposalId || "VERIFIED"}) approved via Rovo/Jira. Issue moved to Done and OTA release unlocked.`
     );
   }

@@ -57,6 +57,32 @@ async def notify_forge_webhook(telemetry: Dict[str, Any]) -> Optional[str]:
         return None
 
 
+async def notify_forge_in_progress(
+    issue_key: Optional[str],
+    proposal_id: str,
+    profile: str,
+    after_latency_us: int,
+) -> bool:
+    """Notifies Forge webtrigger on Step 3 AI Tune & Verify to move the Jira issue to In Progress."""
+    webhook_url = os.environ.get("JIRA_WEBHOOK_URL", "").strip()
+    if not webhook_url or not issue_key or issue_key == "SYNCED":
+        return False
+
+    payload = {
+        "event": "QNX_POLICY_VERIFIED",
+        "issueKey": issue_key,
+        "proposalId": proposal_id,
+        "profile": profile,
+        "after_latency_us": int(after_latency_us),
+    }
+    try:
+        async with httpx.AsyncClient(timeout=8.0) as client:
+            resp = await client.post(webhook_url, json=payload)
+            return resp.status_code < 300
+    except Exception:
+        return False
+
+
 async def notify_forge_approval(
     issue_key: Optional[str],
     proposal_id: str,
