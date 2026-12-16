@@ -165,13 +165,10 @@ async def get_telemetry(profile: str = "automotive"):
     report["qnx_live"] = live is not None
 
     # Outbound sync: if Rovo/Jira moved the ticket to Done, auto-approve locally
-    if st.get("awaiting_hitl") and st.get("jira_issue_key") and st.get("pending_proposal_id"):
+    pending_pid = st.get("pending_proposal_id")
+    if pending_pid and pending_pid in _PROPOSALS and st.get("jira_issue_key"):
         if await check_forge_issue_done(st["jira_issue_key"]):
-            from pydantic import BaseModel
-            class HitlDecision(BaseModel):
-                proposal_id: str
-                approved_by: str = "rovo-jira"
-            await approve_hitl(HitlDecision(proposal_id=st["pending_proposal_id"], approved_by="rovo-jira"))
+            await approve_hitl(ApproveRequest(proposal_id=pending_pid))
 
     return report
 
@@ -361,6 +358,7 @@ async def approve_hitl(req: ApproveRequest):
         _PROPOSALS.pop(other, None)
         mark_proposal_closed(other, "replaced")
 
+    st.pop("pending_proposal_id", None)
     jira_issue_key = st.pop("jira_issue_key", None)
     jira_done = await notify_forge_approval(
         issue_key=jira_issue_key,
