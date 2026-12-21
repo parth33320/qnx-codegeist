@@ -1,0 +1,50 @@
+/* QNX-Gate issue panel. Uses Jira's design tokens (light and dark), with fallbacks. */
+:root {
+  --text: var(--ds-text, #172b4d);
+  --subtle: var(--ds-text-subtle, #44546f);
+  --border: var(--ds-border, #dcdfe4);
+  --surface: var(--ds-surface-sunken, #f7f8f9);
+  --bad: var(--ds-text-danger, #ae2e24);
+  --bad-bg: var(--ds-background-danger, #ffeceb);
+  --ok: var(--ds-text-success, #216e4e);
+  --ok-bg: var(--ds-background-success, #dcfff1);
+  --wait: var(--ds-text-warning, #a54800);
+  --wait-bg: var(--ds-background-warning, #fff7d6);
+  --bar-bad: var(--ds-background-danger-bold, #c9372c);
+  --bar-ok: var(--ds-background-success-bold, #1f845a);
+}
+html[data-color-mode="dark"] {
+  --text: var(--ds-text, #b6c2cf); --subtle: var(--ds-text-subtle, #9fadbc); --border: var(--ds-border, #38414a);
+  --surface: var(--ds-surface-sunken, #161a1d); --bad: var(--ds-text-danger, #fd9891); --bad-bg: var(--ds-background-danger, #42221f);
+  --ok: var(--ds-text-success, #7ee2b8); --ok-bg: var(--ds-background-success, #1c3329); --wait: var(--ds-text-warning, #f5cd47);
+  --wait-bg: var(--ds-background-warning, #332e1b);
+}
+* { box-sizing: border-box; }
+body { margin: 0; padding: 4px 2px 8px; color: var(--text); background: transparent;
+  font: 14px/1.45 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", sans-serif; }
+.empty { color: var(--subtle); margin: 4px 0; }
+.top { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 10px; }
+.badge { font-size: 12px; font-weight: 700; letter-spacing: .03em; padding: 3px 8px; border-radius: 4px; }
+.badge.bad { color: var(--bad); background: var(--bad-bg); }
+.badge.ok { color: var(--ok); background: var(--ok-bg); }
+.badge.wait { color: var(--wait); background: var(--wait-bg); }
+.status { font-size: 12px; color: var(--subtle); }
+.tag { font-size: 11px; color: var(--subtle); border: 1px solid var(--border); border-radius: 4px; padding: 1px 6px; }
+.warn { color: var(--bad); background: var(--bad-bg); border-left: 4px solid var(--bar-bad); border-radius: 4px; padding: 8px 10px; margin-bottom: 10px; font-size: 13px; }
+.card { background: var(--surface); border: 1px solid var(--border); border-radius: 6px; padding: 10px 12px; margin-bottom: 10px; }
+.section-title { font-size: 12px; color: var(--subtle); margin-bottom: 8px; }
+.bar-row + .bar-row { margin-top: 10px; }
+.bar-head { display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap; font-size: 13px; margin-bottom: 4px; }
+.bar-value { font-weight: 700; font-variant-numeric: tabular-nums; }
+.bar-value.bad { color: var(--bad); } .bar-value.ok { color: var(--ok); }
+.track { position: relative; height: 10px; border-radius: 5px; background: var(--border); overflow: visible; }
+.fill { height: 100%; border-radius: 5px; }
+.fill.bad { background: var(--bar-bad); } .fill.ok { background: var(--bar-ok); }
+.limit { position: absolute; top: -4px; bottom: -4px; width: 0; border-left: 2px dashed var(--text); }
+.facts { display: grid; grid-template-columns: max-content 1fr; gap: 4px 12px; margin: 0 0 10px; font-size: 13px; }
+.facts dt { color: var(--subtle); } .facts dd { margin: 0; font-weight: 600; overflow-wrap: anywhere; }
+.steps { display: flex; gap: 6px; list-style: none; padding: 0; margin: 0 0 8px; font-size: 12px; }
+.steps li { flex: 1; text-align: center; padding: 5px 4px; border-radius: 4px; border: 1px solid var(--border); color: var(--subtle); }
+.steps li.done { color: var(--ok); border-color: var(--ok); }
+.steps li.now { color: var(--text); border-color: var(--text); font-weight: 700; }
+.next { margin: 0; font-size: 13px; color: var(--subtle); }

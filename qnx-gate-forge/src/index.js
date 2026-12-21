@@ -157,6 +157,12 @@ export async function onQnxWebhook(req) {
   // Step 3 AI Tune & Sandbox Verify -> move Jira ticket to In Progress
   if (payload.event === "QNX_POLICY_VERIFIED" && payload.issueKey) {
     await setFlagged(payload.issueKey, false); // the fix is tested now: remove the red flag from a blocked drag
+    // Remembered for the issue panel: the sandbox result of the fix waiting for approval.
+    await kvs.set(`verified:${payload.issueKey}`, {
+      proposalId: payload.proposalId || null,
+      after_latency_us: Number(payload.after_latency_us) || null,
+      at: Date.now(),
+    });
     const afterNote = payload.after_latency_us ? ` (Sandbox latency: ${payload.after_latency_us} µs)` : "";
     const alreadyInProgress = (await getStatusCategory(payload.issueKey)) === "indeterminate";
     await transitionIssueToStatus(
@@ -459,6 +465,31 @@ export async function createSampleIncident() {
 resolverDef.define("getTelemetry", async ({ context }) => {
   const issueKey = context.extension.issue.key;
   return (await kvs.get(`telemetry:${issueKey}`)) || null;
+});
+
+// Everything the issue panel shows, in one call: the QNX numbers saved when the ticket was created,
+// the live Jira status, the sandbox result of the AI fix, and the last drag the safety gate blocked.
+resolverDef.define("getPanelData", async ({ context }) => {
+  const issueKey = context?.extension?.issue?.key;
+  if (!issueKey) return { found: false };
+  const [telemetry, verified, events, statusRes] = await Promise.all([
+    kvs.get(`telemetry:${issueKey}`),
+    kvs.get(`verified:${issueKey}`),
+    kvs.get("guard:events"),
+    api.asApp().requestJira(route`/rest/api/3/issue/${issueKey}?fields=status`, {
+      method: "GET",
+      headers: { Accept: "application/json" },
+    }),
+  ]);
+  let status = null;
+  let statusCategory = null;
+  if (statusRes.ok) {
+    const data = await statusRes.json();
+    status = data.fields?.status?.name || null;
+    statusCategory = (data.fields?.status?.statusCategory?.key || "").toLowerCase() || null;
+  }
+  const lastBlocked = (events || []).filter((e) => e.issueKey === issueKey).slice(-1)[0] || null;
+  return { found: true, issueKey, telemetry: telemetry || null, verified: verified || null, status, statusCategory, lastBlocked };
 });
 
 export const resolver = resolverDef.getDefinitions();
