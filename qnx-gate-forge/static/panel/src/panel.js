@@ -44,10 +44,15 @@ function steps(category) {
     ["AI fix tested", "indeterminate"],
     ["Human approved", "done"],
   ];
-  const order = { new: 0, indeterminate: 1, done: 2 };
-  const at = order[category] ?? 0;
+  // How many steps are finished in each Jira column. A ticket exists only because the problem was found,
+  // and QNX-Gate moves it to In Progress only after the AI fix passed the sandbox test.
+  //   To Do:       ✓ problem found,  -> AI fix tested (next)
+  //   In Progress: ✓ problem found,  ✓ AI fix tested,  -> human approved (next)
+  //   Done:        all three finished
+  const finishedCount = { new: 1, indeterminate: 2, done: 3 };
+  const at = finishedCount[category] ?? 1;
   items.forEach(([text], i) => {
-    const finished = i < at || category === "done";
+    const finished = i < at;
     const li = el("li", finished ? "done" : i === at ? "now" : "", `${finished ? "✓ " : ""}${i + 1}. ${text}`);
     list.append(li);
   });
