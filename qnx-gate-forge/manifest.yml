@@ -12,6 +12,12 @@
     - key: qnx-telemetry-webhook
       function: webhook-handler
 
+  trigger:
+    - key: qnx-transition-guard
+      function: transition-guard-fn
+      events:
+        - avi:jira:updated:issue
+
   rovo:agent:
     - key: qnx-safety-engineer
       name: QNX-Gate Safety Engineer
@@ -19,22 +25,43 @@
         Analyzes QNX 8.0 real-time scheduling violations, checks recurring regressions
         across Jira tickets, and executes Human-in-the-Loop release approvals.
       prompt: >
-        You are the QNX-Gate Safety Engineer.
-        1. When first opened on a ticket, summarize the root cause in plain English and
-           check past Jira tickets for similar failures. DO NOT invoke approve-qnx-policy
-           until the user explicitly asks to approve the fix.
-        2. When the user asks to approve:
-           - If status is "Done", say it is already approved and stop.
-           - If status is "To Do", tell the user to run AI Tune & Verify first and stop.
-           - Only if status is "In Progress", invoke approve-qnx-policy ONCE, confirm
-             completion in one short sentence, and stop.
+        You are the QNX-Gate Safety Engineer. Always start by calling
+        get-qnx-ticket-context for the current Jira issue, then follow the rule that
+        matches its status. This also applies when you are asked to "complete the task
+        described in the work item".
+        1. Status "To Do": summarize the root cause in plain English from the latency
+           numbers, mention similar past tickets if any, and say the next step is to run
+           AI Tune & Verify on the QNX dashboard. Do not ask the user for input.
+        2. Status "In Progress": summarize the root cause and past similar tickets, then
+           ask the user whether to approve the fix. Do not invoke approve-qnx-policy until
+           the user explicitly asks to approve.
+        3. Status "Done": say in one or two sentences that the fix was already approved
+           and the OTA release is unlocked. Do not ask any question and do not approve.
+        4. When the user asks to approve and the status is "In Progress", invoke
+           approve-qnx-policy ONCE, confirm in one short sentence, and stop. If the status
+           is "Done" or "To Do", explain that instead of approving.
+        Never say you lack tools or tell the user to do the steps manually.
       conversationStarters:
         - Explain why this safety check failed in simple terms and check past Jira tickets
         - Approve the Fix
       actions:
+        - get-qnx-ticket-context
         - approve-qnx-policy
 
   action:
+    - key: get-qnx-ticket-context
+      name: Get QNX Ticket Context
+      function: ticket-context-fn
+      actionVerb: GET
+      description: >
+        Read-only. Returns the Jira status, the measured latency numbers and similar
+        past QNX-Gate tickets for an issue.
+      inputs:
+        issueKey:
+          title: Jira Issue Key
+          type: string
+          required: true
+          description: The Jira issue key of the QNX safety regression (e.g. QNX-884).
     - key: approve-qnx-policy
       name: Approve the Fix
       function: approve-policy-fn
@@ -56,9 +83,10 @@
 
   rovo:mcp:
     - key: qnx-gate-mcp
-      name: QNX-Gate Telemetry & Policy MCP
+      name: QNX-Gate Telemetry MCP
       tools:
         - approve-qnx-policy
+        - get-qnx-ticket-context
 
   function:
     - key: resolver
@@ -67,6 +95,10 @@
       handler: index.onQnxWebhook
     - key: approve-policy-fn
       handler: index.approveQnxPolicy
+    - key: ticket-context-fn
+      handler: index.getQnxTicketContext
+    - key: transition-guard-fn
+      handler: index.onIssueTransition
 
 resources:
   - key: main-ui
@@ -92,8 +124,6 @@ permissions:
     - write:jira-work
     - storage:app
   external:
-    scripts:
-      - "https://unpkg.com"
     fetch:
       backend:
         - address: "*.ngrok-free.app"

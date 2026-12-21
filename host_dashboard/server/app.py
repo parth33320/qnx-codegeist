@@ -2,6 +2,8 @@
 app.py - FastAPI host controller for QNX-Gate.
 Bridges QNX 8.0 QEMU telemetry, multi-process sandbox verification, SQLite audit logs, and HITL approval.
 """
+import asyncio
+import json
 import os
 import random
 import uuid
@@ -13,6 +15,8 @@ from pydantic import BaseModel
 
 
 def _load_dotenv() -> None:
+    if os.environ.get("QNX_GATE_SKIP_DOTENV") == "1":  # tests: never pick up the real Jira webtrigger or API keys
+        return
     env_path = Path(__file__).resolve().parents[2] / ".env"
     if env_path.exists():
         for line in env_path.read_text(encoding="utf-8").splitlines():
@@ -36,6 +40,7 @@ from host_dashboard.server.forge_bridge import (
     notify_forge_in_progress,
     notify_forge_approval,
     check_forge_issue_done,
+    fetch_forge_issue_status,
 )
 from host_dashboard.server.audit_store import (
     save_proposal_trace,
@@ -67,6 +72,38 @@ def _deploy_programs_to_qnx() -> None:
 
 _STATE: Dict[str, Dict[str, Any]] = {}
 _PROPOSALS: Dict[str, Dict[str, Any]] = {}
+_EVENTS: Dict[str, Dict[str, Any]] = {}  # Jira-driven changes the page has not picked up yet
+_STATE_PATH = Path(os.environ.get("QNX_GATE_STATE_FILE") or Path(__file__).resolve().parents[2] / ".qnx_state.json")
+_last_saved = ""
+
+
+def _save_state() -> None:
+    """Keeps waiting fixes and the linked Jira ticket across a server restart."""
+    global _last_saved
+    try:
+        blob = json.dumps({"state": _STATE, "proposals": _PROPOSALS, "events": _EVENTS}, default=str)
+        if blob != _last_saved:
+            tmp = _STATE_PATH.with_suffix(".tmp")
+            tmp.write_text(blob, encoding="utf-8")
+            tmp.replace(_STATE_PATH)
+            _last_saved = blob
+    except Exception as exc:  # never let bookkeeping break the demo
+        print(f"[QNX-Gate] Could not save state: {exc}")
+
+
+def _load_state() -> None:
+    try:
+        if _STATE_PATH.exists():
+            data = json.loads(_STATE_PATH.read_text(encoding="utf-8"))
+            _STATE.update(data.get("state", {}))
+            _PROPOSALS.update(data.get("proposals", {}))
+            _EVENTS.update(data.get("events", {}))
+            print(f"[QNX-Gate] Restored {len(_PROPOSALS)} waiting fix(es) and {len(_STATE)} profile(s) from {_STATE_PATH.name}")
+    except Exception as exc:
+        print(f"[QNX-Gate] Could not load saved state: {exc}")
+
+
+_load_state()
 
 
 def _get_profile_state(profile: str) -> Dict[str, Any]:
@@ -164,13 +201,84 @@ async def get_telemetry(profile: str = "automotive"):
     report["twin_kind"] = st["twin_kind"]
     report["qnx_live"] = live is not None
 
-    # Outbound sync: if Rovo/Jira moved the ticket to Done, auto-approve locally
-    pending_pid = st.get("pending_proposal_id")
-    if pending_pid and pending_pid in _PROPOSALS and st.get("jira_issue_key"):
-        if await check_forge_issue_done(st["jira_issue_key"]):
-            await approve_hitl(ApproveRequest(proposal_id=pending_pid))
-
     return report
+
+
+async def _jira_sync_once(profile: str) -> Dict[str, Any]:
+    """Mirrors the Jira board column onto the dashboard.
+    In Progress (dragged from To Do): the AI fix is run here, ending at the approval step.
+    Done: the waiting fix is approved here too. To Do: the waiting fix is withdrawn (step 3 must be redone)."""
+    st = _get_profile_state(profile)
+    key = st.get("jira_issue_key")
+    out: Dict[str, Any] = {"jira_issue_key": key, "jira_status": None, "category": None, "action": None}
+    info = await fetch_forge_issue_status(key)
+    if not info:
+        return out
+    out["jira_status"], out["category"] = info["status"], info["category"]
+    st["jira_status"] = info["status"]
+    waiting = [pid for pid, p in _PROPOSALS.items() if p.get("profile") == st["profile"]]
+    prev_category = st.get("jira_last_category")
+    st["jira_last_category"] = info["category"]
+    if (
+        info["category"] == "indeterminate"
+        and prev_category != "indeterminate"
+        and not waiting
+        and st.get("fault_injected")
+        and not st.get("auto_fix_running")
+    ):
+        # The ticket was just dragged into In Progress: do what "Let AI find a fix" does.
+        st["auto_fix_running"] = True
+        try:
+            resp = await run_closed_loop_optimize(OptimizeRequest(profile=st["profile"], ai_mode="hybrid"))
+        finally:
+            st["auto_fix_running"] = False
+        out["action"] = "ai_fix"
+        out["optimize"] = resp
+    elif info["category"] == "done" and waiting:
+        pid = st.get("pending_proposal_id")
+        if pid not in _PROPOSALS:
+            pid = waiting[-1]
+        st["jira_issue_key"] = None  # Jira is already Done: do not send a second Done transition back
+        res = await approve_hitl(ApproveRequest(proposal_id=pid))
+        out["action"] = "approved" if res.get("status") != "ERROR" else None
+    elif info["category"] == "done" and prev_category != "done" and st.get("fault_injected"):
+        out["action"] = "done_without_fix"  # Jira says Done but no tested fix is waiting: nothing is applied
+    elif info["category"] == "new" and waiting:
+        for pid in waiting:
+            _PROPOSALS.pop(pid, None)
+            mark_proposal_closed(pid, "rejected")
+        st.pop("pending_proposal_id", None)
+        out["action"] = "withdrawn"
+    return out
+
+
+async def _jira_sync_loop() -> None:
+    """Runs on the server, so the dashboard follows Jira even with no browser tab open."""
+    while True:
+        try:
+            for key in list(_STATE):
+                if _STATE[key].get("jira_issue_key"):
+                    out = await _jira_sync_once(key)
+                    if out.get("action"):
+                        _EVENTS[key] = out
+            _save_state()
+        except Exception as exc:
+            print(f"[QNX-Gate] Jira sync error: {exc}")
+        await asyncio.sleep(float(os.environ.get("QNX_GATE_JIRA_POLL_SECONDS", "5")))
+
+
+@app.on_event("startup")
+async def _start_jira_sync() -> None:
+    if os.environ.get("JIRA_WEBHOOK_URL", "").strip() and os.environ.get("QNX_GATE_DISABLE_JIRA_LOOP") != "1":
+        asyncio.create_task(_jira_sync_loop())
+
+
+@app.get("/api/jira-sync")
+def jira_sync(profile: str = "automotive"):
+    """What the page needs to show: the newest Jira-driven change (returned once), plus the ticket status."""
+    st = _get_profile_state(profile)
+    ev = _EVENTS.pop(st["profile"], None)
+    return ev or {"jira_issue_key": st.get("jira_issue_key"), "jira_status": st.get("jira_status"), "action": None}
 
 
 @app.post("/api/chaos/inject")

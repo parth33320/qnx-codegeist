@@ -127,3 +127,25 @@ async def check_forge_issue_done(issue_key: Optional[str]) -> bool:
             return bool(isinstance(data, dict) and data.get("done"))
     except Exception:
         return False
+
+
+async def fetch_forge_issue_status(issue_key: Optional[str]) -> Optional[Dict[str, Any]]:
+    """Returns {"status": name, "category": "new"|"indeterminate"|"done"} for the linked Jira issue, or None."""
+    webhook_url = os.environ.get("JIRA_WEBHOOK_URL", "").strip()
+    if not webhook_url or not issue_key or issue_key == "SYNCED":
+        return None
+    try:
+        async with httpx.AsyncClient(timeout=5.0) as client:
+            resp = await client.post(webhook_url, json={"event": "QNX_CHECK_STATUS", "issueKey": issue_key})
+            if resp.status_code >= 300:
+                return None
+            data = resp.json()
+            if not isinstance(data, dict) or data.get("status") in (None, "UNKNOWN"):
+                return None
+            category = str(data.get("category") or "").lower()
+            if not category:
+                name = str(data.get("status", "")).lower()
+                category = "done" if data.get("done") else ("new" if name in ("to do", "todo", "open", "backlog") else "indeterminate")
+            return {"status": data.get("status"), "category": category}
+    except Exception:
+        return None

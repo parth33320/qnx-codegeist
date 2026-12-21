@@ -1,4 +1,5 @@
 """Slice 11: live QNX numbers reach the dashboard unchanged (no invented values in live mode)."""
+import asyncio
 import pytest
 
 from host_dashboard.server import app as app_module
@@ -65,7 +66,7 @@ def _fresh_state(monkeypatch, stdout):
 
 def test_live_telemetry_uses_only_real_numbers(monkeypatch):
     _fresh_state(monkeypatch, FAULT_STDOUT)
-    rep = app_module.get_telemetry("automotive")
+    rep = asyncio.run(app_module.get_telemetry("automotive"))
     assert rep["qnx_live"] is True
     assert rep["max_latency_us"] == 93419
     assert rep["misses"] == 30
@@ -81,13 +82,13 @@ def test_live_telemetry_drops_invented_secondary_contenders(monkeypatch):
     _fresh_state(monkeypatch, FAULT_STDOUT)
     st = app_module._get_profile_state("automotive")
     st["contenders"].append({"pid": 215, "name": "fake", "cpu_pct": 54.5, "priority": 20, "runmask": "0x01"})
-    rep = app_module.get_telemetry("automotive")
+    rep = asyncio.run(app_module.get_telemetry("automotive"))
     assert [c["pid"] for c in rep["contenders"]] == [4103]
 
 
 def test_live_telemetry_with_no_contender_shows_not_running(monkeypatch):
     _fresh_state(monkeypatch, HEALTHY_STDOUT)
-    rep = app_module.get_telemetry("automotive")
+    rep = asyncio.run(app_module.get_telemetry("automotive"))
     assert rep["violation"] is False
     assert rep["contenders"][0]["pid"] == 0
     assert rep["contenders"][0]["cpu_pct"] == 0.0
@@ -96,7 +97,7 @@ def test_live_telemetry_with_no_contender_shows_not_running(monkeypatch):
 def test_demo_mode_still_fills_every_kpi(monkeypatch):
     monkeypatch.setattr(app_module, "_STATE", {})
     monkeypatch.setattr(app_module, "run_qnx_probe", lambda **k: None)
-    rep = app_module.get_telemetry("medical")
+    rep = asyncio.run(app_module.get_telemetry("medical"))
     assert rep["qnx_live"] is False
     assert rep["aps_headroom_pct"] is not None
     assert rep["inversion_events"] is not None
@@ -114,7 +115,7 @@ def test_live_badge_uses_qnx_own_version_answer(monkeypatch):
     res = parse_qnx_probe_output(out)
     assert res["qnx_version"] == "8.0.0"
     _fresh_state(monkeypatch, out)
-    rep = app_module.get_telemetry("automotive")
+    rep = asyncio.run(app_module.get_telemetry("automotive"))
     assert rep["qnx_version"] == "8.0.0"
     assert rep["qnx_uname"].startswith("QNX ")
 
@@ -127,7 +128,7 @@ def test_per_check_times_from_qnx_reach_the_dashboard(monkeypatch):
     res = parse_qnx_probe_output(out)
     assert res["samples_us"] == times
     _fresh_state(monkeypatch, out)
-    rep = app_module.get_telemetry("automotive")
+    rep = asyncio.run(app_module.get_telemetry("automotive"))
     assert rep["samples_us"] == times
 
 

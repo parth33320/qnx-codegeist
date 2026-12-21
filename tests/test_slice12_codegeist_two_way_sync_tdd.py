@@ -63,7 +63,7 @@ def test_forge_manifest_and_guard_rules():
     assert "keywords:" in manifest
     assert "tools:" in manifest
     assert "Approve the Fix" in manifest
-    assert 'Only if status is "In Progress"' in manifest
+    assert 'Status "In Progress"' in manifest and 'Status "Done"' in manifest
 
     # Legacy keys absent
     assert "enabled: true" not in manifest
@@ -130,20 +130,19 @@ def test_api_rovo_approval_auto_closes_local_gate():
         st_auto = _STATE["automotive"]
         assert st_auto.get("pending_proposal_id") == proposal_id
 
-        # Step 4a: GET /api/telemetry polls -> still In Progress
-        tel_res1 = client.get("/api/telemetry", params={"profile": "automotive"})
-        assert tel_res1.status_code == 200
-        tel_json1 = tel_res1.json()
-        assert tel_json1.get("awaiting_hitl") is True or tel_json1.get("status") == "BLOCKED"
+        # Step 4a: the server-side Jira sync sees In Progress -> nothing changes, the fix keeps waiting
+        import asyncio
+        from host_dashboard.server import app as app_module
+        out1 = asyncio.run(app_module._jira_sync_once("automotive"))
+        assert out1["action"] is None
+        assert _STATE["automotive"].get("pending_proposal_id") == proposal_id
 
         # Step 4b: Flip mock to Done (simulating Rovo approval) -> auto-approves locally
         ticket_state["done"] = True
-        tel_res2 = client.get("/api/telemetry", params={"profile": "automotive"})
-        assert tel_res2.status_code == 200
-        tel_json2 = tel_res2.json()
-
-        # Verify auto-approval happened
-        assert "SAFE" in str(tel_json2).upper() or "APPROVED" in str(tel_json2).upper() or tel_json2.get("awaiting_hitl") is False
+        out2 = asyncio.run(app_module._jira_sync_once("automotive"))
+        assert out2["action"] == "approved"
+        tel_json2 = client.get("/api/telemetry", params={"profile": "automotive"}).json()
+        assert tel_json2.get("status") == "APPROVED"
 
         # Verify pending_proposal_id cleared
         st_auto2 = _STATE["automotive"]

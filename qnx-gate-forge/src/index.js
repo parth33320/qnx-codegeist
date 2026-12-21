@@ -1,4 +1,5 @@
-import api, { route, storage } from "@forge/api";
+import api, { route } from "@forge/api";
+import { kvs } from "@forge/kvs";
 import Resolver from "@forge/resolver";
 
 const resolverDef = new Resolver();
@@ -23,13 +24,24 @@ async function resolveProjectKey(preferredKey) {
   return preferredKey;
 }
 
-async function transitionIssueToStatus(issueKey, targetPattern, categoryKey, commentText) {
-  if (!issueKey) return false;
-
-  const transRes = await api.asApp().requestJira(route`/rest/api/3/issue/${issueKey}/transitions`, {
+async function getStatusCategory(issueKey) {
+  const res = await api.asApp().requestJira(route`/rest/api/3/issue/${issueKey}?fields=status`, {
     method: "GET",
     headers: { Accept: "application/json" },
   });
+  if (!res.ok) return "";
+  const data = await res.json();
+  return (data.fields?.status?.statusCategory?.key || "").toLowerCase();
+}
+async function transitionIssueToStatus(issueKey, targetPattern, categoryKey, commentText, skipTransition = false) {
+  if (!issueKey) return false;
+
+  const transRes = skipTransition
+    ? { ok: false }
+    : await api.asApp().requestJira(route`/rest/api/3/issue/${issueKey}/transitions`, {
+        method: "GET",
+        headers: { Accept: "application/json" },
+      });
   if (transRes.ok) {
     const transData = await transRes.json();
     const transitions = transData.transitions || [];
@@ -80,6 +92,7 @@ export async function onQnxWebhook(req) {
       body: JSON.stringify({
         issueKey: payload.issueKey,
         status: statusName,
+        category: categoryKey,
         done: categoryKey === "done",
       }),
     };
@@ -88,11 +101,13 @@ export async function onQnxWebhook(req) {
   // Step 3 AI Tune & Sandbox Verify -> move Jira ticket to In Progress
   if (payload.event === "QNX_POLICY_VERIFIED" && payload.issueKey) {
     const afterNote = payload.after_latency_us ? ` (Sandbox latency: ${payload.after_latency_us} µs)` : "";
+    const alreadyInProgress = (await getStatusCategory(payload.issueKey)) === "indeterminate";
     await transitionIssueToStatus(
       payload.issueKey,
       /in progress|progress|review/i,
       "indeterminate",
-      `🔧 QNX-Gate AI Policy (${payload.proposalId || "VERIFIED"}) passed sandbox verification${afterNote}. Moved to In Progress awaiting HITL approval.`
+      `🔧 QNX-Gate AI Policy (${payload.proposalId || "VERIFIED"}) passed sandbox verification${afterNote}. ${alreadyInProgress ? "Awaiting HITL approval." : "Moved to In Progress awaiting HITL approval."}`,
+      alreadyInProgress
     );
     return {
       statusCode: 200,
@@ -115,7 +130,10 @@ export async function onQnxWebhook(req) {
     };
   }
 
-  // Step 2 Regression Alert -> create new Jira Bug ticket
+  // Step 2 Regression Alert -> create new Jira Bug ticket (only for this exact event, never for an empty or unknown call)
+  if (payload.event !== "QNX_SAFETY_REGRESSION") {
+    return { statusCode: 400, body: JSON.stringify({ error: "Unknown or incomplete event; no ticket created." }) };
+  }
   const projectKey = await resolveProjectKey(process.env.JIRA_PROJECT_KEY || "QNX");
   const safetyProc = payload.metrics?.safety_proc || payload.safety_proc || "safety_cluster";
   const maxLatency = payload.metrics?.max_latency_us ?? payload.max_latency_us ?? 49600;
@@ -156,7 +174,7 @@ export async function onQnxWebhook(req) {
 
   const created = await res.json();
   if (created.key) {
-    await storage.set(`telemetry:${created.key}`, payload);
+    await kvs.set(`telemetry:${created.key}`, payload);
   }
   return { statusCode: 200, body: JSON.stringify({ issueKey: created.key || "CREATED" }) };
 }
@@ -193,11 +211,15 @@ export async function approveQnxPolicy({ issueKey, proposalId }) {
 
   const qnxHostUrl = process.env.QNX_GATE_PUBLIC_URL;
   if (qnxHostUrl && proposalId) {
-    await api.fetch(`${qnxHostUrl.replace(/\/$/, "")}/api/hitl/approve`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ proposal_id: proposalId }),
-    });
+    try {
+      await api.fetch(`${qnxHostUrl.replace(/\/$/, "")}/api/hitl/approve`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ proposal_id: proposalId }),
+      });
+    } catch (e) {
+      // The dashboard also notices the Done status by itself, so this push is only a shortcut.
+    }
   }
 
   await transitionIssueToStatus(
@@ -209,9 +231,97 @@ export async function approveQnxPolicy({ issueKey, proposalId }) {
   return { approved: true, status: "Done", issueKey, proposalId };
 }
 
+export async function getQnxTicketContext({ issueKey }) {
+  if (!issueKey) return { error: "Missing Jira issueKey." };
+  const issueRes = await api.asApp().requestJira(route`/rest/api/3/issue/${issueKey}?fields=status,summary,description`, {
+    method: "GET",
+    headers: { Accept: "application/json" },
+  });
+  if (!issueRes.ok) return { issueKey, error: `Could not read ${issueKey}.` };
+  const issue = await issueRes.json();
+  const status = issue.fields?.status?.name || "Unknown";
+  const category = (issue.fields?.status?.statusCategory?.key || "").toLowerCase();
+  const nextStep =
+    category === "done"
+      ? "Already approved and Done. Do not ask for input or approve again."
+      : category === "indeterminate"
+        ? "Sandbox-verified and awaiting human approval. Ask whether to approve."
+        : "Not verified yet. Run AI Tune & Verify on the QNX dashboard first.";
+  const telemetry = (await kvs.get(`telemetry:${issueKey}`)) || null;
+  let similar = [];
+  const searchRes = await api.asApp().requestJira(route`/rest/api/3/search/jql`, {
+    method: "POST",
+    headers: { Accept: "application/json", "Content-Type": "application/json" },
+    body: JSON.stringify({
+      jql: `summary ~ "QNX-Gate" AND key != "${issueKey}" ORDER BY created DESC`,
+      maxResults: 5,
+      fields: ["summary", "status"],
+    }),
+  });
+  if (searchRes.ok) {
+    const found = await searchRes.json();
+    similar = (found.issues || []).map((i) => ({ key: i.key, summary: i.fields?.summary, status: i.fields?.status?.name }));
+  }
+  return { issueKey, status, statusCategory: category, nextStep, summary: issue.fields?.summary, telemetry, similarPastTickets: similar };
+}
+// Board guard: a QNX-Gate ticket may not jump from To Do straight to Done (no tested fix),
+// and may not leave Done (the fix is already live). Illegal drags are moved back with a comment.
+async function statusCategoryById(statusId) {
+  const res = await api.asApp().requestJira(route`/rest/api/3/status/${statusId}`, {
+    method: "GET",
+    headers: { Accept: "application/json" },
+  });
+  if (!res.ok) return "";
+  const data = await res.json();
+  return (data.statusCategory?.key || "").toLowerCase();
+}
+async function addComment(issueKey, text) {
+  await api.asApp().requestJira(route`/rest/api/3/issue/${issueKey}/comment`, {
+    method: "POST",
+    headers: { Accept: "application/json", "Content-Type": "application/json" },
+    body: JSON.stringify({
+      body: { type: "doc", version: 1, content: [{ type: "paragraph", content: [{ type: "text", text }] }] },
+    }),
+  });
+}
+export async function onIssueTransition(event) {
+  const issueKey = event?.issue?.key;
+  const summary = event?.issue?.fields?.summary || "";
+  const change = (event?.changelog?.items || []).find((i) => i.field === "status" || i.fieldId === "status");
+  if (!issueKey || !change || !summary.startsWith("[QNX-Gate]")) return;
+  const guardKey = `guard:${issueKey}`;
+  const guard = await kvs.get(guardKey);
+  if (guard && Date.now() - guard < 60000) {
+    await kvs.delete(guardKey); // this event is our own move-back
+    return;
+  }
+  const fromCat = await statusCategoryById(change.from);
+  const toCat = await statusCategoryById(change.to);
+  let reason = "";
+  if (fromCat === "done") {
+    reason = "it is already Done: the approved fix is live and the OTA release is unlocked. Start a new incident instead.";
+  } else if (fromCat === "new" && toCat === "done") {
+    reason = "no sandbox-verified fix exists yet. Move it to In Progress (AI Tune & Verify) and approve the fix first.";
+  }
+  if (!reason) return;
+  const transRes = await api.asApp().requestJira(route`/rest/api/3/issue/${issueKey}/transitions`, {
+    method: "GET",
+    headers: { Accept: "application/json" },
+  });
+  if (!transRes.ok) return;
+  const back = ((await transRes.json()).transitions || []).find((t) => String(t.to?.id) === String(change.from));
+  if (!back) return;
+  await kvs.set(guardKey, Date.now());
+  await api.asApp().requestJira(route`/rest/api/3/issue/${issueKey}/transitions`, {
+    method: "POST",
+    headers: { Accept: "application/json", "Content-Type": "application/json" },
+    body: JSON.stringify({ transition: { id: back.id } }),
+  });
+  await addComment(issueKey, `QNX-Gate safety gate: moved back to "${change.fromString}" because ${reason}`);
+}
 resolverDef.define("getTelemetry", async ({ context }) => {
   const issueKey = context.extension.issue.key;
-  return (await storage.get(`telemetry:${issueKey}`)) || null;
+  return (await kvs.get(`telemetry:${issueKey}`)) || null;
 });
 
 export const resolver = resolverDef.getDefinitions();

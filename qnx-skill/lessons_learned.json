@@ -1,7 +1,47 @@
 [
-  "When contender CPU is 95.4% on 0x01, latency reached 21600us (> 16000us); stronger core isolation required.",
-  "When contender CPU is 95.4% on 0x01, latency reached 6750us (> 5000us); stronger core isolation required.",
-  "When contender CPU is 95.4% on 0x01, latency reached 2700us (> 2000us); stronger core isolation required.",
-  "When contender CPU is 95.4% on 0x01, latency reached 5400us (> 4000us); stronger core isolation required.",
-  "When contender CPU is 95.4% on 0x01, latency reached 4050us (> 3000us); stronger core isolation required."
+  {
+    "id": "automotive:same_core",
+    "profile": "automotive",
+    "failure_type": "same_core",
+    "evidence_count": 3,
+    "min_load_pct": 87.3,
+    "worst_overrun_pct": 45,
+    "rule": "[Automotive SDV Cockpit & ADAS] Keeping a contender on safety core 0 (cpu_runmask 0x01) fails when it uses 87.3% CPU or more: pin it to another core (cpu_runmask 0x02 or 0x04) on the first try."
+  },
+  {
+    "id": "medical:same_core",
+    "profile": "medical",
+    "failure_type": "same_core",
+    "evidence_count": 1,
+    "min_load_pct": 95.4,
+    "worst_overrun_pct": 35,
+    "rule": "[ICU Ventilator Control Loop] Keeping a contender on safety core 0 (cpu_runmask 0x01) fails when it uses 95.4% CPU or more: pin it to another core (cpu_runmask 0x02 or 0x04) on the first try."
+  },
+  {
+    "id": "robotics:same_core",
+    "profile": "robotics",
+    "failure_type": "same_core",
+    "evidence_count": 1,
+    "min_load_pct": 95.4,
+    "worst_overrun_pct": 35,
+    "rule": "[Factory Robot Collision Stop] Keeping a contender on safety core 0 (cpu_runmask 0x01) fails when it uses 95.4% CPU or more: pin it to another core (cpu_runmask 0x02 or 0x04) on the first try."
+  },
+  {
+    "id": "aerospace:same_core",
+    "profile": "aerospace",
+    "failure_type": "same_core",
+    "evidence_count": 1,
+    "min_load_pct": 95.4,
+    "worst_overrun_pct": 35,
+    "rule": "[Avionics Flight Control Bus] Keeping a contender on safety core 0 (cpu_runmask 0x01) fails when it uses 95.4% CPU or more: pin it to another core (cpu_runmask 0x02 or 0x04) on the first try."
+  },
+  {
+    "id": "energy:same_core",
+    "profile": "energy",
+    "failure_type": "same_core",
+    "evidence_count": 1,
+    "min_load_pct": 95.4,
+    "worst_overrun_pct": 35,
+    "rule": "[Smart Grid Substation Breaker] Keeping a contender on safety core 0 (cpu_runmask 0x01) fails when it uses 95.4% CPU or more: pin it to another core (cpu_runmask 0x02 or 0x04) on the first try."
+  }
 ]

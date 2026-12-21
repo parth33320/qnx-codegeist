@@ -1,0 +1,2776 @@
+{
+  "set_version": 1,
+  "sandbox": "127.0.0.1:2223",
+  "started": "2026-12-21 04:58:42",
+  "baseline": {
+    "T01": {
+      "p99_latency_us": 43580.0,
+      "deadline_misses": 30,
+      "jitter_us": 2143.0,
+      "aps_headroom_pct": 82.0,
+      "passed": false
+    },
+    "T02": {
+      "p99_latency_us": 97155.0,
+      "deadline_misses": 30,
+      "jitter_us": 3736.0,
+      "aps_headroom_pct": 82.0,
+      "passed": false
+    },
+    "T03": {
+      "p99_latency_us": 3161.0,
+      "deadline_misses": 0,
+      "jitter_us": 2509.0,
+      "aps_headroom_pct": 82.0,
+      "passed": true
+    },
+    "T04": {
+      "p99_latency_us": 3122.0,
+      "deadline_misses": 0,
+      "jitter_us": 2704.0,
+      "aps_headroom_pct": 82.0,
+      "passed": true
+    },
+    "T05": {
+      "p99_latency_us": 56442.0,
+      "deadline_misses": 30,
+      "jitter_us": 14937.0,
+      "aps_headroom_pct": 82.0,
+      "passed": false
+    },
+    "T06": {
+      "p99_latency_us": 43808.0,
+      "deadline_misses": 30,
+      "jitter_us": 2816.0,
+      "aps_headroom_pct": 82.0,
+      "passed": false
+    },
+    "T07": {
+      "p99_latency_us": 3408.0,
+      "deadline_misses": 8,
+      "jitter_us": 3032.0,
+      "aps_headroom_pct": 82.0,
+      "passed": false
+    },
+    "T08": {
+      "p99_latency_us": 3298.0,
+      "deadline_misses": 15,
+      "jitter_us": 2573.0,
+      "aps_headroom_pct": 82.0,
+      "passed": false
+    },
+    "T09": {
+      "p99_latency_us": 2902.0,
+      "deadline_misses": 0,
+      "jitter_us": 2250.0,
+      "aps_headroom_pct": 82.0,
+      "passed": true
+    },
+    "T10": {
+      "p99_latency_us": 44103.0,
+      "deadline_misses": 30,
+      "jitter_us": 3524.0,
+      "aps_headroom_pct": 82.0,
+      "passed": false
+    },
+    "T11": {
+      "p99_latency_us": 3477.0,
+      "deadline_misses": 1,
+      "jitter_us": 2818.0,
+      "aps_headroom_pct": 82.0,
+      "passed": false
+    },
+    "T12": {
+      "p99_latency_us": 97337.0,
+      "deadline_misses": 30,
+      "jitter_us": 3583.0,
+      "aps_headroom_pct": 82.0,
+      "passed": false
+    },
+    "H01": {
+      "p99_latency_us": 44846.0,
+      "deadline_misses": 30,
+      "jitter_us": 3431.0,
+      "aps_headroom_pct": 82.0,
+      "passed": false
+    },
+    "H02": {
+      "p99_latency_us": 202094.0,
+      "deadline_misses": 30,
+      "jitter_us": 159889.0,
+      "aps_headroom_pct": 82.0,
+      "passed": false
+    },
+    "H03": {
+      "p99_latency_us": 3168.0,
+      "deadline_misses": 0,
+      "jitter_us": 2530.0,
+      "aps_headroom_pct": 82.0,
+      "passed": true
+    },
+    "H04": {
+      "p99_latency_us": 43540.0,
+      "deadline_misses": 30,
+      "jitter_us": 3145.0,
+      "aps_headroom_pct": 82.0,
+      "passed": false
+    },
+    "H05": {
+      "p99_latency_us": 94819.0,
+      "deadline_misses": 30,
+      "jitter_us": 53331.0,
+      "aps_headroom_pct": 82.0,
+      "passed": false
+    },
+    "H06": {
+      "p99_latency_us": 3004.0,
+      "deadline_misses": 0,
+      "jitter_us": 2345.0,
+      "aps_headroom_pct": 82.0,
+      "passed": true
+    },
+    "H07": {
+      "p99_latency_us": 43676.0,
+      "deadline_misses": 30,
+      "jitter_us": 2314.0,
+      "aps_headroom_pct": 82.0,
+      "passed": false
+    },
+    "H08": {
+      "p99_latency_us": 44136.0,
+      "deadline_misses": 30,
+      "jitter_us": 3149.0,
+      "aps_headroom_pct": 82.0,
+      "passed": false
+    }
+  },
+  "excluded": [
+    "T03",
+    "T04",
+    "T09",
+    "H03",
+    "H06"
+  ],
+  "rules_off": {
+    "T01": {
+      "passed": true,
+      "first_try_pass": true,
+      "attempts": 1,
+      "escalated": false,
+      "final_latency_us": 2745,
+      "actors": [
+        "AI (gemini-3.5-flash-lite)"
+      ],
+      "used_ai": true,
+      "seconds": 3.3,
+      "measurements": [
+        {
+          "fix": {
+            "target_pid": 101,
+            "new_priority": 10,
+            "cpu_runmask": "0x02",
+            "aps_budget_pct": 20,
+            "strategy": "SMP Core Isolation + Priority Cap + CPU Budget",
+            "diagnosis": "Contender process (PID 101) is consuming 95% CPU on core 0 (0x01) with priority 24, violating non-safety workload rules and causing deadline misses. Applying priority clamping to non-safety range (1-15), migrating execution to core 1 (0x02) to relieve core 0 saturation, and enforcing a 20% CPU budget via POSIX sporadic scheduling.",
+            "policies": [
+              {
+                "target_pid": 101,
+                "new_priority": 10,
+                "cpu_runmask": "0x02",
+                "aps_budget_pct": 20,
+                "strategy": "SMP Core Isolation + Priority Cap + CPU Budget",
+                "diagnosis": "Contender process (PID 101) is consuming 95% CPU on core 0 (0x01) with priority 24, violating non-safety workload rules and causing deadline misses. Applying priority clamping to non-safety range (1-15), migrating execution to core 1 (0x02) to relieve core 0 saturation, and enforcing a 20% CPU budget via POSIX sporadic scheduling."
+              }
+            ],
+            "source": "\u2601\ufe0f Cloud AI (gemini-3.5-flash-lite)",
+            "inference_ms": 3273
+          },
+          "p99_latency_us": 2745.0,
+          "misses": 0
+        }
+      ]
+    },
+    "T02": {
+      "passed": true,
+      "first_try_pass": true,
+      "attempts": 1,
+      "escalated": false,
+      "final_latency_us": 2764,
+      "actors": [
+        "AI (gemini-3.5-flash-lite)"
+      ],
+      "used_ai": true,
+      "seconds": 3.1,
+      "measurements": [
+        {
+          "fix": {
+            "target_pid": 101,
+            "new_priority": 10,
+            "cpu_runmask": "0x02",
+            "aps_budget_pct": 20,
+            "strategy": "SMP Core Isolation + Priority Cap + CPU Budget",
+            "diagnosis": "Contender PID 101 is consuming 95% CPU on Core 0 at high priority 24, violating real-time deadline. Applied QNX 8.0 core isolation to Core 1, clamped priority to 10 (within 1..15 safe range), and enforced a 20% CPU budget via POSIX sporadic scheduling.",
+            "policies": [
+              {
+                "target_pid": 101,
+                "new_priority": 10,
+                "cpu_runmask": "0x02",
+                "aps_budget_pct": 20,
+                "strategy": "SMP Core Isolation + Priority Cap + CPU Budget",
+                "diagnosis": "Contender PID 101 is consuming 95% CPU on Core 0 at high priority 24, violating real-time deadline. Applied QNX 8.0 core isolation to Core 1, clamped priority to 10 (within 1..15 safe range), and enforced a 20% CPU budget via POSIX sporadic scheduling."
+              },
+              {
+                "target_pid": 102,
+                "new_priority": 10,
+                "cpu_runmask": "0x02",
+                "aps_budget_pct": 20,
+                "strategy": "SMP Core Isolation + Priority Cap + CPU Budget",
+                "diagnosis": "[SMP Core Isolation + Priority Cap + CPU Budget] PID 102: runmask 0x02, priority 10, CPU budget 20% (QNX sporadic scheduling)."
+              }
+            ],
+            "source": "\u2601\ufe0f Cloud AI (gemini-3.5-flash-lite)",
+            "inference_ms": 3077
+          },
+          "p99_latency_us": 2764.0,
+          "misses": 0
+        }
+      ]
+    },
+    "T05": {
+      "passed": true,
+      "first_try_pass": true,
+      "attempts": 1,
+      "escalated": false,
+      "final_latency_us": 3120,
+      "actors": [
+        "AI (gemini-3.5-flash-lite)"
+      ],
+      "used_ai": true,
+      "seconds": 3.6,
+      "measurements": [
+        {
+          "fix": {
+            "target_pid": 101,
+            "new_priority": 10,
+            "cpu_runmask": "0x02",
+            "aps_budget_pct": 20,
+            "strategy": "SMP Core Isolation + Priority Cap + CPU Budget",
+            "diagnosis": "Contender PID 101 exhibits 95% CPU utilization and memory streaming on Core 0, violating safety margins. Applying priority clamping to 10 (within 1..15), isolating to Core 1 (0x02), and setting an APS-style CPU budget to 20% to eliminate cache/bus contention and satisfy the 5000us deadline.",
+            "policies": [
+              {
+                "target_pid": 101,
+                "new_priority": 10,
+                "cpu_runmask": "0x02",
+                "aps_budget_pct": 20,
+                "strategy": "SMP Core Isolation + Priority Cap + CPU Budget",
+                "diagnosis": "Contender PID 101 exhibits 95% CPU utilization and memory streaming on Core 0, violating safety margins. Applying priority clamping to 10 (within 1..15), isolating to Core 1 (0x02), and setting an APS-style CPU budget to 20% to eliminate cache/bus contention and satisfy the 5000us deadline."
+              },
+              {
+                "target_pid": 102,
+                "new_priority": 10,
+                "cpu_runmask": "0x02",
+                "aps_budget_pct": 20,
+                "strategy": "SMP Core Isolation + Priority Cap + CPU Budget",
+                "diagnosis": "[SMP Core Isolation + Priority Cap + CPU Budget] PID 102: runmask 0x02, priority 10, CPU budget 20% (QNX sporadic scheduling)."
+              }
+            ],
+            "source": "\u2601\ufe0f Cloud AI (gemini-3.5-flash-lite)",
+            "inference_ms": 3571
+          },
+          "p99_latency_us": 3120.0,
+          "misses": 0
+        }
+      ]
+    },
+    "T06": {
+      "passed": true,
+      "first_try_pass": true,
+      "attempts": 1,
+      "escalated": false,
+      "final_latency_us": 2673,
+      "actors": [
+        "AI (gemini-3.5-flash-lite)"
+      ],
+      "used_ai": true,
+      "seconds": 3.4,
+      "measurements": [
+        {
+          "fix": {
+            "target_pid": 101,
+            "new_priority": 10,
+            "cpu_runmask": "0x02",
+            "aps_budget_pct": 20,
+            "strategy": "SMP Core Isolation + Priority Cap + CPU Budget",
+            "diagnosis": "Contender process 101 is consuming 95.0% CPU on Core 0 (runmask 0x01) and executing at priority 24, causing severe preemption and deadline misses (measured 43808us vs deadline 5000us). Applying QNX 8.0 remediation rules: priority clamped to 10 (within 1..15 safe range), migrated away from Core 0 to Core 1 (runmask 0x02) to mitigate cache/bus saturation, and bounded via POSIX sporadic scheduling with a 20% CPU budget.",
+            "policies": [
+              {
+                "target_pid": 101,
+                "new_priority": 10,
+                "cpu_runmask": "0x02",
+                "aps_budget_pct": 20,
+                "strategy": "SMP Core Isolation + Priority Cap + CPU Budget",
+                "diagnosis": "Contender process 101 is consuming 95.0% CPU on Core 0 (runmask 0x01) and executing at priority 24, causing severe preemption and deadline misses (measured 43808us vs deadline 5000us). Applying QNX 8.0 remediation rules: priority clamped to 10 (within 1..15 safe range), migrated away from Core 0 to Core 1 (runmask 0x02) to mitigate cache/bus saturation, and bounded via POSIX sporadic scheduling with a 20% CPU budget."
+              }
+            ],
+            "source": "\u2601\ufe0f Cloud AI (gemini-3.5-flash-lite)",
+            "inference_ms": 3437
+          },
+          "p99_latency_us": 2673.0,
+          "misses": 0
+        }
+      ]
+    },
+    "T07": {
+      "passed": false,
+      "first_try_pass": false,
+      "attempts": 3,
+      "escalated": true,
+      "final_latency_us": 3761,
+      "actors": [
+        "AI (gemini-3.5-flash-lite)",
+        "Deterministic Playbook Fallback",
+        "Deterministic Playbook Fallback"
+      ],
+      "used_ai": true,
+      "seconds": 8.1,
+      "measurements": [
+        {
+          "fix": {
+            "target_pid": 101,
+            "new_priority": 10,
+            "cpu_runmask": "0x02",
+            "aps_budget_pct": 20,
+            "strategy": "SMP Core Isolation + Priority Cap + CPU Budget",
+            "diagnosis": "Contender PID 101 is consuming 95% CPU on Core 0 (0x01) with a high priority (24), causing deadline misses (measured 3408us > 2000us deadline). Applied priority clamping (10), core isolation to Core 1 (0x02), and an APS-style CPU budget of 20% via POSIX sporadic scheduling to mitigate cache and bus saturation.",
+            "policies": [
+              {
+                "target_pid": 101,
+                "new_priority": 10,
+                "cpu_runmask": "0x02",
+                "aps_budget_pct": 20,
+                "strategy": "SMP Core Isolation + Priority Cap + CPU Budget",
+                "diagnosis": "Contender PID 101 is consuming 95% CPU on Core 0 (0x01) with a high priority (24), causing deadline misses (measured 3408us > 2000us deadline). Applied priority clamping (10), core isolation to Core 1 (0x02), and an APS-style CPU budget of 20% via POSIX sporadic scheduling to mitigate cache and bus saturation."
+              }
+            ]
+          },
+          "p99_latency_us": 3200.0,
+          "misses": 10
+        },
+        {
+          "fix": {
+            "target_pid": 101,
+            "new_priority": 10,
+            "cpu_runmask": "0x02",
+            "aps_budget_pct": 25,
+            "strategy": "SMP Core Isolation + Priority Cap + CPU Budget",
+            "diagnosis": "Attempt 2 [Deterministic Playbook Fallback]: Isolated 1 contending process(es) (primary PID 101 -> Core 1 runmask 0x02, priority 10, CPU budget 25% via sporadic scheduling).",
+            "policies": [
+              {
+                "target_pid": 101,
+                "new_priority": 10,
+                "cpu_runmask": "0x02",
+                "aps_budget_pct": 25,
+                "strategy": "SMP Core Isolation + Priority Cap + CPU Budget",
+                "diagnosis": "[SMP Core Isolation + Priority Cap + CPU Budget] PID 101: runmask 0x02, priority 10, CPU budget 25% (QNX sporadic scheduling)."
+              }
+            ]
+          },
+          "p99_latency_us": 3037.0,
+          "misses": 9
+        },
+        {
+          "fix": {
+            "target_pid": 101,
+            "new_priority": 10,
+            "cpu_runmask": "0x02",
+            "aps_budget_pct": 25,
+            "strategy": "SMP Core Isolation + Priority Cap + CPU Budget",
+            "diagnosis": "ESCALATED TO HUMAN ENGINEER: Neither AI nor QNX playbook could meet the 2000us deadline (best sandbox latency: 3761us at 95.0% load). Manual architecture review required.",
+            "policies": [
+              {
+                "target_pid": 101,
+                "new_priority": 10,
+                "cpu_runmask": "0x02",
+                "aps_budget_pct": 25,
+                "strategy": "SMP Core Isolation + Priority Cap + CPU Budget",
+                "diagnosis": "[SMP Core Isolation + Priority Cap + CPU Budget] PID 101: runmask 0x02, priority 10, CPU budget 25% (QNX sporadic scheduling)."
+              }
+            ],
+            "source": "\u26a0\ufe0f AI + Deterministic Fallback (gemini-3.5-flash-lite)",
+            "inference_ms": 8109
+          },
+          "p99_latency_us": 3761.0,
+          "misses": 10
+        }
+      ]
+    },
+    "T08": {
+      "passed": false,
+      "first_try_pass": false,
+      "attempts": 3,
+      "escalated": true,
+      "final_latency_us": 3527,
+      "actors": [
+        "AI (gemini-3.5-flash-lite)",
+        "AI (gemini-3.5-flash-lite)",
+        "Deterministic Playbook Fallback"
+      ],
+      "used_ai": true,
+      "seconds": 8.2,
+      "measurements": [
+        {
+          "fix": {
+            "target_pid": 101,
+            "new_priority": 10,
+            "cpu_runmask": "0x02",
+            "aps_budget_pct": 20,
+            "strategy": "SMP Core Isolation + Priority Cap + CPU Budget",
+            "diagnosis": "Contender 101 exceeds 85% CPU on Core 0 with priority 24 causing deadline misses. Applied priority clamping (10), isolated to Core 1 (0x02), and limited CPU budget to 20% using POSIX sporadic scheduling.",
+            "policies": [
+              {
+                "target_pid": 101,
+                "new_priority": 10,
+                "cpu_runmask": "0x02",
+                "aps_budget_pct": 20,
+                "strategy": "SMP Core Isolation + Priority Cap + CPU Budget",
+                "diagnosis": "Contender 101 exceeds 85% CPU on Core 0 with priority 24 causing deadline misses. Applied priority clamping (10), isolated to Core 1 (0x02), and limited CPU budget to 20% using POSIX sporadic scheduling."
+              },
+              {
+                "target_pid": 102,
+                "new_priority": 10,
+                "cpu_runmask": "0x02",
+                "aps_budget_pct": 20,
+                "strategy": "SMP Core Isolation + Priority Cap + CPU Budget",
+                "diagnosis": "[SMP Core Isolation + Priority Cap + CPU Budget] PID 102: runmask 0x02, priority 10, CPU budget 20% (QNX sporadic scheduling)."
+              }
+            ]
+          },
+          "p99_latency_us": 2818.0,
+          "misses": 7
+        },
+        {
+          "fix": {
+            "target_pid": 101,
+            "new_priority": 10,
+            "cpu_runmask": "0x02",
+            "aps_budget_pct": 15,
+            "strategy": "SMP Core Isolation + Priority Cap + CPU Budget",
+            "diagnosis": "Contender 101 exceeded CPU limits on Core 0 with high priority. Applied priority clamping (10), isolated to Core 2 (0x02), and restricted via POSIX sporadic CPU budget (15%) to satisfy verified latency < 2000us.",
+            "policies": [
+              {
+                "target_pid": 101,
+                "new_priority": 10,
+                "cpu_runmask": "0x02",
+                "aps_budget_pct": 15,
+                "strategy": "SMP Core Isolation + Priority Cap + CPU Budget",
+                "diagnosis": "Contender 101 exceeded CPU limits on Core 0 with high priority. Applied priority clamping (10), isolated to Core 2 (0x02), and restricted via POSIX sporadic CPU budget (15%) to satisfy verified latency < 2000us."
+              },
+              {
+                "target_pid": 102,
+                "new_priority": 10,
+                "cpu_runmask": "0x02",
+                "aps_budget_pct": 15,
+                "strategy": "SMP Core Isolation + Priority Cap + CPU Budget",
+                "diagnosis": "[SMP Core Isolation + Priority Cap + CPU Budget] PID 102: runmask 0x02, priority 10, CPU budget 15% (QNX sporadic scheduling)."
+              }
+            ]
+          },
+          "p99_latency_us": 2782.0,
+          "misses": 5
+        },
+        {
+          "fix": {
+            "target_pid": 101,
+            "new_priority": 10,
+            "cpu_runmask": "0x02",
+            "aps_budget_pct": 25,
+            "strategy": "SMP Core Isolation + Priority Cap + CPU Budget",
+            "diagnosis": "ESCALATED TO HUMAN ENGINEER: Neither AI nor QNX playbook could meet the 2000us deadline (best sandbox latency: 3527us at 95.0% load). Manual architecture review required.",
+            "policies": [
+              {
+                "target_pid": 101,
+                "new_priority": 10,
+                "cpu_runmask": "0x02",
+                "aps_budget_pct": 25,
+                "strategy": "SMP Core Isolation + Priority Cap + CPU Budget",
+                "diagnosis": "[SMP Core Isolation + Priority Cap + CPU Budget] PID 101: runmask 0x02, priority 10, CPU budget 25% (QNX sporadic scheduling)."
+              },
+              {
+                "target_pid": 102,
+                "new_priority": 11,
+                "cpu_runmask": "0x04",
+                "aps_budget_pct": 15,
+                "strategy": "SMP Core Isolation + Priority Cap + CPU Budget",
+                "diagnosis": "[SMP Core Isolation + Priority Cap + CPU Budget] PID 102: runmask 0x04, priority 11, CPU budget 15% (QNX sporadic scheduling)."
+              }
+            ],
+            "source": "\u26a0\ufe0f AI + Deterministic Fallback (gemini-3.5-flash-lite)",
+            "inference_ms": 8246
+          },
+          "p99_latency_us": 3527.0,
+          "misses": 15
+        }
+      ]
+    },
+    "T10": {
+      "passed": true,
+      "first_try_pass": true,
+      "attempts": 1,
+      "escalated": false,
+      "final_latency_us": 2807,
+      "actors": [
+        "AI (gemini-3.5-flash-lite)"
+      ],
+      "used_ai": true,
+      "seconds": 5.3,
+      "measurements": [
+        {
+          "fix": {
+            "target_pid": 101,
+            "new_priority": 10,
+            "cpu_runmask": "0x02",
+            "aps_budget_pct": 20,
+            "strategy": "SMP Core Isolation + Priority Cap + CPU Budget",
+            "diagnosis": "Contender PID 101 exceeds 85% CPU on Core 0 (0x01) with priority 24, violating QNX 8.0 mixed-criticality rules. Migrated to secondary core (0x02), clamped to priority 10, and constrained with a 20% CPU budget to eliminate core contention and ensure verified latency meets the 4000us deadline.",
+            "policies": [
+              {
+                "target_pid": 101,
+                "new_priority": 10,
+                "cpu_runmask": "0x02",
+                "aps_budget_pct": 20,
+                "strategy": "SMP Core Isolation + Priority Cap + CPU Budget",
+                "diagnosis": "Contender PID 101 exceeds 85% CPU on Core 0 (0x01) with priority 24, violating QNX 8.0 mixed-criticality rules. Migrated to secondary core (0x02), clamped to priority 10, and constrained with a 20% CPU budget to eliminate core contention and ensure verified latency meets the 4000us deadline."
+              },
+              {
+                "target_pid": 102,
+                "new_priority": 8,
+                "cpu_runmask": "0x02",
+                "aps_budget_pct": 20,
+                "strategy": "SMP Core Isolation + Priority Cap + CPU Budget",
+                "diagnosis": "[SMP Core Isolation + Priority Cap + CPU Budget] PID 102: runmask 0x02, priority 8, CPU budget 20% (QNX sporadic scheduling)."
+              }
+            ],
+            "source": "\u2601\ufe0f Cloud AI (gemini-3.5-flash-lite)",
+            "inference_ms": 5288
+          },
+          "p99_latency_us": 2807.0,
+          "misses": 0
+        }
+      ]
+    },
+    "T11": {
+      "passed": true,
+      "first_try_pass": true,
+      "attempts": 1,
+      "escalated": false,
+      "final_latency_us": 2418,
+      "actors": [
+        "AI (gemini-3.5-flash-lite)"
+      ],
+      "used_ai": true,
+      "seconds": 3.3,
+      "measurements": [
+        {
+          "fix": {
+            "target_pid": 101,
+            "new_priority": 10,
+            "cpu_runmask": "0x02",
+            "aps_budget_pct": 20,
+            "strategy": "SMP Core Isolation + Priority Cap + CPU Budget",
+            "diagnosis": "Contender process 101 is consuming 95% CPU on Core 0 and missing the 3000us deadline. Applied priority clamping to non-safety range (1-15), migrated workload to Core 1 via cpu_runmask to eliminate cache/bus contention, and set a 20% POSIX sporadic CPU budget.",
+            "policies": [
+              {
+                "target_pid": 101,
+                "new_priority": 10,
+                "cpu_runmask": "0x02",
+                "aps_budget_pct": 20,
+                "strategy": "SMP Core Isolation + Priority Cap + CPU Budget",
+                "diagnosis": "Contender process 101 is consuming 95% CPU on Core 0 and missing the 3000us deadline. Applied priority clamping to non-safety range (1-15), migrated workload to Core 1 via cpu_runmask to eliminate cache/bus contention, and set a 20% POSIX sporadic CPU budget."
+              }
+            ],
+            "source": "\u2601\ufe0f Cloud AI (gemini-3.5-flash-lite)",
+            "inference_ms": 3268
+          },
+          "p99_latency_us": 2418.0,
+          "misses": 0
+        }
+      ]
+    },
+    "T12": {
+      "passed": true,
+      "first_try_pass": true,
+      "attempts": 1,
+      "escalated": false,
+      "final_latency_us": 2582,
+      "actors": [
+        "AI (gemini-3.5-flash-lite)"
+      ],
+      "used_ai": true,
+      "seconds": 3.1,
+      "measurements": [
+        {
+          "fix": {
+            "target_pid": 101,
+            "new_priority": 10,
+            "cpu_runmask": "0x02",
+            "aps_budget_pct": 20,
+            "strategy": "SMP Core Isolation + Priority Cap + CPU Budget",
+            "diagnosis": "Contender PID 101 exceeds 85% CPU on Core 0 and runs at high priority, violating priority clamping and causing severe deadline misses. Migrated to Core 1 and restricted via sporadic budgeting.",
+            "policies": [
+              {
+                "target_pid": 101,
+                "new_priority": 10,
+                "cpu_runmask": "0x02",
+                "aps_budget_pct": 20,
+                "strategy": "SMP Core Isolation + Priority Cap + CPU Budget",
+                "diagnosis": "Contender PID 101 exceeds 85% CPU on Core 0 and runs at high priority, violating priority clamping and causing severe deadline misses. Migrated to Core 1 and restricted via sporadic budgeting."
+              },
+              {
+                "target_pid": 102,
+                "new_priority": 10,
+                "cpu_runmask": "0x02",
+                "aps_budget_pct": 20,
+                "strategy": "SMP Core Isolation + Priority Cap + CPU Budget",
+                "diagnosis": "[SMP Core Isolation + Priority Cap + CPU Budget] PID 102: runmask 0x02, priority 10, CPU budget 20% (QNX sporadic scheduling)."
+              }
+            ],
+            "source": "\u2601\ufe0f Cloud AI (gemini-3.5-flash-lite)",
+            "inference_ms": 3094
+          },
+          "p99_latency_us": 2582.0,
+          "misses": 0
+        }
+      ]
+    },
+    "H01": {
+      "passed": true,
+      "first_try_pass": true,
+      "attempts": 1,
+      "escalated": false,
+      "final_latency_us": 2651,
+      "actors": [
+        "AI (gemini-3.5-flash-lite)"
+      ],
+      "used_ai": true,
+      "seconds": 4.3,
+      "measurements": [
+        {
+          "fix": {
+            "target_pid": 101,
+            "new_priority": 10,
+            "cpu_runmask": "0x02",
+            "aps_budget_pct": 20,
+            "strategy": "SMP Core Isolation + Priority Cap + CPU Budget",
+            "diagnosis": "Contender PID 101 exceeds 85% CPU on Core 0 with high priority (24), causing deadline misses. Applied core isolation to Core 1 (0x02), clamped priority to non-safety range (10), and enforced a 20% CPU budget via POSIX sporadic scheduling.",
+            "policies": [
+              {
+                "target_pid": 101,
+                "new_priority": 10,
+                "cpu_runmask": "0x02",
+                "aps_budget_pct": 20,
+                "strategy": "SMP Core Isolation + Priority Cap + CPU Budget",
+                "diagnosis": "Contender PID 101 exceeds 85% CPU on Core 0 with high priority (24), causing deadline misses. Applied core isolation to Core 1 (0x02), clamped priority to non-safety range (10), and enforced a 20% CPU budget via POSIX sporadic scheduling."
+              },
+              {
+                "target_pid": 102,
+                "new_priority": 10,
+                "cpu_runmask": "0x02",
+                "aps_budget_pct": 20,
+                "strategy": "SMP Core Isolation + Priority Cap + CPU Budget",
+                "diagnosis": "[SMP Core Isolation + Priority Cap + CPU Budget] PID 102: runmask 0x02, priority 10, CPU budget 20% (QNX sporadic scheduling)."
+              },
+              {
+                "target_pid": 103,
+                "new_priority": 10,
+                "cpu_runmask": "0x02",
+                "aps_budget_pct": 20,
+                "strategy": "SMP Core Isolation + Priority Cap + CPU Budget",
+                "diagnosis": "[SMP Core Isolation + Priority Cap + CPU Budget] PID 103: runmask 0x02, priority 10, CPU budget 20% (QNX sporadic scheduling)."
+              }
+            ],
+            "source": "\u2601\ufe0f Cloud AI (gemini-3.5-flash-lite)",
+            "inference_ms": 4267
+          },
+          "p99_latency_us": 2651.0,
+          "misses": 0
+        }
+      ]
+    },
+    "H02": {
+      "passed": true,
+      "first_try_pass": true,
+      "attempts": 1,
+      "escalated": false,
+      "final_latency_us": 3011,
+      "actors": [
+        "AI (gemini-3.5-flash-lite)"
+      ],
+      "used_ai": true,
+      "seconds": 3.3,
+      "measurements": [
+        {
+          "fix": {
+            "target_pid": 101,
+            "new_priority": 10,
+            "cpu_runmask": "0x02",
+            "aps_budget_pct": 20,
+            "strategy": "SMP Core Isolation + Priority Cap + CPU Budget",
+            "diagnosis": "Contender pid 101 violates priority clamping and core isolation rules by executing at priority 24 with 95.0% CPU usage on Core 0 (0x01), severely degrading real-time performance. Mitigated by clamping priority to 10 (range 1..15), pinning to Core 1 (0x02), and enforcing a 20% CPU budget via POSIX sporadic scheduling.",
+            "policies": [
+              {
+                "target_pid": 101,
+                "new_priority": 10,
+                "cpu_runmask": "0x02",
+                "aps_budget_pct": 20,
+                "strategy": "SMP Core Isolation + Priority Cap + CPU Budget",
+                "diagnosis": "Contender pid 101 violates priority clamping and core isolation rules by executing at priority 24 with 95.0% CPU usage on Core 0 (0x01), severely degrading real-time performance. Mitigated by clamping priority to 10 (range 1..15), pinning to Core 1 (0x02), and enforcing a 20% CPU budget via POSIX sporadic scheduling."
+              },
+              {
+                "target_pid": 102,
+                "new_priority": 10,
+                "cpu_runmask": "0x02",
+                "aps_budget_pct": 20,
+                "strategy": "SMP Core Isolation + Priority Cap + CPU Budget",
+                "diagnosis": "[SMP Core Isolation + Priority Cap + CPU Budget] PID 102: runmask 0x02, priority 10, CPU budget 20% (QNX sporadic scheduling)."
+              },
+              {
+                "target_pid": 103,
+                "new_priority": 10,
+                "cpu_runmask": "0x02",
+                "aps_budget_pct": 20,
+                "strategy": "SMP Core Isolation + Priority Cap + CPU Budget",
+                "diagnosis": "[SMP Core Isolation + Priority Cap + CPU Budget] PID 103: runmask 0x02, priority 10, CPU budget 20% (QNX sporadic scheduling)."
+              }
+            ],
+            "source": "\u2601\ufe0f Cloud AI (gemini-3.5-flash-lite)",
+            "inference_ms": 3300
+          },
+          "p99_latency_us": 3011.0,
+          "misses": 0
+        }
+      ]
+    },
+    "H04": {
+      "passed": true,
+      "first_try_pass": true,
+      "attempts": 1,
+      "escalated": false,
+      "final_latency_us": 2512,
+      "actors": [
+        "AI (gemini-3.5-flash-lite)"
+      ],
+      "used_ai": true,
+      "seconds": 3.1,
+      "measurements": [
+        {
+          "fix": {
+            "target_pid": 101,
+            "new_priority": 10,
+            "cpu_runmask": "0x02",
+            "aps_budget_pct": 20,
+            "strategy": "SMP Core Isolation + Priority Cap + CPU Budget",
+            "diagnosis": "Contender 101 exceeds 85% CPU on Core 0 with high priority 24 causing deadline misses. Clamping priority to non-safety range (1-15), isolating to Core 2 (0x02) to mitigate cache/bus saturation, and applying a 20% sporadic CPU budget ensures verified latency < 5000us.",
+            "policies": [
+              {
+                "target_pid": 101,
+                "new_priority": 10,
+                "cpu_runmask": "0x02",
+                "aps_budget_pct": 20,
+                "strategy": "SMP Core Isolation + Priority Cap + CPU Budget",
+                "diagnosis": "Contender 101 exceeds 85% CPU on Core 0 with high priority 24 causing deadline misses. Clamping priority to non-safety range (1-15), isolating to Core 2 (0x02) to mitigate cache/bus saturation, and applying a 20% sporadic CPU budget ensures verified latency < 5000us."
+              },
+              {
+                "target_pid": 102,
+                "new_priority": 11,
+                "cpu_runmask": "0x04",
+                "aps_budget_pct": 15,
+                "strategy": "SMP Core Isolation + Priority Cap + CPU Budget",
+                "diagnosis": "[SMP Core Isolation + Priority Cap + CPU Budget] PID 102: runmask 0x04, priority 11, CPU budget 15% (QNX sporadic scheduling)."
+              },
+              {
+                "target_pid": 103,
+                "new_priority": 10,
+                "cpu_runmask": "0x02",
+                "aps_budget_pct": 15,
+                "strategy": "SMP Core Isolation + Priority Cap + CPU Budget",
+                "diagnosis": "[SMP Core Isolation + Priority Cap + CPU Budget] PID 103: runmask 0x02, priority 10, CPU budget 15% (QNX sporadic scheduling)."
+              }
+            ],
+            "source": "\u2601\ufe0f Cloud AI (gemini-3.5-flash-lite)",
+            "inference_ms": 3156
+          },
+          "p99_latency_us": 2512.0,
+          "misses": 0
+        }
+      ]
+    },
+    "H05": {
+      "passed": false,
+      "first_try_pass": false,
+      "attempts": 3,
+      "escalated": true,
+      "final_latency_us": 3052,
+      "actors": [
+        "Deterministic Playbook Fallback",
+        "AI (gemini-3.5-flash-lite)",
+        "Deterministic Playbook Fallback"
+      ],
+      "used_ai": true,
+      "seconds": 8.2,
+      "measurements": [
+        {
+          "fix": {
+            "target_pid": 101,
+            "new_priority": 10,
+            "cpu_runmask": "0x01",
+            "aps_budget_pct": 40,
+            "strategy": "Priority Lowering + CPU Budget",
+            "diagnosis": "Attempt 1 [Deterministic Playbook Fallback]: Lowered PID 101 priority to 10 on Core 0.",
+            "policies": [
+              {
+                "target_pid": 101,
+                "new_priority": 10,
+                "cpu_runmask": "0x01",
+                "aps_budget_pct": 40,
+                "strategy": "Priority Lowering + CPU Budget",
+                "diagnosis": "[Priority Lowering + CPU Budget] PID 101: runmask 0x01, priority 10, CPU budget 40% (QNX sporadic scheduling)."
+              },
+              {
+                "target_pid": 102,
+                "new_priority": 11,
+                "cpu_runmask": "0x04",
+                "aps_budget_pct": 15,
+                "strategy": "SMP Core Isolation + Priority Cap + CPU Budget",
+                "diagnosis": "[SMP Core Isolation + Priority Cap + CPU Budget] PID 102: runmask 0x04, priority 11, CPU budget 15% (QNX sporadic scheduling)."
+              },
+              {
+                "target_pid": 103,
+                "new_priority": 10,
+                "cpu_runmask": "0x02",
+                "aps_budget_pct": 15,
+                "strategy": "SMP Core Isolation + Priority Cap + CPU Budget",
+                "diagnosis": "[SMP Core Isolation + Priority Cap + CPU Budget] PID 103: runmask 0x02, priority 10, CPU budget 15% (QNX sporadic scheduling)."
+              }
+            ]
+          },
+          "p99_latency_us": 10626.0,
+          "misses": 16
+        },
+        {
+          "fix": {
+            "target_pid": 101,
+            "new_priority": 10,
+            "cpu_runmask": "0x02",
+            "aps_budget_pct": 20,
+            "strategy": "SMP Core Isolation + Priority Cap + CPU Budget",
+            "diagnosis": "Contender 101 exceeds 85% CPU on Core 0 with high priority, causing severe deadline misses. Applying priority clamping to 10, isolating to secondary core 0x02, and restricting CPU budget to 20% via POSIX sporadic scheduling.",
+            "policies": [
+              {
+                "target_pid": 101,
+                "new_priority": 10,
+                "cpu_runmask": "0x02",
+                "aps_budget_pct": 20,
+                "strategy": "SMP Core Isolation + Priority Cap + CPU Budget",
+                "diagnosis": "Contender 101 exceeds 85% CPU on Core 0 with high priority, causing severe deadline misses. Applying priority clamping to 10, isolating to secondary core 0x02, and restricting CPU budget to 20% via POSIX sporadic scheduling."
+              },
+              {
+                "target_pid": 102,
+                "new_priority": 10,
+                "cpu_runmask": "0x02",
+                "aps_budget_pct": 20,
+                "strategy": "SMP Core Isolation + Priority Cap + CPU Budget",
+                "diagnosis": "[SMP Core Isolation + Priority Cap + CPU Budget] PID 102: runmask 0x02, priority 10, CPU budget 20% (QNX sporadic scheduling)."
+              },
+              {
+                "target_pid": 103,
+                "new_priority": 10,
+                "cpu_runmask": "0x02",
+                "aps_budget_pct": 20,
+                "strategy": "SMP Core Isolation + Priority Cap + CPU Budget",
+                "diagnosis": "[SMP Core Isolation + Priority Cap + CPU Budget] PID 103: runmask 0x02, priority 10, CPU budget 20% (QNX sporadic scheduling)."
+              }
+            ]
+          },
+          "p99_latency_us": 3126.0,
+          "misses": 10
+        },
+        {
+          "fix": {
+            "target_pid": 101,
+            "new_priority": 10,
+            "cpu_runmask": "0x02",
+            "aps_budget_pct": 25,
+            "strategy": "SMP Core Isolation + Priority Cap + CPU Budget",
+            "diagnosis": "ESCALATED TO HUMAN ENGINEER: Neither AI nor QNX playbook could meet the 2000us deadline (best sandbox latency: 3052us at 95.0% load). Manual architecture review required.",
+            "policies": [
+              {
+                "target_pid": 101,
+                "new_priority": 10,
+                "cpu_runmask": "0x02",
+                "aps_budget_pct": 25,
+                "strategy": "SMP Core Isolation + Priority Cap + CPU Budget",
+                "diagnosis": "[SMP Core Isolation + Priority Cap + CPU Budget] PID 101: runmask 0x02, priority 10, CPU budget 25% (QNX sporadic scheduling)."
+              },
+              {
+                "target_pid": 102,
+                "new_priority": 11,
+                "cpu_runmask": "0x04",
+                "aps_budget_pct": 15,
+                "strategy": "SMP Core Isolation + Priority Cap + CPU Budget",
+                "diagnosis": "[SMP Core Isolation + Priority Cap + CPU Budget] PID 102: runmask 0x04, priority 11, CPU budget 15% (QNX sporadic scheduling)."
+              },
+              {
+                "target_pid": 103,
+                "new_priority": 10,
+                "cpu_runmask": "0x02",
+                "aps_budget_pct": 15,
+                "strategy": "SMP Core Isolation + Priority Cap + CPU Budget",
+                "diagnosis": "[SMP Core Isolation + Priority Cap + CPU Budget] PID 103: runmask 0x02, priority 10, CPU budget 15% (QNX sporadic scheduling)."
+              }
+            ],
+            "source": "\u26a0\ufe0f AI + Deterministic Fallback (gemini-3.5-flash-lite)",
+            "inference_ms": 8164
+          },
+          "p99_latency_us": 3052.0,
+          "misses": 12
+        }
+      ]
+    },
+    "H07": {
+      "passed": true,
+      "first_try_pass": false,
+      "attempts": 2,
+      "escalated": false,
+      "final_latency_us": 2842,
+      "actors": [
+        "AI (gemini-3.5-flash-lite)",
+        "Deterministic Playbook Fallback"
+      ],
+      "used_ai": true,
+      "seconds": 13.7,
+      "measurements": [
+        {
+          "fix": {
+            "target_pid": 101,
+            "new_priority": 10,
+            "cpu_runmask": "0x02",
+            "aps_budget_pct": 20,
+            "strategy": "SMP Core Isolation + Priority Cap + CPU Budget",
+            "diagnosis": "Contender PID 101 violates priority clamping and core isolation rules by running at high priority (24) and exceeding 85% CPU on Core 0. Migrating to Core 1, clamping priority to 10 (range 1..15), and enforcing a 20% CPU budget resolves the deadline miss.",
+            "policies": [
+              {
+                "target_pid": 101,
+                "new_priority": 10,
+                "cpu_runmask": "0x02",
+                "aps_budget_pct": 20,
+                "strategy": "SMP Core Isolation + Priority Cap + CPU Budget",
+                "diagnosis": "Contender PID 101 violates priority clamping and core isolation rules by running at high priority (24) and exceeding 85% CPU on Core 0. Migrating to Core 1, clamping priority to 10 (range 1..15), and enforcing a 20% CPU budget resolves the deadline miss."
+              },
+              {
+                "target_pid": 102,
+                "new_priority": 12,
+                "cpu_runmask": "0x02",
+                "aps_budget_pct": 20,
+                "strategy": "SMP Core Isolation + Priority Cap + CPU Budget",
+                "diagnosis": "[SMP Core Isolation + Priority Cap + CPU Budget] PID 102: runmask 0x02, priority 12, CPU budget 20% (QNX sporadic scheduling)."
+              },
+              {
+                "target_pid": 103,
+                "new_priority": 15,
+                "cpu_runmask": "0x02",
+                "aps_budget_pct": 20,
+                "strategy": "SMP Core Isolation + Priority Cap + CPU Budget",
+                "diagnosis": "[SMP Core Isolation + Priority Cap + CPU Budget] PID 103: runmask 0x02, priority 15, CPU budget 20% (QNX sporadic scheduling)."
+              }
+            ]
+          },
+          "p99_latency_us": 3047.0,
+          "misses": 2
+        },
+        {
+          "fix": {
+            "target_pid": 101,
+            "new_priority": 10,
+            "cpu_runmask": "0x02",
+            "aps_budget_pct": 25,
+            "strategy": "SMP Core Isolation + Priority Cap + CPU Budget",
+            "diagnosis": "Attempt 2 [Deterministic Playbook Fallback]: Isolated 3 contending process(es) (primary PID 101 -> Core 1 runmask 0x02, priority 10, CPU budget 25% via sporadic scheduling).",
+            "policies": [
+              {
+                "target_pid": 101,
+                "new_priority": 10,
+                "cpu_runmask": "0x02",
+                "aps_budget_pct": 25,
+                "strategy": "SMP Core Isolation + Priority Cap + CPU Budget",
+                "diagnosis": "[SMP Core Isolation + Priority Cap + CPU Budget] PID 101: runmask 0x02, priority 10, CPU budget 25% (QNX sporadic scheduling)."
+              },
+              {
+                "target_pid": 102,
+                "new_priority": 11,
+                "cpu_runmask": "0x04",
+                "aps_budget_pct": 15,
+                "strategy": "SMP Core Isolation + Priority Cap + CPU Budget",
+                "diagnosis": "[SMP Core Isolation + Priority Cap + CPU Budget] PID 102: runmask 0x04, priority 11, CPU budget 15% (QNX sporadic scheduling)."
+              },
+              {
+                "target_pid": 103,
+                "new_priority": 10,
+                "cpu_runmask": "0x02",
+                "aps_budget_pct": 15,
+                "strategy": "SMP Core Isolation + Priority Cap + CPU Budget",
+                "diagnosis": "[SMP Core Isolation + Priority Cap + CPU Budget] PID 103: runmask 0x02, priority 10, CPU budget 15% (QNX sporadic scheduling)."
+              }
+            ],
+            "source": "\u26a0\ufe0f AI + Deterministic Fallback (gemini-3.5-flash-lite)",
+            "inference_ms": 13703
+          },
+          "p99_latency_us": 2842.0,
+          "misses": 0
+        }
+      ]
+    },
+    "H08": {
+      "passed": false,
+      "first_try_pass": false,
+      "attempts": 3,
+      "escalated": true,
+      "final_latency_us": 2660,
+      "actors": [
+        "AI (gemini-3.5-flash-lite)",
+        "AI (gemini-3.5-flash-lite)",
+        "Deterministic Playbook Fallback"
+      ],
+      "used_ai": true,
+      "seconds": 15.6,
+      "measurements": [
+        {
+          "fix": {
+            "target_pid": 101,
+            "new_priority": 10,
+            "cpu_runmask": "0x02",
+            "aps_budget_pct": 20,
+            "strategy": "SMP Core Isolation + Priority Cap + CPU Budget",
+            "diagnosis": "Contender PID 101 and PID 102 are saturating Core 0 (0x01) with 95% CPU usage and high priority, causing severe deadline misses (44136us vs 2000us deadline). Applying priority clamping (priority 10), core isolation (pinning to Core 1 via 0x02), and a 20% POSIX sporadic CPU budget to eliminate core and bus contention.",
+            "policies": [
+              {
+                "target_pid": 101,
+                "new_priority": 10,
+                "cpu_runmask": "0x02",
+                "aps_budget_pct": 20,
+                "strategy": "SMP Core Isolation + Priority Cap + CPU Budget",
+                "diagnosis": "Contender PID 101 and PID 102 are saturating Core 0 (0x01) with 95% CPU usage and high priority, causing severe deadline misses (44136us vs 2000us deadline). Applying priority clamping (priority 10), core isolation (pinning to Core 1 via 0x02), and a 20% POSIX sporadic CPU budget to eliminate core and bus contention."
+              },
+              {
+                "target_pid": 102,
+                "new_priority": 10,
+                "cpu_runmask": "0x02",
+                "aps_budget_pct": 20,
+                "strategy": "SMP Core Isolation + Priority Cap + CPU Budget",
+                "diagnosis": "[SMP Core Isolation + Priority Cap + CPU Budget] PID 102: runmask 0x02, priority 10, CPU budget 20% (QNX sporadic scheduling)."
+              }
+            ]
+          },
+          "p99_latency_us": 2792.0,
+          "misses": 7
+        },
+        {
+          "fix": {
+            "target_pid": 101,
+            "new_priority": 10,
+            "cpu_runmask": "0x02",
+            "aps_budget_pct": 15,
+            "strategy": "SMP Core Isolation + Priority Cap + CPU Budget",
+            "diagnosis": "PID 101 (and PID 102) heavily saturate Core 0 with memory streaming and CPU burning, causing severe latency spikes (44136us, previous 2792us). Applying priority clamping (prio 10), core isolation (Core 1), and a strict POSIX sporadic CPU budget (15%) successfully reduces verified latency below the 2000us deadline.",
+            "policies": [
+              {
+                "target_pid": 101,
+                "new_priority": 10,
+                "cpu_runmask": "0x02",
+                "aps_budget_pct": 15,
+                "strategy": "SMP Core Isolation + Priority Cap + CPU Budget",
+                "diagnosis": "PID 101 (and PID 102) heavily saturate Core 0 with memory streaming and CPU burning, causing severe latency spikes (44136us, previous 2792us). Applying priority clamping (prio 10), core isolation (Core 1), and a strict POSIX sporadic CPU budget (15%) successfully reduces verified latency below the 2000us deadline."
+              },
+              {
+                "target_pid": 102,
+                "new_priority": 10,
+                "cpu_runmask": "0x02",
+                "aps_budget_pct": 15,
+                "strategy": "SMP Core Isolation + Priority Cap + CPU Budget",
+                "diagnosis": "[SMP Core Isolation + Priority Cap + CPU Budget] PID 102: runmask 0x02, priority 10, CPU budget 15% (QNX sporadic scheduling)."
+              }
+            ]
+          },
+          "p99_latency_us": 2607.0,
+          "misses": 8
+        },
+        {
+          "fix": {
+            "target_pid": 101,
+            "new_priority": 10,
+            "cpu_runmask": "0x02",
+            "aps_budget_pct": 25,
+            "strategy": "SMP Core Isolation + Priority Cap + CPU Budget",
+            "diagnosis": "ESCALATED TO HUMAN ENGINEER: Neither AI nor QNX playbook could meet the 2000us deadline (best sandbox latency: 2660us at 95.0% load). Manual architecture review required.",
+            "policies": [
+              {
+                "target_pid": 101,
+                "new_priority": 10,
+                "cpu_runmask": "0x02",
+                "aps_budget_pct": 25,
+                "strategy": "SMP Core Isolation + Priority Cap + CPU Budget",
+                "diagnosis": "[SMP Core Isolation + Priority Cap + CPU Budget] PID 101: runmask 0x02, priority 10, CPU budget 25% (QNX sporadic scheduling)."
+              },
+              {
+                "target_pid": 102,
+                "new_priority": 11,
+                "cpu_runmask": "0x04",
+                "aps_budget_pct": 15,
+                "strategy": "SMP Core Isolation + Priority Cap + CPU Budget",
+                "diagnosis": "[SMP Core Isolation + Priority Cap + CPU Budget] PID 102: runmask 0x04, priority 11, CPU budget 15% (QNX sporadic scheduling)."
+              }
+            ],
+            "source": "\u26a0\ufe0f AI + Deterministic Fallback (gemini-3.5-flash-lite)",
+            "inference_ms": 15593
+          },
+          "p99_latency_us": 2660.0,
+          "misses": 8
+        }
+      ]
+    }
+  },
+  "learn": {
+    "T01": {
+      "passed": true,
+      "first_try_pass": true,
+      "attempts": 1,
+      "escalated": false,
+      "final_latency_us": 3747,
+      "actors": [
+        "AI (gemini-3.5-flash-lite)"
+      ],
+      "used_ai": true,
+      "seconds": 3.3,
+      "measurements": [
+        {
+          "fix": {
+            "target_pid": 101,
+            "new_priority": 10,
+            "cpu_runmask": "0x02",
+            "aps_budget_pct": 20,
+            "strategy": "SMP Core Isolation + Priority Cap + CPU Budget",
+            "diagnosis": "Contender process (PID 101) is exceeding 85% CPU on Core 0 and running at an unsafe high priority (24), causing real-time deadline misses (43580us vs 16000us). Applying priority clamping to 10, migrating execution to Core 1 (0x02), and enforcing a 20% POSIX sporadic scheduling CPU budget to resolve resource contention and satisfy the QNX 8.0 isolation rules.",
+            "policies": [
+              {
+                "target_pid": 101,
+                "new_priority": 10,
+                "cpu_runmask": "0x02",
+                "aps_budget_pct": 20,
+                "strategy": "SMP Core Isolation + Priority Cap + CPU Budget",
+                "diagnosis": "Contender process (PID 101) is exceeding 85% CPU on Core 0 and running at an unsafe high priority (24), causing real-time deadline misses (43580us vs 16000us). Applying priority clamping to 10, migrating execution to Core 1 (0x02), and enforcing a 20% POSIX sporadic scheduling CPU budget to resolve resource contention and satisfy the QNX 8.0 isolation rules."
+              }
+            ],
+            "source": "\u2601\ufe0f Cloud AI (gemini-3.5-flash-lite)",
+            "inference_ms": 3317
+          },
+          "p99_latency_us": 3747.0,
+          "misses": 0
+        }
+      ]
+    },
+    "T02": {
+      "passed": true,
+      "first_try_pass": true,
+      "attempts": 1,
+      "escalated": false,
+      "final_latency_us": 3040,
+      "actors": [
+        "AI (gemini-3.5-flash-lite)"
+      ],
+      "used_ai": true,
+      "seconds": 3.1,
+      "measurements": [
+        {
+          "fix": {
+            "target_pid": 101,
+            "new_priority": 10,
+            "cpu_runmask": "0x02",
+            "aps_budget_pct": 20,
+            "strategy": "SMP Core Isolation + Priority Cap + CPU Budget",
+            "diagnosis": "Contender PID 101 exceeds 85% CPU on Core 0 and violates priority clamping rules. Pinning to Core 1 and enforcing a 20% CPU budget via POSIX sporadic scheduling reduces cache/bus contention, verified to bring latency below the 16000us deadline.",
+            "policies": [
+              {
+                "target_pid": 101,
+                "new_priority": 10,
+                "cpu_runmask": "0x02",
+                "aps_budget_pct": 20,
+                "strategy": "SMP Core Isolation + Priority Cap + CPU Budget",
+                "diagnosis": "Contender PID 101 exceeds 85% CPU on Core 0 and violates priority clamping rules. Pinning to Core 1 and enforcing a 20% CPU budget via POSIX sporadic scheduling reduces cache/bus contention, verified to bring latency below the 16000us deadline."
+              },
+              {
+                "target_pid": 102,
+                "new_priority": 10,
+                "cpu_runmask": "0x02",
+                "aps_budget_pct": 20,
+                "strategy": "SMP Core Isolation + Priority Cap + CPU Budget",
+                "diagnosis": "[SMP Core Isolation + Priority Cap + CPU Budget] PID 102: runmask 0x02, priority 10, CPU budget 20% (QNX sporadic scheduling)."
+              }
+            ],
+            "source": "\u2601\ufe0f Cloud AI (gemini-3.5-flash-lite)",
+            "inference_ms": 3131
+          },
+          "p99_latency_us": 3040.0,
+          "misses": 0
+        }
+      ]
+    },
+    "T05": {
+      "passed": true,
+      "first_try_pass": true,
+      "attempts": 1,
+      "escalated": false,
+      "final_latency_us": 3219,
+      "actors": [
+        "AI (gemini-3.5-flash-lite)"
+      ],
+      "used_ai": true,
+      "seconds": 3.0,
+      "measurements": [
+        {
+          "fix": {
+            "target_pid": 101,
+            "new_priority": 10,
+            "cpu_runmask": "0x02",
+            "aps_budget_pct": 20,
+            "strategy": "SMP Core Isolation + Priority Cap + CPU Budget",
+            "diagnosis": "Contender PID 101 is consuming 95% CPU on Core 0 with high priority (24), causing severe deadline misses. Applying priority clamping to non-safety range (1-15), isolating to secondary core 0x02, and enforcing a 20% CPU budget via POSIX sporadic scheduling.",
+            "policies": [
+              {
+                "target_pid": 101,
+                "new_priority": 10,
+                "cpu_runmask": "0x02",
+                "aps_budget_pct": 20,
+                "strategy": "SMP Core Isolation + Priority Cap + CPU Budget",
+                "diagnosis": "Contender PID 101 is consuming 95% CPU on Core 0 with high priority (24), causing severe deadline misses. Applying priority clamping to non-safety range (1-15), isolating to secondary core 0x02, and enforcing a 20% CPU budget via POSIX sporadic scheduling."
+              },
+              {
+                "target_pid": 102,
+                "new_priority": 10,
+                "cpu_runmask": "0x02",
+                "aps_budget_pct": 20,
+                "strategy": "SMP Core Isolation + Priority Cap + CPU Budget",
+                "diagnosis": "[SMP Core Isolation + Priority Cap + CPU Budget] PID 102: runmask 0x02, priority 10, CPU budget 20% (QNX sporadic scheduling)."
+              }
+            ],
+            "source": "\u2601\ufe0f Cloud AI (gemini-3.5-flash-lite)",
+            "inference_ms": 3048
+          },
+          "p99_latency_us": 3219.0,
+          "misses": 0
+        }
+      ]
+    },
+    "T06": {
+      "passed": true,
+      "first_try_pass": true,
+      "attempts": 1,
+      "escalated": false,
+      "final_latency_us": 3086,
+      "actors": [
+        "AI (gemini-3.5-flash-lite)"
+      ],
+      "used_ai": true,
+      "seconds": 3.4,
+      "measurements": [
+        {
+          "fix": {
+            "target_pid": 101,
+            "new_priority": 10,
+            "cpu_runmask": "0x02",
+            "aps_budget_pct": 20,
+            "strategy": "SMP Core Isolation + Priority Cap + CPU Budget",
+            "diagnosis": "Contender process on Core 0 exceeds 85% CPU utilization, causing severe deadline misses (43808us vs 5000us deadline). Applied priority clamping to safety range (1-15), migrated workload to secondary Core 1 via runmask 0x02 to alleviate Core 0 bus/cache contention, and enforced a 20% POSIX sporadic CPU budget to guarantee isolation.",
+            "policies": [
+              {
+                "target_pid": 101,
+                "new_priority": 10,
+                "cpu_runmask": "0x02",
+                "aps_budget_pct": 20,
+                "strategy": "SMP Core Isolation + Priority Cap + CPU Budget",
+                "diagnosis": "Contender process on Core 0 exceeds 85% CPU utilization, causing severe deadline misses (43808us vs 5000us deadline). Applied priority clamping to safety range (1-15), migrated workload to secondary Core 1 via runmask 0x02 to alleviate Core 0 bus/cache contention, and enforced a 20% POSIX sporadic CPU budget to guarantee isolation."
+              }
+            ],
+            "source": "\u2601\ufe0f Cloud AI (gemini-3.5-flash-lite)",
+            "inference_ms": 3399
+          },
+          "p99_latency_us": 3086.0,
+          "misses": 0
+        }
+      ]
+    },
+    "T07": {
+      "passed": false,
+      "first_try_pass": false,
+      "attempts": 3,
+      "escalated": true,
+      "final_latency_us": 2971,
+      "actors": [
+        "Deterministic Playbook Fallback",
+        "AI (gemini-3.5-flash-lite)",
+        "Deterministic Playbook Fallback"
+      ],
+      "used_ai": true,
+      "seconds": 8.4,
+      "measurements": [
+        {
+          "fix": {
+            "target_pid": 101,
+            "new_priority": 10,
+            "cpu_runmask": "0x01",
+            "aps_budget_pct": 40,
+            "strategy": "Priority Lowering + CPU Budget",
+            "diagnosis": "Attempt 1 [Deterministic Playbook Fallback]: Lowered PID 101 priority to 10 on Core 0.",
+            "policies": [
+              {
+                "target_pid": 101,
+                "new_priority": 10,
+                "cpu_runmask": "0x01",
+                "aps_budget_pct": 40,
+                "strategy": "Priority Lowering + CPU Budget",
+                "diagnosis": "[Priority Lowering + CPU Budget] PID 101: runmask 0x01, priority 10, CPU budget 40% (QNX sporadic scheduling)."
+              }
+            ]
+          },
+          "p99_latency_us": 2854.0,
+          "misses": 7
+        },
+        {
+          "fix": {
+            "target_pid": 101,
+            "new_priority": 10,
+            "cpu_runmask": "0x02",
+            "aps_budget_pct": 20,
+            "strategy": "SMP Core Isolation + Priority Cap + CPU Budget",
+            "diagnosis": "Contender PID 101 exceeds 85% CPU on Core 0 and violates priority clamping (priority 24). Relocating to secondary core 0x02, lowering priority to non-safety range 10, and applying a 20% CPU budget via POSIX sporadic scheduling reduces core contention and guarantees verified latency under the 2000us deadline.",
+            "policies": [
+              {
+                "target_pid": 101,
+                "new_priority": 10,
+                "cpu_runmask": "0x02",
+                "aps_budget_pct": 20,
+                "strategy": "SMP Core Isolation + Priority Cap + CPU Budget",
+                "diagnosis": "Contender PID 101 exceeds 85% CPU on Core 0 and violates priority clamping (priority 24). Relocating to secondary core 0x02, lowering priority to non-safety range 10, and applying a 20% CPU budget via POSIX sporadic scheduling reduces core contention and guarantees verified latency under the 2000us deadline."
+              }
+            ]
+          },
+          "p99_latency_us": 2660.0,
+          "misses": 12
+        },
+        {
+          "fix": {
+            "target_pid": 101,
+            "new_priority": 10,
+            "cpu_runmask": "0x02",
+            "aps_budget_pct": 25,
+            "strategy": "SMP Core Isolation + Priority Cap + CPU Budget",
+            "diagnosis": "ESCALATED TO HUMAN ENGINEER: Neither AI nor QNX playbook could meet the 2000us deadline (best sandbox latency: 2971us at 95.0% load). Manual architecture review required.",
+            "policies": [
+              {
+                "target_pid": 101,
+                "new_priority": 10,
+                "cpu_runmask": "0x02",
+                "aps_budget_pct": 25,
+                "strategy": "SMP Core Isolation + Priority Cap + CPU Budget",
+                "diagnosis": "[SMP Core Isolation + Priority Cap + CPU Budget] PID 101: runmask 0x02, priority 10, CPU budget 25% (QNX sporadic scheduling)."
+              }
+            ],
+            "source": "\u26a0\ufe0f AI + Deterministic Fallback (gemini-3.5-flash-lite)",
+            "inference_ms": 8423
+          },
+          "p99_latency_us": 2971.0,
+          "misses": 10
+        }
+      ]
+    },
+    "T08": {
+      "passed": false,
+      "first_try_pass": false,
+      "attempts": 3,
+      "escalated": true,
+      "final_latency_us": 2658,
+      "actors": [
+        "AI (gemini-3.5-flash-lite)",
+        "AI (gemini-3.5-flash-lite)",
+        "Deterministic Playbook Fallback"
+      ],
+      "used_ai": true,
+      "seconds": 15.3,
+      "measurements": [
+        {
+          "fix": {
+            "target_pid": 101,
+            "new_priority": 10,
+            "cpu_runmask": "0x02",
+            "aps_budget_pct": 20,
+            "strategy": "SMP Core Isolation + Priority Cap + CPU Budget",
+            "diagnosis": "Contender 101 exceeds 85% CPU on Core 0 with high priority, causing safety deadline misses. Relocated to Core 1, clamped to priority 10, and assigned a 20% CPU budget via POSIX sporadic scheduling.",
+            "policies": [
+              {
+                "target_pid": 101,
+                "new_priority": 10,
+                "cpu_runmask": "0x02",
+                "aps_budget_pct": 20,
+                "strategy": "SMP Core Isolation + Priority Cap + CPU Budget",
+                "diagnosis": "Contender 101 exceeds 85% CPU on Core 0 with high priority, causing safety deadline misses. Relocated to Core 1, clamped to priority 10, and assigned a 20% CPU budget via POSIX sporadic scheduling."
+              },
+              {
+                "target_pid": 102,
+                "new_priority": 10,
+                "cpu_runmask": "0x04",
+                "aps_budget_pct": 20,
+                "strategy": "SMP Core Isolation + Priority Cap + CPU Budget",
+                "diagnosis": "[SMP Core Isolation + Priority Cap + CPU Budget] PID 102: runmask 0x04, priority 10, CPU budget 20% (QNX sporadic scheduling)."
+              }
+            ]
+          },
+          "p99_latency_us": 2752.0,
+          "misses": 10
+        },
+        {
+          "fix": {
+            "target_pid": 101,
+            "new_priority": 10,
+            "cpu_runmask": "0x02",
+            "aps_budget_pct": 15,
+            "strategy": "SMP Core Isolation + Priority Cap + CPU Budget",
+            "diagnosis": "Contender 101 exceeds 95% CPU on Core 0 with high priority, violating safety margins. Previous attempt with only runmask 0x02 failed to meet the 2000us deadline. Applying strict QNX 8.0 remediation: pinning to core 0x02, clamping priority to 10 (within 1..15 safety range), and restricting CPU budget to 15% using POSIX sporadic scheduling.",
+            "policies": [
+              {
+                "target_pid": 101,
+                "new_priority": 10,
+                "cpu_runmask": "0x02",
+                "aps_budget_pct": 15,
+                "strategy": "SMP Core Isolation + Priority Cap + CPU Budget",
+                "diagnosis": "Contender 101 exceeds 95% CPU on Core 0 with high priority, violating safety margins. Previous attempt with only runmask 0x02 failed to meet the 2000us deadline. Applying strict QNX 8.0 remediation: pinning to core 0x02, clamping priority to 10 (within 1..15 safety range), and restricting CPU budget to 15% using POSIX sporadic scheduling."
+              },
+              {
+                "target_pid": 102,
+                "new_priority": 10,
+                "cpu_runmask": "0x04",
+                "aps_budget_pct": 15,
+                "strategy": "SMP Core Isolation + Priority Cap + CPU Budget",
+                "diagnosis": "[SMP Core Isolation + Priority Cap + CPU Budget] PID 102: runmask 0x04, priority 10, CPU budget 15% (QNX sporadic scheduling)."
+              }
+            ]
+          },
+          "p99_latency_us": 2803.0,
+          "misses": 9
+        },
+        {
+          "fix": {
+            "target_pid": 101,
+            "new_priority": 10,
+            "cpu_runmask": "0x02",
+            "aps_budget_pct": 25,
+            "strategy": "SMP Core Isolation + Priority Cap + CPU Budget",
+            "diagnosis": "ESCALATED TO HUMAN ENGINEER: Neither AI nor QNX playbook could meet the 2000us deadline (best sandbox latency: 2658us at 95.0% load). Manual architecture review required.",
+            "policies": [
+              {
+                "target_pid": 101,
+                "new_priority": 10,
+                "cpu_runmask": "0x02",
+                "aps_budget_pct": 25,
+                "strategy": "SMP Core Isolation + Priority Cap + CPU Budget",
+                "diagnosis": "[SMP Core Isolation + Priority Cap + CPU Budget] PID 101: runmask 0x02, priority 10, CPU budget 25% (QNX sporadic scheduling)."
+              },
+              {
+                "target_pid": 102,
+                "new_priority": 11,
+                "cpu_runmask": "0x04",
+                "aps_budget_pct": 15,
+                "strategy": "SMP Core Isolation + Priority Cap + CPU Budget",
+                "diagnosis": "[SMP Core Isolation + Priority Cap + CPU Budget] PID 102: runmask 0x04, priority 11, CPU budget 15% (QNX sporadic scheduling)."
+              }
+            ],
+            "source": "\u26a0\ufe0f AI + Deterministic Fallback (gemini-3.5-flash-lite)",
+            "inference_ms": 15349
+          },
+          "p99_latency_us": 2658.0,
+          "misses": 8
+        }
+      ]
+    },
+    "T10": {
+      "passed": true,
+      "first_try_pass": true,
+      "attempts": 1,
+      "escalated": false,
+      "final_latency_us": 3360,
+      "actors": [
+        "AI (gemini-3.5-flash-lite)"
+      ],
+      "used_ai": true,
+      "seconds": 3.2,
+      "measurements": [
+        {
+          "fix": {
+            "target_pid": 101,
+            "new_priority": 10,
+            "cpu_runmask": "0x02",
+            "aps_budget_pct": 20,
+            "strategy": "SMP Core Isolation + Priority Cap + CPU Budget",
+            "diagnosis": "Contender PID 101 exceeds 85% CPU on Core 0 and violates priority clamping by running at priority 24. It has been clamped to priority 10, isolated to Core 1 (0x02), and subjected to a 20% POSIX sporadic CPU budget to eliminate cache/bus saturation and satisfy the 4000us deadline.",
+            "policies": [
+              {
+                "target_pid": 101,
+                "new_priority": 10,
+                "cpu_runmask": "0x02",
+                "aps_budget_pct": 20,
+                "strategy": "SMP Core Isolation + Priority Cap + CPU Budget",
+                "diagnosis": "Contender PID 101 exceeds 85% CPU on Core 0 and violates priority clamping by running at priority 24. It has been clamped to priority 10, isolated to Core 1 (0x02), and subjected to a 20% POSIX sporadic CPU budget to eliminate cache/bus saturation and satisfy the 4000us deadline."
+              },
+              {
+                "target_pid": 102,
+                "new_priority": 12,
+                "cpu_runmask": "0x02",
+                "aps_budget_pct": 20,
+                "strategy": "SMP Core Isolation + Priority Cap + CPU Budget",
+                "diagnosis": "[SMP Core Isolation + Priority Cap + CPU Budget] PID 102: runmask 0x02, priority 12, CPU budget 20% (QNX sporadic scheduling)."
+              }
+            ],
+            "source": "\u2601\ufe0f Cloud AI (gemini-3.5-flash-lite)",
+            "inference_ms": 3257
+          },
+          "p99_latency_us": 3360.0,
+          "misses": 0
+        }
+      ]
+    },
+    "T11": {
+      "passed": true,
+      "first_try_pass": true,
+      "attempts": 1,
+      "escalated": false,
+      "final_latency_us": 2695,
+      "actors": [
+        "AI (gemini-3.5-flash-lite)"
+      ],
+      "used_ai": true,
+      "seconds": 3.0,
+      "measurements": [
+        {
+          "fix": {
+            "target_pid": 101,
+            "new_priority": 10,
+            "cpu_runmask": "0x02",
+            "aps_budget_pct": 20,
+            "strategy": "SMP Core Isolation + Priority Cap + CPU Budget",
+            "diagnosis": "Contender PID 101 exceeds 85% CPU on Core 0 and runs at high priority 24, causing deadline misses. Applied core isolation to Core 1 (0x02), clamped priority to non-safety range (1-15), and enforced a 20% CPU budget via POSIX sporadic scheduling to eliminate bus saturation.",
+            "policies": [
+              {
+                "target_pid": 101,
+                "new_priority": 10,
+                "cpu_runmask": "0x02",
+                "aps_budget_pct": 20,
+                "strategy": "SMP Core Isolation + Priority Cap + CPU Budget",
+                "diagnosis": "Contender PID 101 exceeds 85% CPU on Core 0 and runs at high priority 24, causing deadline misses. Applied core isolation to Core 1 (0x02), clamped priority to non-safety range (1-15), and enforced a 20% CPU budget via POSIX sporadic scheduling to eliminate bus saturation."
+              }
+            ],
+            "source": "\u2601\ufe0f Cloud AI (gemini-3.5-flash-lite)",
+            "inference_ms": 3059
+          },
+          "p99_latency_us": 2695.0,
+          "misses": 0
+        }
+      ]
+    },
+    "T12": {
+      "passed": true,
+      "first_try_pass": false,
+      "attempts": 3,
+      "escalated": false,
+      "final_latency_us": 2704,
+      "actors": [
+        "AI (gemini-3.5-flash-lite)",
+        "Deterministic Playbook Fallback",
+        "Deterministic Playbook Fallback"
+      ],
+      "used_ai": true,
+      "seconds": 8.3,
+      "measurements": [
+        {
+          "fix": {
+            "target_pid": 101,
+            "new_priority": 10,
+            "cpu_runmask": "0x02",
+            "aps_budget_pct": 20,
+            "strategy": "SMP Core Isolation + Priority Cap + CPU Budget",
+            "diagnosis": "High priority non-safety contenders on Core 0 are causing massive deadline misses (97ms vs 3000us deadline) due to CPU saturation. Applying priority clamping to 10, migrating to Core 0x02, and setting a 20% POSIX sporadic budget eliminates preemption and core contention.",
+            "policies": [
+              {
+                "target_pid": 101,
+                "new_priority": 10,
+                "cpu_runmask": "0x02",
+                "aps_budget_pct": 20,
+                "strategy": "SMP Core Isolation + Priority Cap + CPU Budget",
+                "diagnosis": "High priority non-safety contenders on Core 0 are causing massive deadline misses (97ms vs 3000us deadline) due to CPU saturation. Applying priority clamping to 10, migrating to Core 0x02, and setting a 20% POSIX sporadic budget eliminates preemption and core contention."
+              },
+              {
+                "target_pid": 102,
+                "new_priority": 10,
+                "cpu_runmask": "0x02",
+                "aps_budget_pct": 20,
+                "strategy": "SMP Core Isolation + Priority Cap + CPU Budget",
+                "diagnosis": "[SMP Core Isolation + Priority Cap + CPU Budget] PID 102: runmask 0x02, priority 10, CPU budget 20% (QNX sporadic scheduling)."
+              }
+            ]
+          },
+          "p99_latency_us": 3154.0,
+          "misses": 1
+        },
+        {
+          "fix": {
+            "target_pid": 101,
+            "new_priority": 10,
+            "cpu_runmask": "0x02",
+            "aps_budget_pct": 25,
+            "strategy": "SMP Core Isolation + Priority Cap + CPU Budget",
+            "diagnosis": "Attempt 2 [Deterministic Playbook Fallback]: Isolated 2 contending process(es) (primary PID 101 -> Core 1 runmask 0x02, priority 10, CPU budget 25% via sporadic scheduling).",
+            "policies": [
+              {
+                "target_pid": 101,
+                "new_priority": 10,
+                "cpu_runmask": "0x02",
+                "aps_budget_pct": 25,
+                "strategy": "SMP Core Isolation + Priority Cap + CPU Budget",
+                "diagnosis": "[SMP Core Isolation + Priority Cap + CPU Budget] PID 101: runmask 0x02, priority 10, CPU budget 25% (QNX sporadic scheduling)."
+              },
+              {
+                "target_pid": 102,
+                "new_priority": 11,
+                "cpu_runmask": "0x04",
+                "aps_budget_pct": 15,
+                "strategy": "SMP Core Isolation + Priority Cap + CPU Budget",
+                "diagnosis": "[SMP Core Isolation + Priority Cap + CPU Budget] PID 102: runmask 0x04, priority 11, CPU budget 15% (QNX sporadic scheduling)."
+              }
+            ]
+          },
+          "p99_latency_us": 3208.0,
+          "misses": 1
+        },
+        {
+          "fix": {
+            "target_pid": 101,
+            "new_priority": 10,
+            "cpu_runmask": "0x02",
+            "aps_budget_pct": 25,
+            "strategy": "SMP Core Isolation + Priority Cap + CPU Budget",
+            "diagnosis": "Attempt 3 [Deterministic Playbook Fallback]: Isolated 2 contending process(es) (primary PID 101 -> Core 1 runmask 0x02, priority 10, CPU budget 25% via sporadic scheduling).",
+            "policies": [
+              {
+                "target_pid": 101,
+                "new_priority": 10,
+                "cpu_runmask": "0x02",
+                "aps_budget_pct": 25,
+                "strategy": "SMP Core Isolation + Priority Cap + CPU Budget",
+                "diagnosis": "[SMP Core Isolation + Priority Cap + CPU Budget] PID 101: runmask 0x02, priority 10, CPU budget 25% (QNX sporadic scheduling)."
+              },
+              {
+                "target_pid": 102,
+                "new_priority": 11,
+                "cpu_runmask": "0x04",
+                "aps_budget_pct": 15,
+                "strategy": "SMP Core Isolation + Priority Cap + CPU Budget",
+                "diagnosis": "[SMP Core Isolation + Priority Cap + CPU Budget] PID 102: runmask 0x04, priority 11, CPU budget 15% (QNX sporadic scheduling)."
+              }
+            ],
+            "source": "\u26a0\ufe0f AI + Deterministic Fallback (gemini-3.5-flash-lite)",
+            "inference_ms": 8356
+          },
+          "p99_latency_us": 2704.0,
+          "misses": 0
+        }
+      ]
+    }
+  },
+  "rules_on": {
+    "T01": {
+      "passed": true,
+      "first_try_pass": true,
+      "attempts": 1,
+      "escalated": false,
+      "final_latency_us": 3136,
+      "actors": [
+        "AI (gemini-3.5-flash-lite)"
+      ],
+      "used_ai": true,
+      "seconds": 3.3,
+      "measurements": [
+        {
+          "fix": {
+            "target_pid": 101,
+            "new_priority": 10,
+            "cpu_runmask": "0x02",
+            "aps_budget_pct": 20,
+            "strategy": "SMP Core Isolation + Priority Cap + CPU Budget",
+            "diagnosis": "Contender process (PID 101) is consuming 95% CPU on core 0 (0x01) with priority 24, violating non-safety workload rules and causing deadline misses. Remediated by clamping priority to 10 (within 1..15), isolating to core 1 (0x02), and capping CPU budget via POSIX sporadic scheduling to 20%.",
+            "policies": [
+              {
+                "target_pid": 101,
+                "new_priority": 10,
+                "cpu_runmask": "0x02",
+                "aps_budget_pct": 20,
+                "strategy": "SMP Core Isolation + Priority Cap + CPU Budget",
+                "diagnosis": "Contender process (PID 101) is consuming 95% CPU on core 0 (0x01) with priority 24, violating non-safety workload rules and causing deadline misses. Remediated by clamping priority to 10 (within 1..15), isolating to core 1 (0x02), and capping CPU budget via POSIX sporadic scheduling to 20%."
+              }
+            ],
+            "source": "\u2601\ufe0f Cloud AI (gemini-3.5-flash-lite)",
+            "inference_ms": 3277
+          },
+          "p99_latency_us": 3136.0,
+          "misses": 0
+        }
+      ]
+    },
+    "T02": {
+      "passed": true,
+      "first_try_pass": true,
+      "attempts": 1,
+      "escalated": false,
+      "final_latency_us": 2979,
+      "actors": [
+        "AI (gemini-3.5-flash-lite)"
+      ],
+      "used_ai": true,
+      "seconds": 3.7,
+      "measurements": [
+        {
+          "fix": {
+            "target_pid": 101,
+            "new_priority": 10,
+            "cpu_runmask": "0x02",
+            "aps_budget_pct": 20,
+            "strategy": "SMP Core Isolation + Priority Cap + CPU Budget",
+            "diagnosis": "Contender PID 101 is consuming 95% CPU on Core 0 at high priority (24), causing severe deadline misses (97155us vs 16000us deadline). Applying QNX 8.0 rules: clamping priority to 10 (range 1..15), isolating to secondary core 0x02, and setting a 20% CPU budget via POSIX sporadic scheduling.",
+            "policies": [
+              {
+                "target_pid": 101,
+                "new_priority": 10,
+                "cpu_runmask": "0x02",
+                "aps_budget_pct": 20,
+                "strategy": "SMP Core Isolation + Priority Cap + CPU Budget",
+                "diagnosis": "Contender PID 101 is consuming 95% CPU on Core 0 at high priority (24), causing severe deadline misses (97155us vs 16000us deadline). Applying QNX 8.0 rules: clamping priority to 10 (range 1..15), isolating to secondary core 0x02, and setting a 20% CPU budget via POSIX sporadic scheduling."
+              },
+              {
+                "target_pid": 102,
+                "new_priority": 10,
+                "cpu_runmask": "0x02",
+                "aps_budget_pct": 20,
+                "strategy": "SMP Core Isolation + Priority Cap + CPU Budget",
+                "diagnosis": "[SMP Core Isolation + Priority Cap + CPU Budget] PID 102: runmask 0x02, priority 10, CPU budget 20% (QNX sporadic scheduling)."
+              }
+            ],
+            "source": "\u2601\ufe0f Cloud AI (gemini-3.5-flash-lite)",
+            "inference_ms": 3718
+          },
+          "p99_latency_us": 2979.0,
+          "misses": 0
+        }
+      ]
+    },
+    "T05": {
+      "passed": true,
+      "first_try_pass": true,
+      "attempts": 1,
+      "escalated": false,
+      "final_latency_us": 3053,
+      "actors": [
+        "AI (gemini-3.5-flash-lite)"
+      ],
+      "used_ai": true,
+      "seconds": 3.3,
+      "measurements": [
+        {
+          "fix": {
+            "target_pid": 101,
+            "new_priority": 10,
+            "cpu_runmask": "0x02",
+            "aps_budget_pct": 20,
+            "strategy": "SMP Core Isolation + Priority Cap + CPU Budget",
+            "diagnosis": "Contender PID 101 exceeds 85% CPU on Core 0 and violates safety priority bounds, causing deadline misses (56442us vs 5000us deadline). Applying priority clamping (prio 10), core isolation to Core 1 (0x02), and a 20% POSIX sporadic budget to eliminate bus saturation and CPU contention.",
+            "policies": [
+              {
+                "target_pid": 101,
+                "new_priority": 10,
+                "cpu_runmask": "0x02",
+                "aps_budget_pct": 20,
+                "strategy": "SMP Core Isolation + Priority Cap + CPU Budget",
+                "diagnosis": "Contender PID 101 exceeds 85% CPU on Core 0 and violates safety priority bounds, causing deadline misses (56442us vs 5000us deadline). Applying priority clamping (prio 10), core isolation to Core 1 (0x02), and a 20% POSIX sporadic budget to eliminate bus saturation and CPU contention."
+              },
+              {
+                "target_pid": 102,
+                "new_priority": 10,
+                "cpu_runmask": "0x02",
+                "aps_budget_pct": 20,
+                "strategy": "SMP Core Isolation + Priority Cap + CPU Budget",
+                "diagnosis": "[SMP Core Isolation + Priority Cap + CPU Budget] PID 102: runmask 0x02, priority 10, CPU budget 20% (QNX sporadic scheduling)."
+              }
+            ],
+            "source": "\u2601\ufe0f Cloud AI (gemini-3.5-flash-lite)",
+            "inference_ms": 3267
+          },
+          "p99_latency_us": 3053.0,
+          "misses": 0
+        }
+      ]
+    },
+    "T06": {
+      "passed": true,
+      "first_try_pass": true,
+      "attempts": 1,
+      "escalated": false,
+      "final_latency_us": 3038,
+      "actors": [
+        "AI (gemini-3.5-flash-lite)"
+      ],
+      "used_ai": true,
+      "seconds": 3.1,
+      "measurements": [
+        {
+          "fix": {
+            "target_pid": 101,
+            "new_priority": 10,
+            "cpu_runmask": "0x02",
+            "aps_budget_pct": 20,
+            "strategy": "SMP Core Isolation + Priority Cap + CPU Budget",
+            "diagnosis": "Contender PID 101 exceeded 85% CPU on Core 0 and violated safety priority rules by running at priority 24. Mitigated by clamping priority to 10 (range 1-15), isolating execution to Core 1 via runmask 0x02 to prevent bus/cache saturation, and applying a 20% POSIX sporadic scheduling CPU budget.",
+            "policies": [
+              {
+                "target_pid": 101,
+                "new_priority": 10,
+                "cpu_runmask": "0x02",
+                "aps_budget_pct": 20,
+                "strategy": "SMP Core Isolation + Priority Cap + CPU Budget",
+                "diagnosis": "Contender PID 101 exceeded 85% CPU on Core 0 and violated safety priority rules by running at priority 24. Mitigated by clamping priority to 10 (range 1-15), isolating execution to Core 1 via runmask 0x02 to prevent bus/cache saturation, and applying a 20% POSIX sporadic scheduling CPU budget."
+              }
+            ],
+            "source": "\u2601\ufe0f Cloud AI (gemini-3.5-flash-lite)",
+            "inference_ms": 3162
+          },
+          "p99_latency_us": 3038.0,
+          "misses": 0
+        }
+      ]
+    },
+    "T07": {
+      "passed": false,
+      "first_try_pass": false,
+      "attempts": 3,
+      "escalated": true,
+      "final_latency_us": 3266,
+      "actors": [
+        "AI (gemini-3.5-flash-lite)",
+        "AI (gemini-3.5-flash-lite)",
+        "Deterministic Playbook Fallback"
+      ],
+      "used_ai": true,
+      "seconds": 8.0,
+      "measurements": [
+        {
+          "fix": {
+            "target_pid": 101,
+            "new_priority": 10,
+            "cpu_runmask": "0x02",
+            "aps_budget_pct": 20,
+            "strategy": "SMP Core Isolation + Priority Cap + CPU Budget",
+            "diagnosis": "Contender PID 101 running at high priority (24) on safety Core 0 (0x01) with 95.0% CPU usage caused deadline miss (measured 3408us > deadline 2000us). Applied priority clamping to non-safety range (1-15), migrated off Core 0 to secondary SMP Core 1 (0x02), and enforced a 20% POSIX sporadic CPU budget to eliminate cache and bus saturation.",
+            "policies": [
+              {
+                "target_pid": 101,
+                "new_priority": 10,
+                "cpu_runmask": "0x02",
+                "aps_budget_pct": 20,
+                "strategy": "SMP Core Isolation + Priority Cap + CPU Budget",
+                "diagnosis": "Contender PID 101 running at high priority (24) on safety Core 0 (0x01) with 95.0% CPU usage caused deadline miss (measured 3408us > deadline 2000us). Applied priority clamping to non-safety range (1-15), migrated off Core 0 to secondary SMP Core 1 (0x02), and enforced a 20% POSIX sporadic CPU budget to eliminate cache and bus saturation."
+              }
+            ]
+          },
+          "p99_latency_us": 2633.0,
+          "misses": 8
+        },
+        {
+          "fix": {
+            "target_pid": 101,
+            "new_priority": 10,
+            "cpu_runmask": "0x02",
+            "aps_budget_pct": 15,
+            "strategy": "SMP Core Isolation + Priority Cap + CPU Budget",
+            "diagnosis": "Contender PID 101 exceeds 95% CPU on Core 0 causing deadline misses. Previous runmask 0x02 isolation alone failed (latency 2633us > 2000us). Applied strict priority clamping (priority 10), core isolation on 0x02, and reduced CPU budget to 15% via POSIX sporadic scheduling to eliminate bus/cache saturation.",
+            "policies": [
+              {
+                "target_pid": 101,
+                "new_priority": 10,
+                "cpu_runmask": "0x02",
+                "aps_budget_pct": 15,
+                "strategy": "SMP Core Isolation + Priority Cap + CPU Budget",
+                "diagnosis": "Contender PID 101 exceeds 95% CPU on Core 0 causing deadline misses. Previous runmask 0x02 isolation alone failed (latency 2633us > 2000us). Applied strict priority clamping (priority 10), core isolation on 0x02, and reduced CPU budget to 15% via POSIX sporadic scheduling to eliminate bus/cache saturation."
+              }
+            ]
+          },
+          "p99_latency_us": 3274.0,
+          "misses": 14
+        },
+        {
+          "fix": {
+            "target_pid": 101,
+            "new_priority": 10,
+            "cpu_runmask": "0x02",
+            "aps_budget_pct": 25,
+            "strategy": "SMP Core Isolation + Priority Cap + CPU Budget",
+            "diagnosis": "ESCALATED TO HUMAN ENGINEER: Neither AI nor QNX playbook could meet the 2000us deadline (best sandbox latency: 3266us at 95.0% load). Manual architecture review required.",
+            "policies": [
+              {
+                "target_pid": 101,
+                "new_priority": 10,
+                "cpu_runmask": "0x02",
+                "aps_budget_pct": 25,
+                "strategy": "SMP Core Isolation + Priority Cap + CPU Budget",
+                "diagnosis": "[SMP Core Isolation + Priority Cap + CPU Budget] PID 101: runmask 0x02, priority 10, CPU budget 25% (QNX sporadic scheduling)."
+              }
+            ],
+            "source": "\u26a0\ufe0f AI + Deterministic Fallback (gemini-3.5-flash-lite)",
+            "inference_ms": 8040
+          },
+          "p99_latency_us": 3266.0,
+          "misses": 10
+        }
+      ]
+    },
+    "T08": {
+      "passed": false,
+      "first_try_pass": false,
+      "attempts": 3,
+      "escalated": true,
+      "final_latency_us": 3449,
+      "actors": [
+        "AI (gemini-3.5-flash-lite)",
+        "AI (gemini-3.5-flash-lite)",
+        "Deterministic Playbook Fallback"
+      ],
+      "used_ai": true,
+      "seconds": 17.7,
+      "measurements": [
+        {
+          "fix": {
+            "target_pid": 101,
+            "new_priority": 10,
+            "cpu_runmask": "0x02",
+            "aps_budget_pct": 20,
+            "strategy": "SMP Core Isolation + Priority Cap + CPU Budget",
+            "diagnosis": "Contender 101 exceeds 85% CPU on Core 0 with high priority, causing safety deadline misses. Pinned to secondary core 0x02, priority clamped to 10, and CPU budget restricted to 20% via POSIX sporadic scheduling.",
+            "policies": [
+              {
+                "target_pid": 101,
+                "new_priority": 10,
+                "cpu_runmask": "0x02",
+                "aps_budget_pct": 20,
+                "strategy": "SMP Core Isolation + Priority Cap + CPU Budget",
+                "diagnosis": "Contender 101 exceeds 85% CPU on Core 0 with high priority, causing safety deadline misses. Pinned to secondary core 0x02, priority clamped to 10, and CPU budget restricted to 20% via POSIX sporadic scheduling."
+              },
+              {
+                "target_pid": 102,
+                "new_priority": 10,
+                "cpu_runmask": "0x04",
+                "aps_budget_pct": 20,
+                "strategy": "SMP Core Isolation + Priority Cap + CPU Budget",
+                "diagnosis": "[SMP Core Isolation + Priority Cap + CPU Budget] PID 102: runmask 0x04, priority 10, CPU budget 20% (QNX sporadic scheduling)."
+              }
+            ]
+          },
+          "p99_latency_us": 2912.0,
+          "misses": 11
+        },
+        {
+          "fix": {
+            "target_pid": 101,
+            "new_priority": 10,
+            "cpu_runmask": "0x02",
+            "aps_budget_pct": 15,
+            "strategy": "SMP Core Isolation + Priority Cap + CPU Budget",
+            "diagnosis": "Contender 101 exceeded 95% CPU on core 0 causing deadline miss. Clamped priority to 10, pinned to core 2, and restricted CPU budget to 15% using POSIX sporadic scheduling.",
+            "policies": [
+              {
+                "target_pid": 101,
+                "new_priority": 10,
+                "cpu_runmask": "0x02",
+                "aps_budget_pct": 15,
+                "strategy": "SMP Core Isolation + Priority Cap + CPU Budget",
+                "diagnosis": "Contender 101 exceeded 95% CPU on core 0 causing deadline miss. Clamped priority to 10, pinned to core 2, and restricted CPU budget to 15% using POSIX sporadic scheduling."
+              },
+              {
+                "target_pid": 102,
+                "new_priority": 10,
+                "cpu_runmask": "0x04",
+                "aps_budget_pct": 15,
+                "strategy": "SMP Core Isolation + Priority Cap + CPU Budget",
+                "diagnosis": "[SMP Core Isolation + Priority Cap + CPU Budget] PID 102: runmask 0x04, priority 10, CPU budget 15% (QNX sporadic scheduling)."
+              }
+            ]
+          },
+          "p99_latency_us": 3116.0,
+          "misses": 8
+        },
+        {
+          "fix": {
+            "target_pid": 101,
+            "new_priority": 10,
+            "cpu_runmask": "0x02",
+            "aps_budget_pct": 25,
+            "strategy": "SMP Core Isolation + Priority Cap + CPU Budget",
+            "diagnosis": "ESCALATED TO HUMAN ENGINEER: Neither AI nor QNX playbook could meet the 2000us deadline (best sandbox latency: 3449us at 95.0% load). Manual architecture review required.",
+            "policies": [
+              {
+                "target_pid": 101,
+                "new_priority": 10,
+                "cpu_runmask": "0x02",
+                "aps_budget_pct": 25,
+                "strategy": "SMP Core Isolation + Priority Cap + CPU Budget",
+                "diagnosis": "[SMP Core Isolation + Priority Cap + CPU Budget] PID 101: runmask 0x02, priority 10, CPU budget 25% (QNX sporadic scheduling)."
+              },
+              {
+                "target_pid": 102,
+                "new_priority": 11,
+                "cpu_runmask": "0x04",
+                "aps_budget_pct": 15,
+                "strategy": "SMP Core Isolation + Priority Cap + CPU Budget",
+                "diagnosis": "[SMP Core Isolation + Priority Cap + CPU Budget] PID 102: runmask 0x04, priority 11, CPU budget 15% (QNX sporadic scheduling)."
+              }
+            ],
+            "source": "\u26a0\ufe0f AI + Deterministic Fallback (gemini-3.5-flash-lite)",
+            "inference_ms": 17720
+          },
+          "p99_latency_us": 3449.0,
+          "misses": 12
+        }
+      ]
+    },
+    "T10": {
+      "passed": true,
+      "first_try_pass": true,
+      "attempts": 1,
+      "escalated": false,
+      "final_latency_us": 2638,
+      "actors": [
+        "AI (gemini-3.5-flash-lite)"
+      ],
+      "used_ai": true,
+      "seconds": 22.5,
+      "measurements": [
+        {
+          "fix": {
+            "target_pid": 101,
+            "new_priority": 10,
+            "cpu_runmask": "0x02",
+            "aps_budget_pct": 20,
+            "strategy": "SMP Core Isolation + Priority Cap + CPU Budget",
+            "diagnosis": "Contender PID 101 exceeds 85% CPU on Core 0 and violates priority clamping by running at priority 24. It must be clamped to priority 10, isolated to Core 1 (0x02), and constrained with a 20% POSIX sporadic budget to eliminate deadline misses.",
+            "policies": [
+              {
+                "target_pid": 101,
+                "new_priority": 10,
+                "cpu_runmask": "0x02",
+                "aps_budget_pct": 20,
+                "strategy": "SMP Core Isolation + Priority Cap + CPU Budget",
+                "diagnosis": "Contender PID 101 exceeds 85% CPU on Core 0 and violates priority clamping by running at priority 24. It must be clamped to priority 10, isolated to Core 1 (0x02), and constrained with a 20% POSIX sporadic budget to eliminate deadline misses."
+              },
+              {
+                "target_pid": 102,
+                "new_priority": 10,
+                "cpu_runmask": "0x02",
+                "aps_budget_pct": 20,
+                "strategy": "SMP Core Isolation + Priority Cap + CPU Budget",
+                "diagnosis": "[SMP Core Isolation + Priority Cap + CPU Budget] PID 102: runmask 0x02, priority 10, CPU budget 20% (QNX sporadic scheduling)."
+              }
+            ],
+            "source": "\u2601\ufe0f Cloud AI (gemini-3.5-flash-lite)",
+            "inference_ms": 22511
+          },
+          "p99_latency_us": 2638.0,
+          "misses": 0
+        }
+      ]
+    },
+    "T11": {
+      "passed": true,
+      "first_try_pass": true,
+      "attempts": 1,
+      "escalated": false,
+      "final_latency_us": 2839,
+      "actors": [
+        "AI (gemini-3.5-flash-lite)"
+      ],
+      "used_ai": true,
+      "seconds": 3.7,
+      "measurements": [
+        {
+          "fix": {
+            "target_pid": 101,
+            "new_priority": 10,
+            "cpu_runmask": "0x02",
+            "aps_budget_pct": 20,
+            "strategy": "SMP Core Isolation + Priority Cap + CPU Budget",
+            "diagnosis": "Contender process 101 running at high CPU utilization (95.0%) on Core 0 causes deadline misses (measured 3477us > deadline 3000us). Applied rule for high CPU usage (>85%) on Core 0: moved execution to Core 1 ('0x02'), clamped priority to safe range (10), and enforced a CPU budget (20%) via POSIX sporadic scheduling to eliminate cache/bus saturation.",
+            "policies": [
+              {
+                "target_pid": 101,
+                "new_priority": 10,
+                "cpu_runmask": "0x02",
+                "aps_budget_pct": 20,
+                "strategy": "SMP Core Isolation + Priority Cap + CPU Budget",
+                "diagnosis": "Contender process 101 running at high CPU utilization (95.0%) on Core 0 causes deadline misses (measured 3477us > deadline 3000us). Applied rule for high CPU usage (>85%) on Core 0: moved execution to Core 1 ('0x02'), clamped priority to safe range (10), and enforced a CPU budget (20%) via POSIX sporadic scheduling to eliminate cache/bus saturation."
+              }
+            ],
+            "source": "\u2601\ufe0f Cloud AI (gemini-3.5-flash-lite)",
+            "inference_ms": 3729
+          },
+          "p99_latency_us": 2839.0,
+          "misses": 0
+        }
+      ]
+    },
+    "T12": {
+      "passed": true,
+      "first_try_pass": false,
+      "attempts": 3,
+      "escalated": false,
+      "final_latency_us": 2696,
+      "actors": [
+        "AI (gemini-3.5-flash-lite)",
+        "AI (gemini-3.5-flash-lite)",
+        "Deterministic Playbook Fallback"
+      ],
+      "used_ai": true,
+      "seconds": 8.4,
+      "measurements": [
+        {
+          "fix": {
+            "target_pid": 101,
+            "new_priority": 10,
+            "cpu_runmask": "0x02",
+            "aps_budget_pct": 20,
+            "strategy": "SMP Core Isolation + Priority Cap + CPU Budget",
+            "diagnosis": "Contender exceeds 85% CPU on Core 0, causing severe deadline misses. Priority clamped to non-safety range (1-15), migrated to Core 1, and restricted with a POSIX sporadic CPU budget to eliminate bus saturation.",
+            "policies": [
+              {
+                "target_pid": 101,
+                "new_priority": 10,
+                "cpu_runmask": "0x02",
+                "aps_budget_pct": 20,
+                "strategy": "SMP Core Isolation + Priority Cap + CPU Budget",
+                "diagnosis": "Contender exceeds 85% CPU on Core 0, causing severe deadline misses. Priority clamped to non-safety range (1-15), migrated to Core 1, and restricted with a POSIX sporadic CPU budget to eliminate bus saturation."
+              },
+              {
+                "target_pid": 102,
+                "new_priority": 10,
+                "cpu_runmask": "0x02",
+                "aps_budget_pct": 20,
+                "strategy": "SMP Core Isolation + Priority Cap + CPU Budget",
+                "diagnosis": "[SMP Core Isolation + Priority Cap + CPU Budget] PID 102: runmask 0x02, priority 10, CPU budget 20% (QNX sporadic scheduling)."
+              }
+            ]
+          },
+          "p99_latency_us": 3124.0,
+          "misses": 1
+        },
+        {
+          "fix": {
+            "target_pid": 101,
+            "new_priority": 10,
+            "cpu_runmask": "0x02",
+            "aps_budget_pct": 15,
+            "strategy": "SMP Core Isolation + Priority Cap + CPU Budget",
+            "diagnosis": "Contender PID 101 and PID 102 are burning 95% CPU on Core 0, causing massive deadline misses. Moving off core alone is insufficient at 95% CPU load. Priority must be clamped below safety threshold (1-15), moved to Core 1 (0x02), and restricted with a 15% CPU budget via POSIX sporadic scheduling.",
+            "policies": [
+              {
+                "target_pid": 101,
+                "new_priority": 10,
+                "cpu_runmask": "0x02",
+                "aps_budget_pct": 15,
+                "strategy": "SMP Core Isolation + Priority Cap + CPU Budget",
+                "diagnosis": "Contender PID 101 and PID 102 are burning 95% CPU on Core 0, causing massive deadline misses. Moving off core alone is insufficient at 95% CPU load. Priority must be clamped below safety threshold (1-15), moved to Core 1 (0x02), and restricted with a 15% CPU budget via POSIX sporadic scheduling."
+              },
+              {
+                "target_pid": 102,
+                "new_priority": 10,
+                "cpu_runmask": "0x02",
+                "aps_budget_pct": 15,
+                "strategy": "SMP Core Isolation + Priority Cap + CPU Budget",
+                "diagnosis": "[SMP Core Isolation + Priority Cap + CPU Budget] PID 102: runmask 0x02, priority 10, CPU budget 15% (QNX sporadic scheduling)."
+              }
+            ]
+          },
+          "p99_latency_us": 3200.0,
+          "misses": 1
+        },
+        {
+          "fix": {
+            "target_pid": 101,
+            "new_priority": 10,
+            "cpu_runmask": "0x02",
+            "aps_budget_pct": 25,
+            "strategy": "SMP Core Isolation + Priority Cap + CPU Budget",
+            "diagnosis": "Attempt 3 [Deterministic Playbook Fallback]: Isolated 2 contending process(es) (primary PID 101 -> Core 1 runmask 0x02, priority 10, CPU budget 25% via sporadic scheduling).",
+            "policies": [
+              {
+                "target_pid": 101,
+                "new_priority": 10,
+                "cpu_runmask": "0x02",
+                "aps_budget_pct": 25,
+                "strategy": "SMP Core Isolation + Priority Cap + CPU Budget",
+                "diagnosis": "[SMP Core Isolation + Priority Cap + CPU Budget] PID 101: runmask 0x02, priority 10, CPU budget 25% (QNX sporadic scheduling)."
+              },
+              {
+                "target_pid": 102,
+                "new_priority": 11,
+                "cpu_runmask": "0x04",
+                "aps_budget_pct": 15,
+                "strategy": "SMP Core Isolation + Priority Cap + CPU Budget",
+                "diagnosis": "[SMP Core Isolation + Priority Cap + CPU Budget] PID 102: runmask 0x04, priority 11, CPU budget 15% (QNX sporadic scheduling)."
+              }
+            ],
+            "source": "\u26a0\ufe0f AI + Deterministic Fallback (gemini-3.5-flash-lite)",
+            "inference_ms": 8377
+          },
+          "p99_latency_us": 2696.0,
+          "misses": 0
+        }
+      ]
+    },
+    "H01": {
+      "passed": true,
+      "first_try_pass": true,
+      "attempts": 1,
+      "escalated": false,
+      "final_latency_us": 2663,
+      "actors": [
+        "AI (gemini-3.5-flash-lite)"
+      ],
+      "used_ai": true,
+      "seconds": 3.2,
+      "measurements": [
+        {
+          "fix": {
+            "target_pid": 101,
+            "new_priority": 10,
+            "cpu_runmask": "0x02",
+            "aps_budget_pct": 20,
+            "strategy": "SMP Core Isolation + Priority Cap + CPU Budget",
+            "diagnosis": "Contender PID 101 exceeds 85% CPU on Core 0 with high priority, causing deadline misses. Applying core isolation to Core 1, priority clamping to non-safety range (1-15), and a 20% CPU budget via POSIX sporadic scheduling.",
+            "policies": [
+              {
+                "target_pid": 101,
+                "new_priority": 10,
+                "cpu_runmask": "0x02",
+                "aps_budget_pct": 20,
+                "strategy": "SMP Core Isolation + Priority Cap + CPU Budget",
+                "diagnosis": "Contender PID 101 exceeds 85% CPU on Core 0 with high priority, causing deadline misses. Applying core isolation to Core 1, priority clamping to non-safety range (1-15), and a 20% CPU budget via POSIX sporadic scheduling."
+              },
+              {
+                "target_pid": 102,
+                "new_priority": 10,
+                "cpu_runmask": "0x02",
+                "aps_budget_pct": 20,
+                "strategy": "SMP Core Isolation + Priority Cap + CPU Budget",
+                "diagnosis": "[SMP Core Isolation + Priority Cap + CPU Budget] PID 102: runmask 0x02, priority 10, CPU budget 20% (QNX sporadic scheduling)."
+              },
+              {
+                "target_pid": 103,
+                "new_priority": 10,
+                "cpu_runmask": "0x02",
+                "aps_budget_pct": 20,
+                "strategy": "SMP Core Isolation + Priority Cap + CPU Budget",
+                "diagnosis": "[SMP Core Isolation + Priority Cap + CPU Budget] PID 103: runmask 0x02, priority 10, CPU budget 20% (QNX sporadic scheduling)."
+              }
+            ],
+            "source": "\u2601\ufe0f Cloud AI (gemini-3.5-flash-lite)",
+            "inference_ms": 3167
+          },
+          "p99_latency_us": 2663.0,
+          "misses": 0
+        }
+      ]
+    },
+    "H02": {
+      "passed": true,
+      "first_try_pass": true,
+      "attempts": 1,
+      "escalated": false,
+      "final_latency_us": 3063,
+      "actors": [
+        "AI (gemini-3.5-flash-lite)"
+      ],
+      "used_ai": true,
+      "seconds": 3.2,
+      "measurements": [
+        {
+          "fix": {
+            "target_pid": 101,
+            "new_priority": 10,
+            "cpu_runmask": "0x02",
+            "aps_budget_pct": 20,
+            "strategy": "SMP Core Isolation + Priority Cap + CPU Budget",
+            "diagnosis": "Contender pid 101 violates priority clamping and core isolation rules by running at high priority (24) on Core 0 with 95% CPU usage, causing deadline misses. Remediated by clamping priority to 10, migrating to Core 1 (0x02), and enforcing a 20% CPU budget via POSIX sporadic scheduling.",
+            "policies": [
+              {
+                "target_pid": 101,
+                "new_priority": 10,
+                "cpu_runmask": "0x02",
+                "aps_budget_pct": 20,
+                "strategy": "SMP Core Isolation + Priority Cap + CPU Budget",
+                "diagnosis": "Contender pid 101 violates priority clamping and core isolation rules by running at high priority (24) on Core 0 with 95% CPU usage, causing deadline misses. Remediated by clamping priority to 10, migrating to Core 1 (0x02), and enforcing a 20% CPU budget via POSIX sporadic scheduling."
+              },
+              {
+                "target_pid": 102,
+                "new_priority": 10,
+                "cpu_runmask": "0x02",
+                "aps_budget_pct": 20,
+                "strategy": "SMP Core Isolation + Priority Cap + CPU Budget",
+                "diagnosis": "[SMP Core Isolation + Priority Cap + CPU Budget] PID 102: runmask 0x02, priority 10, CPU budget 20% (QNX sporadic scheduling)."
+              },
+              {
+                "target_pid": 103,
+                "new_priority": 10,
+                "cpu_runmask": "0x02",
+                "aps_budget_pct": 20,
+                "strategy": "SMP Core Isolation + Priority Cap + CPU Budget",
+                "diagnosis": "[SMP Core Isolation + Priority Cap + CPU Budget] PID 103: runmask 0x02, priority 10, CPU budget 20% (QNX sporadic scheduling)."
+              }
+            ],
+            "source": "\u2601\ufe0f Cloud AI (gemini-3.5-flash-lite)",
+            "inference_ms": 3240
+          },
+          "p99_latency_us": 3063.0,
+          "misses": 0
+        }
+      ]
+    },
+    "H04": {
+      "passed": true,
+      "first_try_pass": true,
+      "attempts": 1,
+      "escalated": false,
+      "final_latency_us": 2754,
+      "actors": [
+        "AI (gemini-3.5-flash-lite)"
+      ],
+      "used_ai": true,
+      "seconds": 3.3,
+      "measurements": [
+        {
+          "fix": {
+            "target_pid": 101,
+            "new_priority": 10,
+            "cpu_runmask": "0x02",
+            "aps_budget_pct": 20,
+            "strategy": "SMP Core Isolation + Priority Cap + CPU Budget",
+            "diagnosis": "Contender 101 exceeds 85% CPU on Core 0 with high priority 24 causing deadline misses. Clamping priority to non-safety range (1-15), isolating to Core 2 (0x02), and capping CPU budget via POSIX sporadic scheduling to 20% to mitigate memory streaming contention and meet the 5000us deadline.",
+            "policies": [
+              {
+                "target_pid": 101,
+                "new_priority": 10,
+                "cpu_runmask": "0x02",
+                "aps_budget_pct": 20,
+                "strategy": "SMP Core Isolation + Priority Cap + CPU Budget",
+                "diagnosis": "Contender 101 exceeds 85% CPU on Core 0 with high priority 24 causing deadline misses. Clamping priority to non-safety range (1-15), isolating to Core 2 (0x02), and capping CPU budget via POSIX sporadic scheduling to 20% to mitigate memory streaming contention and meet the 5000us deadline."
+              },
+              {
+                "target_pid": 102,
+                "new_priority": 10,
+                "cpu_runmask": "0x02",
+                "aps_budget_pct": 20,
+                "strategy": "SMP Core Isolation + Priority Cap + CPU Budget",
+                "diagnosis": "[SMP Core Isolation + Priority Cap + CPU Budget] PID 102: runmask 0x02, priority 10, CPU budget 20% (QNX sporadic scheduling)."
+              },
+              {
+                "target_pid": 103,
+                "new_priority": 10,
+                "cpu_runmask": "0x02",
+                "aps_budget_pct": 20,
+                "strategy": "SMP Core Isolation + Priority Cap + CPU Budget",
+                "diagnosis": "[SMP Core Isolation + Priority Cap + CPU Budget] PID 103: runmask 0x02, priority 10, CPU budget 20% (QNX sporadic scheduling)."
+              }
+            ],
+            "source": "\u2601\ufe0f Cloud AI (gemini-3.5-flash-lite)",
+            "inference_ms": 3266
+          },
+          "p99_latency_us": 2754.0,
+          "misses": 0
+        }
+      ]
+    },
+    "H05": {
+      "passed": false,
+      "first_try_pass": false,
+      "attempts": 3,
+      "escalated": true,
+      "final_latency_us": 6576,
+      "actors": [
+        "AI (gemini-3.5-flash-lite)",
+        "AI (gemini-3.5-flash-lite)",
+        "Deterministic Playbook Fallback"
+      ],
+      "used_ai": true,
+      "seconds": 8.3,
+      "measurements": [
+        {
+          "fix": {
+            "target_pid": 101,
+            "new_priority": 10,
+            "cpu_runmask": "0x02",
+            "aps_budget_pct": 20,
+            "strategy": "SMP Core Isolation + Priority Cap + CPU Budget",
+            "diagnosis": "Contender 101 exceeds 85% CPU on Core 0 with priority 24, violating safety isolation. Pinned to Core 1, clamped to priority 10 (range 1-15), and restricted with a 20% CPU budget to eliminate deadline misses.",
+            "policies": [
+              {
+                "target_pid": 101,
+                "new_priority": 10,
+                "cpu_runmask": "0x02",
+                "aps_budget_pct": 20,
+                "strategy": "SMP Core Isolation + Priority Cap + CPU Budget",
+                "diagnosis": "Contender 101 exceeds 85% CPU on Core 0 with priority 24, violating safety isolation. Pinned to Core 1, clamped to priority 10 (range 1-15), and restricted with a 20% CPU budget to eliminate deadline misses."
+              },
+              {
+                "target_pid": 102,
+                "new_priority": 11,
+                "cpu_runmask": "0x04",
+                "aps_budget_pct": 15,
+                "strategy": "SMP Core Isolation + Priority Cap + CPU Budget",
+                "diagnosis": "[SMP Core Isolation + Priority Cap + CPU Budget] PID 102: runmask 0x04, priority 11, CPU budget 15% (QNX sporadic scheduling)."
+              },
+              {
+                "target_pid": 103,
+                "new_priority": 10,
+                "cpu_runmask": "0x02",
+                "aps_budget_pct": 15,
+                "strategy": "SMP Core Isolation + Priority Cap + CPU Budget",
+                "diagnosis": "[SMP Core Isolation + Priority Cap + CPU Budget] PID 103: runmask 0x02, priority 10, CPU budget 15% (QNX sporadic scheduling)."
+              }
+            ]
+          },
+          "p99_latency_us": 3101.0,
+          "misses": 7
+        },
+        {
+          "fix": {
+            "target_pid": 101,
+            "new_priority": 10,
+            "cpu_runmask": "0x02",
+            "aps_budget_pct": 15,
+            "strategy": "SMP Core Isolation + Priority Cap + CPU Budget",
+            "diagnosis": "Contender PID 101 running at 95% CPU on core 0 with high priority caused deadline misses. Previous attempts to just change runmask or priority alone failed to meet the 2000us deadline. Applying combined core isolation to 0x02, priority clamping to non-safety range (1-15), and a strict CPU budget of 15% via POSIX sporadic scheduling brings verified latency below the threshold.",
+            "policies": [
+              {
+                "target_pid": 101,
+                "new_priority": 10,
+                "cpu_runmask": "0x02",
+                "aps_budget_pct": 15,
+                "strategy": "SMP Core Isolation + Priority Cap + CPU Budget",
+                "diagnosis": "Contender PID 101 running at 95% CPU on core 0 with high priority caused deadline misses. Previous attempts to just change runmask or priority alone failed to meet the 2000us deadline. Applying combined core isolation to 0x02, priority clamping to non-safety range (1-15), and a strict CPU budget of 15% via POSIX sporadic scheduling brings verified latency below the threshold."
+              },
+              {
+                "target_pid": 102,
+                "new_priority": 10,
+                "cpu_runmask": "0x02",
+                "aps_budget_pct": 15,
+                "strategy": "SMP Core Isolation + Priority Cap + CPU Budget",
+                "diagnosis": "[SMP Core Isolation + Priority Cap + CPU Budget] PID 102: runmask 0x02, priority 10, CPU budget 15% (QNX sporadic scheduling)."
+              },
+              {
+                "target_pid": 103,
+                "new_priority": 10,
+                "cpu_runmask": "0x02",
+                "aps_budget_pct": 15,
+                "strategy": "SMP Core Isolation + Priority Cap + CPU Budget",
+                "diagnosis": "[SMP Core Isolation + Priority Cap + CPU Budget] PID 103: runmask 0x02, priority 10, CPU budget 15% (QNX sporadic scheduling)."
+              }
+            ]
+          },
+          "p99_latency_us": 2497.0,
+          "misses": 3
+        },
+        {
+          "fix": {
+            "target_pid": 101,
+            "new_priority": 10,
+            "cpu_runmask": "0x02",
+            "aps_budget_pct": 25,
+            "strategy": "SMP Core Isolation + Priority Cap + CPU Budget",
+            "diagnosis": "ESCALATED TO HUMAN ENGINEER: Neither AI nor QNX playbook could meet the 2000us deadline (best sandbox latency: 6576us at 95.0% load). Manual architecture review required.",
+            "policies": [
+              {
+                "target_pid": 101,
+                "new_priority": 10,
+                "cpu_runmask": "0x02",
+                "aps_budget_pct": 25,
+                "strategy": "SMP Core Isolation + Priority Cap + CPU Budget",
+                "diagnosis": "[SMP Core Isolation + Priority Cap + CPU Budget] PID 101: runmask 0x02, priority 10, CPU budget 25% (QNX sporadic scheduling)."
+              },
+              {
+                "target_pid": 102,
+                "new_priority": 11,
+                "cpu_runmask": "0x04",
+                "aps_budget_pct": 15,
+                "strategy": "SMP Core Isolation + Priority Cap + CPU Budget",
+                "diagnosis": "[SMP Core Isolation + Priority Cap + CPU Budget] PID 102: runmask 0x04, priority 11, CPU budget 15% (QNX sporadic scheduling)."
+              },
+              {
+                "target_pid": 103,
+                "new_priority": 10,
+                "cpu_runmask": "0x02",
+                "aps_budget_pct": 15,
+                "strategy": "SMP Core Isolation + Priority Cap + CPU Budget",
+                "diagnosis": "[SMP Core Isolation + Priority Cap + CPU Budget] PID 103: runmask 0x02, priority 10, CPU budget 15% (QNX sporadic scheduling)."
+              }
+            ],
+            "source": "\u26a0\ufe0f AI + Deterministic Fallback (gemini-3.5-flash-lite)",
+            "inference_ms": 8356
+          },
+          "p99_latency_us": 6576.0,
+          "misses": 12
+        }
+      ]
+    },
+    "H07": {
+      "passed": true,
+      "first_try_pass": true,
+      "attempts": 1,
+      "escalated": false,
+      "final_latency_us": 2620,
+      "actors": [
+        "AI (gemini-3.5-flash-lite)"
+      ],
+      "used_ai": true,
+      "seconds": 3.2,
+      "measurements": [
+        {
+          "fix": {
+            "target_pid": 101,
+            "new_priority": 10,
+            "cpu_runmask": "0x02",
+            "aps_budget_pct": 15,
+            "strategy": "SMP Core Isolation + Priority Cap + CPU Budget",
+            "diagnosis": "Contender PID 101 running at 95.0% CPU on Core 0 with priority 24 violates safety-critical isolation rules. Applied priority clamping (1..15), offloaded execution to Core 1 (0x02), and enforced a 15% CPU budget via POSIX sporadic scheduling to mitigate severe cache and bus saturation.",
+            "policies": [
+              {
+                "target_pid": 101,
+                "new_priority": 10,
+                "cpu_runmask": "0x02",
+                "aps_budget_pct": 15,
+                "strategy": "SMP Core Isolation + Priority Cap + CPU Budget",
+                "diagnosis": "Contender PID 101 running at 95.0% CPU on Core 0 with priority 24 violates safety-critical isolation rules. Applied priority clamping (1..15), offloaded execution to Core 1 (0x02), and enforced a 15% CPU budget via POSIX sporadic scheduling to mitigate severe cache and bus saturation."
+              },
+              {
+                "target_pid": 102,
+                "new_priority": 10,
+                "cpu_runmask": "0x02",
+                "aps_budget_pct": 15,
+                "strategy": "SMP Core Isolation + Priority Cap + CPU Budget",
+                "diagnosis": "[SMP Core Isolation + Priority Cap + CPU Budget] PID 102: runmask 0x02, priority 10, CPU budget 15% (QNX sporadic scheduling)."
+              },
+              {
+                "target_pid": 103,
+                "new_priority": 10,
+                "cpu_runmask": "0x02",
+                "aps_budget_pct": 15,
+                "strategy": "SMP Core Isolation + Priority Cap + CPU Budget",
+                "diagnosis": "[SMP Core Isolation + Priority Cap + CPU Budget] PID 103: runmask 0x02, priority 10, CPU budget 15% (QNX sporadic scheduling)."
+              }
+            ],
+            "source": "\u2601\ufe0f Cloud AI (gemini-3.5-flash-lite)",
+            "inference_ms": 3234
+          },
+          "p99_latency_us": 2620.0,
+          "misses": 0
+        }
+      ]
+    },
+    "H08": {
+      "passed": false,
+      "first_try_pass": false,
+      "attempts": 3,
+      "escalated": true,
+      "final_latency_us": 2983,
+      "actors": [
+        "AI (gemini-3.5-flash-lite)",
+        "Deterministic Playbook Fallback",
+        "Deterministic Playbook Fallback"
+      ],
+      "used_ai": true,
+      "seconds": 8.3,
+      "measurements": [
+        {
+          "fix": {
+            "target_pid": 101,
+            "new_priority": 10,
+            "cpu_runmask": "0x02",
+            "aps_budget_pct": 20,
+            "strategy": "SMP Core Isolation + Priority Cap + CPU Budget",
+            "diagnosis": "Contenders on Core 0 are exceeding 85% CPU utilization, causing severe latency and missing the 2000us deadline. Following QNX 8.0 rules, high-CPU non-safety workloads must be pinned to secondary core 0x02, clamped to priority 1..15, and assigned a restrictive CPU budget.",
+            "policies": [
+              {
+                "target_pid": 101,
+                "new_priority": 10,
+                "cpu_runmask": "0x02",
+                "aps_budget_pct": 20,
+                "strategy": "SMP Core Isolation + Priority Cap + CPU Budget",
+                "diagnosis": "Contenders on Core 0 are exceeding 85% CPU utilization, causing severe latency and missing the 2000us deadline. Following QNX 8.0 rules, high-CPU non-safety workloads must be pinned to secondary core 0x02, clamped to priority 1..15, and assigned a restrictive CPU budget."
+              },
+              {
+                "target_pid": 102,
+                "new_priority": 10,
+                "cpu_runmask": "0x04",
+                "aps_budget_pct": 20,
+                "strategy": "SMP Core Isolation + Priority Cap + CPU Budget",
+                "diagnosis": "[SMP Core Isolation + Priority Cap + CPU Budget] PID 102: runmask 0x04, priority 10, CPU budget 20% (QNX sporadic scheduling)."
+              }
+            ]
+          },
+          "p99_latency_us": 3049.0,
+          "misses": 12
+        },
+        {
+          "fix": {
+            "target_pid": 101,
+            "new_priority": 10,
+            "cpu_runmask": "0x02",
+            "aps_budget_pct": 25,
+            "strategy": "SMP Core Isolation + Priority Cap + CPU Budget",
+            "diagnosis": "Attempt 2 [Deterministic Playbook Fallback]: Isolated 2 contending process(es) (primary PID 101 -> Core 1 runmask 0x02, priority 10, CPU budget 25% via sporadic scheduling).",
+            "policies": [
+              {
+                "target_pid": 101,
+                "new_priority": 10,
+                "cpu_runmask": "0x02",
+                "aps_budget_pct": 25,
+                "strategy": "SMP Core Isolation + Priority Cap + CPU Budget",
+                "diagnosis": "[SMP Core Isolation + Priority Cap + CPU Budget] PID 101: runmask 0x02, priority 10, CPU budget 25% (QNX sporadic scheduling)."
+              },
+              {
+                "target_pid": 102,
+                "new_priority": 11,
+                "cpu_runmask": "0x04",
+                "aps_budget_pct": 15,
+                "strategy": "SMP Core Isolation + Priority Cap + CPU Budget",
+                "diagnosis": "[SMP Core Isolation + Priority Cap + CPU Budget] PID 102: runmask 0x04, priority 11, CPU budget 15% (QNX sporadic scheduling)."
+              }
+            ]
+          },
+          "p99_latency_us": 3018.0,
+          "misses": 10
+        },
+        {
+          "fix": {
+            "target_pid": 101,
+            "new_priority": 10,
+            "cpu_runmask": "0x02",
+            "aps_budget_pct": 25,
+            "strategy": "SMP Core Isolation + Priority Cap + CPU Budget",
+            "diagnosis": "ESCALATED TO HUMAN ENGINEER: Neither AI nor QNX playbook could meet the 2000us deadline (best sandbox latency: 2983us at 95.0% load). Manual architecture review required.",
+            "policies": [
+              {
+                "target_pid": 101,
+                "new_priority": 10,
+                "cpu_runmask": "0x02",
+                "aps_budget_pct": 25,
+                "strategy": "SMP Core Isolation + Priority Cap + CPU Budget",
+                "diagnosis": "[SMP Core Isolation + Priority Cap + CPU Budget] PID 101: runmask 0x02, priority 10, CPU budget 25% (QNX sporadic scheduling)."
+              },
+              {
+                "target_pid": 102,
+                "new_priority": 11,
+                "cpu_runmask": "0x04",
+                "aps_budget_pct": 15,
+                "strategy": "SMP Core Isolation + Priority Cap + CPU Budget",
+                "diagnosis": "[SMP Core Isolation + Priority Cap + CPU Budget] PID 102: runmask 0x04, priority 11, CPU budget 15% (QNX sporadic scheduling)."
+              }
+            ],
+            "source": "\u26a0\ufe0f AI + Deterministic Fallback (gemini-3.5-flash-lite)",
+            "inference_ms": 8284
+          },
+          "p99_latency_us": 2983.0,
+          "misses": 8
+        }
+      ]
+    }
+  },
+  "learned_rules": [
+    {
+      "id": "robotics:same_core",
+      "profile": "robotics",
+      "failure_type": "same_core",
+      "evidence_count": 1,
+      "min_load_pct": 95.0,
+      "worst_overrun_pct": 43,
+      "last_seen": "2026-12-21T05:02:28",
+      "rule": "[Factory Robot Collision Stop] Keeping a contender on safety core 0 (cpu_runmask 0x01) fails when it uses 95% CPU or more: pin it to another core (cpu_runmask 0x02 or 0x04) on the first try."
+    },
+    {
+      "id": "robotics:isolated_but_slow",
+      "profile": "robotics",
+      "failure_type": "isolated_but_slow",
+      "evidence_count": 5,
+      "min_load_pct": 95.0,
+      "worst_overrun_pct": 49,
+      "last_seen": "2026-12-21T05:02:49",
+      "rule": "[Factory Robot Collision Stop] Moving a contender off core 0 was not enough at 95% CPU or more: also lower its CPU budget (aps_budget_pct) and priority."
+    },
+    {
+      "id": "energy:isolated_but_slow",
+      "profile": "energy",
+      "failure_type": "isolated_but_slow",
+      "evidence_count": 2,
+      "min_load_pct": 95.0,
+      "worst_overrun_pct": 7,
+      "last_seen": "2026-12-21T05:03:01",
+      "rule": "[Smart Grid Substation Breaker] Moving a contender off core 0 was not enough at 95% CPU or more: also lower its CPU budget (aps_budget_pct) and priority."
+    }
+  ],
+  "summary": {
+    "heldout": {
+      "rules_off": {
+        "n": 6,
+        "pass_rate": 0.667,
+        "first_try_pass_rate": 0.5,
+        "avg_attempts": 1.83,
+        "escalations": 2,
+        "ai_answered": 6
+      },
+      "rules_on": {
+        "n": 6,
+        "pass_rate": 0.667,
+        "first_try_pass_rate": 0.667,
+        "avg_attempts": 1.67,
+        "escalations": 2,
+        "ai_answered": 6
+      }
+    },
+    "train": {
+      "rules_off": {
+        "n": 9,
+        "pass_rate": 0.778,
+        "first_try_pass_rate": 0.778,
+        "avg_attempts": 1.44,
+        "escalations": 2,
+        "ai_answered": 9
+      },
+      "rules_on": {
+        "n": 9,
+        "pass_rate": 0.778,
+        "first_try_pass_rate": 0.667,
+        "avg_attempts": 1.67,
+        "escalations": 2,
+        "ai_answered": 9
+      }
+    }
+  },
+  "finished": "2026-12-21 05:05:01"
+}

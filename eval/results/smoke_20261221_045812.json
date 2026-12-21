@@ -1,0 +1,165 @@
+{
+  "set_version": 1,
+  "sandbox": "127.0.0.1:2223",
+  "started": "2026-12-21 04:58:00",
+  "baseline": {
+    "T01": {
+      "p99_latency_us": 44591.0,
+      "deadline_misses": 30,
+      "jitter_us": 4047.0,
+      "aps_headroom_pct": 82.0,
+      "passed": false
+    }
+  },
+  "excluded": [],
+  "rules_off": {
+    "T01": {
+      "passed": true,
+      "first_try_pass": true,
+      "attempts": 1,
+      "escalated": false,
+      "final_latency_us": 4063,
+      "actors": [
+        "AI (gemini-3.5-flash-lite)"
+      ],
+      "used_ai": true,
+      "seconds": 3.2,
+      "measurements": [
+        {
+          "fix": {
+            "target_pid": 101,
+            "new_priority": 10,
+            "cpu_runmask": "0x02",
+            "aps_budget_pct": 20,
+            "strategy": "SMP Core Isolation + Priority Cap + CPU Budget",
+            "diagnosis": "Contender PID 101 exceeded 85% CPU on Core 0 and violated safety-critical deadline (measured 44591us vs deadline 16000us). Applied QNX 8.0 remediation rules: clamped priority to 10 (within 1..15 range), migrated workload from Core 0 (0x01) to secondary Core 1 (0x02) to eliminate cache/bus saturation, and enforced a 20% CPU budget via POSIX sporadic scheduling.",
+            "policies": [
+              {
+                "target_pid": 101,
+                "new_priority": 10,
+                "cpu_runmask": "0x02",
+                "aps_budget_pct": 20,
+                "strategy": "SMP Core Isolation + Priority Cap + CPU Budget",
+                "diagnosis": "Contender PID 101 exceeded 85% CPU on Core 0 and violated safety-critical deadline (measured 44591us vs deadline 16000us). Applied QNX 8.0 remediation rules: clamped priority to 10 (within 1..15 range), migrated workload from Core 0 (0x01) to secondary Core 1 (0x02) to eliminate cache/bus saturation, and enforced a 20% CPU budget via POSIX sporadic scheduling."
+              }
+            ],
+            "source": "\u2601\ufe0f Cloud AI (gemini-3.5-flash-lite)",
+            "inference_ms": 3185
+          },
+          "p99_latency_us": 4063.0,
+          "misses": 0
+        }
+      ]
+    }
+  },
+  "learn": {
+    "T01": {
+      "passed": true,
+      "first_try_pass": true,
+      "attempts": 1,
+      "escalated": false,
+      "final_latency_us": 3448,
+      "actors": [
+        "AI (gemini-3.5-flash-lite)"
+      ],
+      "used_ai": true,
+      "seconds": 2.9,
+      "measurements": [
+        {
+          "fix": {
+            "target_pid": 101,
+            "new_priority": 10,
+            "cpu_runmask": "0x02",
+            "aps_budget_pct": 20,
+            "strategy": "SMP Core Isolation + Priority Cap + CPU Budget",
+            "diagnosis": "Contender PID 101 exceeded 85% CPU on Core 0 causing deadline misses (measured 44591us > 16000us deadline). Applied Rule 2 (Core Isolation to Core 1 '0x02'), Rule 1 (Priority Clamping to 10), and Rule 3 (POSIX sporadic scheduling CPU budget of 20%).",
+            "policies": [
+              {
+                "target_pid": 101,
+                "new_priority": 10,
+                "cpu_runmask": "0x02",
+                "aps_budget_pct": 20,
+                "strategy": "SMP Core Isolation + Priority Cap + CPU Budget",
+                "diagnosis": "Contender PID 101 exceeded 85% CPU on Core 0 causing deadline misses (measured 44591us > 16000us deadline). Applied Rule 2 (Core Isolation to Core 1 '0x02'), Rule 1 (Priority Clamping to 10), and Rule 3 (POSIX sporadic scheduling CPU budget of 20%)."
+              }
+            ],
+            "source": "\u2601\ufe0f Cloud AI (gemini-3.5-flash-lite)",
+            "inference_ms": 2956
+          },
+          "p99_latency_us": 3448.0,
+          "misses": 0
+        }
+      ]
+    }
+  },
+  "rules_on": {
+    "T01": {
+      "passed": true,
+      "first_try_pass": true,
+      "attempts": 1,
+      "escalated": false,
+      "final_latency_us": 11840,
+      "actors": [
+        "Deterministic Playbook Fallback"
+      ],
+      "used_ai": false,
+      "seconds": 3.1,
+      "measurements": [
+        {
+          "fix": {
+            "target_pid": 101,
+            "new_priority": 10,
+            "cpu_runmask": "0x01",
+            "aps_budget_pct": 40,
+            "strategy": "Priority Lowering + CPU Budget",
+            "diagnosis": "Attempt 1 [Deterministic Playbook Fallback]: Lowered PID 101 priority to 10 on Core 0.",
+            "policies": [
+              {
+                "target_pid": 101,
+                "new_priority": 10,
+                "cpu_runmask": "0x01",
+                "aps_budget_pct": 40,
+                "strategy": "Priority Lowering + CPU Budget",
+                "diagnosis": "[Priority Lowering + CPU Budget] PID 101: runmask 0x01, priority 10, CPU budget 40% (QNX sporadic scheduling)."
+              }
+            ],
+            "source": "\ud83d\udee1\ufe0f Offline Deterministic Playbook (Server error '503 Service Unavailable' for url 'https://gene)",
+            "inference_ms": 3161
+          },
+          "p99_latency_us": 11840.0,
+          "misses": 0
+        }
+      ]
+    }
+  },
+  "learned_rules": [],
+  "summary": {
+    "heldout": {
+      "rules_off": {
+        "n": 0
+      },
+      "rules_on": {
+        "n": 0
+      }
+    },
+    "train": {
+      "rules_off": {
+        "n": 1,
+        "pass_rate": 1.0,
+        "first_try_pass_rate": 1.0,
+        "avg_attempts": 1.0,
+        "escalations": 0,
+        "ai_answered": 1
+      },
+      "rules_on": {
+        "n": 1,
+        "pass_rate": 1.0,
+        "first_try_pass_rate": 1.0,
+        "avg_attempts": 1.0,
+        "escalations": 0,
+        "ai_answered": 0
+      }
+    }
+  },
+  "finished": "2026-12-21 04:58:12"
+}

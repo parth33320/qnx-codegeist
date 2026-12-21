@@ -76,23 +76,76 @@ def load_qnx_skill_playbook(skill_path: Optional[Path] = None) -> str:
     return "name: qnx-realtime-tuner\nCore Isolation\nPriority Clamping"
 
 
+_DEADLINE_TO_PROFILE = {int(cfg["deadline_us"]): key for key, cfg in PROFILES.items()}
+_LEGACY_LINE = re.compile(r"contender CPU is ([\d.]+)% on (0x[0-9a-fA-F]+), latency reached (\d+)us \(> (\d+)us\)")
+
+
+def _rule_text(profile: str, failure_type: str, min_load: float) -> str:
+    label = PROFILES.get(profile, {}).get("label", profile)
+    if failure_type == "same_core":
+        return (
+            f"[{label}] Keeping a contender on safety core 0 (cpu_runmask 0x01) fails when it uses "
+            f"{min_load:g}% CPU or more: pin it to another core (cpu_runmask 0x02 or 0x04) on the first try."
+        )
+    return (
+        f"[{label}] Moving a contender off core 0 was not enough at {min_load:g}% CPU or more: "
+        "also lower its CPU budget (aps_budget_pct) and priority."
+    )
+
+
+def _merge_rule(rules: Dict[str, Dict[str, Any]], profile: str, runmask: str, load: float,
+                latency_us: int, deadline_us: int, seen_at: Optional[str]) -> None:
+    failure_type = "same_core" if str(runmask).lower() == "0x01" else "isolated_but_slow"
+    rid = f"{profile}:{failure_type}"
+    r = rules.get(rid) or {"id": rid, "profile": profile, "failure_type": failure_type,
+                           "evidence_count": 0, "min_load_pct": load, "worst_overrun_pct": 0}
+    r["evidence_count"] = int(r.get("evidence_count", 0)) + 1
+    r["min_load_pct"] = min(float(r.get("min_load_pct", load)), load)
+    r["worst_overrun_pct"] = max(int(r.get("worst_overrun_pct", 0)),
+                                 round(latency_us * 100 / max(deadline_us, 1)) - 100)
+    if seen_at:
+        r["last_seen"] = seen_at
+    r["rule"] = _rule_text(profile, failure_type, r["min_load_pct"])
+    rules[rid] = r
+
+
+def _load_rules(lessons_path: Path) -> List[Dict[str, Any]]:
+    """One rule per (profile, failure type). Old one-line-per-failure notes are merged into rules on load."""
+    if not lessons_path.exists():
+        return []
+    try:
+        data = json.loads(lessons_path.read_text(encoding="utf-8"))
+    except Exception:
+        return []
+    rules: Dict[str, Dict[str, Any]] = {}
+    for item in data if isinstance(data, list) else []:
+        if isinstance(item, dict) and item.get("id"):
+            rules[item["id"]] = item
+            continue
+        m = _LEGACY_LINE.search(str(item))
+        if not m:
+            continue
+        load, mask, lat, deadline = float(m.group(1)), m.group(2), int(m.group(3)), int(m.group(4))
+        _merge_rule(rules, _DEADLINE_TO_PROFILE.get(deadline, "any"), mask, load, lat, deadline, None)
+    return list(rules.values())
+
+
+def _rules_for(rules: List[Dict[str, Any]], profile: Optional[str]) -> List[Dict[str, Any]]:
+    """Only rules for this scenario's profile go into the prompt, not every note ever written."""
+    return [r for r in rules if r.get("profile") in (profile, "any")]
+
+
 def _load_lessons(lessons_path: Path) -> List[str]:
-    if lessons_path.exists():
-        try:
-            data = json.loads(lessons_path.read_text(encoding="utf-8"))
-            if isinstance(data, list):
-                return [str(x) for x in data]
-        except Exception:
-            pass
-    return []
+    """Human-readable rules (for the dashboard and the /api/lessons endpoint)."""
+    return [f"{r['rule']} (seen {r['evidence_count']}x)" for r in _load_rules(lessons_path)]
 
 
-def _record_lesson(lessons_path: Path, lesson: str) -> None:
-    lessons = _load_lessons(lessons_path)
-    if lesson not in lessons:
-        lessons.append(lesson)
-        lessons_path.parent.mkdir(parents=True, exist_ok=True)
-        lessons_path.write_text(json.dumps(lessons[-20:], indent=2), encoding="utf-8")
+def _record_failure(lessons_path: Path, profile: str, runmask: str, load: float,
+                    latency_us: int, deadline_us: int) -> None:
+    rules = {r["id"]: r for r in _load_rules(lessons_path)}
+    _merge_rule(rules, profile, runmask, load, latency_us, deadline_us, time.strftime("%Y-%m-%dT%H:%M:%S"))
+    lessons_path.parent.mkdir(parents=True, exist_ok=True)
+    lessons_path.write_text(json.dumps(list(rules.values()), indent=2), encoding="utf-8")
 
 
 def analyze_telemetry(
@@ -254,11 +307,16 @@ def run_evaluator_optimizer_loop(
     ai_mode: str = "hybrid",
     lessons_path: Optional[Path] = None,
     max_attempts: int = 3,
+    evaluator: Optional[Any] = None,
 ) -> Dict[str, Any]:
+    """evaluator(deadline_us, culprit, fix, contenders) -> (latency_us, passed); defaults to the QNX sandbox VM.
+    The eval harness (eval/run_eval.py) passes its own multi-contender sandbox grader here."""
     t0 = time.perf_counter()
+    grade = evaluator or _evaluate_candidate_on_sandbox
     l_path = lessons_path or DEFAULT_LESSONS_PATH
     skill_rules = load_qnx_skill_playbook()
-    past_lessons = _load_lessons(l_path)
+    profile = telemetry.get("profile") or _DEADLINE_TO_PROFILE.get(int(telemetry.get("deadline_us", 0)), "any")
+    past_lessons = [r["rule"] for r in _rules_for(_load_rules(l_path), profile)]
 
     contenders = telemetry.get("contenders") or []
     culprit = telemetry.get("culprit") or (
@@ -289,7 +347,7 @@ def run_evaluator_optimizer_loop(
     for step in range(1, max_attempts + 1):
         prompt = (
             f"{skill_rules}\n\n"
-            f"Learned Rules from Past Failures: {json.dumps(past_lessons)}\n"
+            f"Rules learned from past sandbox failures for this kind of system: {json.dumps(past_lessons)}\n"
             f"Current Telemetry -> Deadline: {deadline_us}us | Measured: {telemetry['max_latency_us']}us | "
             f"Active Contenders ({len(anon_contenders)}): {json.dumps(anon_contenders)}.\n"
             f"Attempt {step} of {max_attempts}. Previous Critique: {critique or 'None (First attempt: choose minimal effective isolation)'}\n"
@@ -320,7 +378,7 @@ def run_evaluator_optimizer_loop(
                     f"runmask 0x02, priority {fix['new_priority']}, CPU budget {fix['aps_budget_pct']}% via sporadic scheduling)."
                 )
 
-        sim_latency, sandbox_passed = _evaluate_candidate_on_sandbox(deadline_us, culprit, fix, contenders=contenders)
+        sim_latency, sandbox_passed = grade(deadline_us, culprit, fix, contenders=contenders)
         passed = sandbox_passed
         attempts.append({
             "attempt": step,
@@ -337,9 +395,8 @@ def run_evaluator_optimizer_loop(
             break
 
         critique = attempts[-1]["critique"]
-        _record_lesson(
-            l_path,
-            f"When contender CPU is {culprit['cpu_pct']}% on {fix['cpu_runmask']}, latency reached {sim_latency}us (> {deadline_us}us); stronger core isolation required.",
+        _record_failure(
+            l_path, profile, fix["cpu_runmask"], float(culprit["cpu_pct"]), int(sim_latency), deadline_us,
         )
 
     sandbox_verified = verified_latency < deadline_us
