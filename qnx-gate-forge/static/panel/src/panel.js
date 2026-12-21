@@ -1,242 +1,266 @@
 // QNX-Gate Jira issue panel (Custom UI). Source file: the bundled copy Jira loads is build/panel.js.
 // Rebuild after editing (from qnx-gate-forge/, needs @forge/bridge and esbuild installed):
 //   npx esbuild static/panel/src/panel.js --bundle --minify --format=iife --outfile=static/panel/build/panel.js
-// No inline scripts or style attributes: Jira's Custom UI CSP blocks them. Text is set with textContent,
-// sizes through the CSSOM (element.style.x = ...), which the CSP allows.
+// Jira's Custom UI CSP blocks inline scripts and style attributes: the markup below has neither, every value
+// from Jira or QNX is HTML-escaped, and sizes are set through the CSSOM (element.style.x = ...), which is allowed.
 import { invoke, view, router } from "@forge/bridge";
 
 const root = document.getElementById("app");
-const SVG = "http://www.w3.org/2000/svg";
 
-function el(tag, cls, text) {
-  const n = document.createElement(tag);
-  if (cls) n.className = cls;
-  if (text !== undefined && text !== null) n.textContent = String(text);
-  return n;
-}
-function svg(paths, cls, viewBox = "0 0 24 24") {
-  const s = document.createElementNS(SVG, "svg");
-  s.setAttribute("viewBox", viewBox);
-  s.setAttribute("aria-hidden", "true");
-  if (cls) s.setAttribute("class", cls);
-  paths.forEach(([tag, attrs]) => {
-    const p = document.createElementNS(SVG, tag);
-    Object.entries(attrs).forEach(([k, v]) => p.setAttribute(k, v));
-    s.append(p);
-  });
-  return s;
-}
-const ICONS = {
-  shield: [["path", { d: "M12 2 4 5v6c0 5 3.4 9.3 8 11 4.6-1.7 8-6 8-11V5l-8-3z", class: "i-fill" }],
-    ["path", { d: "M8 12.5l2.7 2.7 5.5-5.5", class: "i-mark" }]],
-  stop: [["circle", { cx: 12, cy: 12, r: 10, class: "i-fill" }], ["path", { d: "M8 12h8", class: "i-mark" }]],
-  clock: [["circle", { cx: 12, cy: 12, r: 10, class: "i-fill" }], ["path", { d: "M12 7v5l3 2", class: "i-mark" }]],
-  check: [["circle", { cx: 12, cy: 12, r: 10, class: "i-fill" }], ["path", { d: "M7.5 12.5l3 3 6-6", class: "i-mark" }]],
-};
-
-const us = (v) => `${Math.round(Number(v)).toLocaleString("en-US")} µs`;
-const msNum = (v) => (Number(v) / 1000).toLocaleString("en-US", { maximumFractionDigits: 1 });
+// ---------- formatting ----------
+const esc = (v) => String(v ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+const fmt = (v, decimals = 0) => Number(v).toLocaleString("en-US", { minimumFractionDigits: decimals, maximumFractionDigits: decimals });
+const ms = (us) => fmt(Number(us) / 1000, 1).replace(/\.0$/, "");
 const pct = (v, limit) => Math.round((Number(v) / Number(limit)) * 100);
-const when = (t) => new Date(t).toLocaleString([], { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" });
+const when = (t) => new Date(t).toLocaleString([], { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" });
+const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
 
-let firstPaint = true; // bars grow and the banner fades in once, not on every 5 s refresh
+// A number that counts up on first show: <span data-count="44.6" data-decimals="1">44.6</span>
+const count = (value, decimals = 0) => `<span data-count="${Number(value)}" data-decimals="${decimals}">${fmt(value, decimals)}</span>`;
 
-// One horizontal bar: how big the delay is compared with the deadline (dashed line).
-function bar(label, value, limit, good) {
-  const wrap = el("div", "bar-row");
-  const head = el("div", "bar-head");
-  head.append(el("span", "bar-label", label));
-  head.append(el("span", `bar-value ${good ? "ok" : "bad"}`, `${us(value)} · ${pct(value, limit)}% of the limit`));
-  wrap.append(head);
-  const track = el("div", "track");
-  const scale = Math.max(Number(value), Number(limit)) * 1.12;
-  const fill = el("div", `fill ${good ? "ok" : "bad"}${firstPaint ? " grow" : ""}`);
-  fill.style.width = `${Math.min(100, (Number(value) / scale) * 100)}%`; // CSSOM: allowed by the CSP
-  const mark = el("div", "limit");
-  mark.style.left = `${(Number(limit) / scale) * 100}%`;
-  mark.append(el("span", "limit-label", `limit ${msNum(limit)} ms`));
-  track.append(fill, mark);
-  wrap.append(track);
-  return wrap;
+const ICON = {
+  blocked: '<svg class="qg-ico qg-ico--blocked" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M7.5 12h9"/></svg>',
+  clock: '<svg class="qg-ico qg-ico--clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path class="qg-ico__hour" d="M12 12l3 1.8"/><path class="qg-ico__hand" d="M12 12V6.8"/></svg>',
+  check: '<svg class="qg-ico qg-ico--check" viewBox="0 0 24 24"><path class="qg-ico__tick" d="M6 12.6l4 4 8-9"/></svg>',
+  tick: '<svg class="qg-step__check" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 12.6l4 4 8-9"/></svg>',
+  history: '<svg class="qg-history__icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 7.5V12l3 2M4 12a8 8 0 1 0 2.6-5.9M4 4.5V8h3.5"/></svg>',
+};
+const LOGO = `<span class="qg-logo" aria-hidden="true"><svg viewBox="0 0 24 24">
+  <path class="qg-logo__shield" d="M12 2.6l7.4 2.7v6.1c0 4.6-3 8.3-7.4 10-4.4-1.7-7.4-5.4-7.4-10V5.3z"/>
+  <path class="qg-logo__pulse" d="M7.2 12.4h2.3l1.4-3.1 2.2 5.6 1.4-2.5h2.3"/></svg></span>`;
+const LOZENGE = { new: "todo", indeterminate: "inprogress", done: "done" };
+
+// ---------- markup ----------
+function header(d, t) {
+  const pills = [
+    d.status ? `<span class="qg-lozenge qg-lozenge--${LOZENGE[d.statusCategory] || "todo"}">${esc(d.status.toUpperCase())}</span>` : "",
+    t && t.sample ? '<span class="qg-pill">Sample incident</span>' : "",
+  ].join("");
+  return `<header class="qg-header">${LOGO}
+    <div class="qg-header__text"><h1 class="qg-header__title">QNX-Gate</h1><p class="qg-header__sub">Real-time safety gate</p></div>
+    <div class="qg-header__pills">${pills}</div></header>`;
 }
 
-function stat(label, value, unit, cls, sub) {
-  const s = el("div", `stat ${cls || ""}`);
-  s.append(el("div", "stat-label", label));
-  const v = el("div", "stat-value", value);
-  if (unit) v.append(el("span", "stat-unit", unit));
-  s.append(v);
-  if (sub) s.append(el("div", "stat-sub", sub));
-  return s;
+function emptyState(d) {
+  return `<section class="qg is-play" data-state="empty" aria-label="QNX-Gate status panel"><span class="qg__edge" aria-hidden="true"></span>
+    ${header(d, null)}
+    <div class="qg-empty">
+      <div class="qg-empty__art" aria-hidden="true"><span class="qg-empty__halo"></span>
+        <svg class="qg-empty__svg" viewBox="0 0 200 160">
+          <ellipse class="qg-empty__orbit" cx="100" cy="80" rx="88" ry="30"/>
+          <ellipse class="qg-empty__orbit qg-empty__orbit--b" cx="100" cy="80" rx="64" ry="62"/>
+          <g class="qg-empty__shield">
+            <path class="qg-empty__shield-back" d="M100 22l42 15v35c0 27-17 48-42 58-25-10-42-31-42-58V37z"/>
+            <path class="qg-empty__shield-half" d="M100 22l42 15v35c0 27-17 48-42 58z"/>
+            <path class="qg-empty__shield-line" d="M100 22l42 15v35c0 27-17 48-42 58-25-10-42-31-42-58V37z"/>
+            <path class="qg-empty__flat" d="M76 78h14M110 78h14"/><path class="qg-empty__flat qg-empty__flat--dash" d="M94 78h12"/>
+            <circle class="qg-empty__plug" cx="100" cy="100" r="3"/></g>
+          <circle class="qg-empty__spark qg-empty__spark--a" cx="30" cy="48" r="3"/>
+          <circle class="qg-empty__spark qg-empty__spark--b" cx="170" cy="60" r="2.5"/>
+          <circle class="qg-empty__spark qg-empty__spark--c" cx="158" cy="124" r="3.5"/>
+          <path class="qg-empty__spark qg-empty__plus qg-empty__spark--d" d="M38 112v10M33 117h10"/>
+        </svg></div>
+      <h2 class="qg-empty__title">No QNX data linked to this ticket</h2>
+      <p class="qg-empty__desc">QNX-Gate tickets are created by the QNX dashboard when a safety deadline is missed. To try it, ask the QNX-Gate Safety Engineer in Rovo to create a sample incident.</p>
+    </div></section>`;
 }
 
-function steps(category) {
-  const list = el("ol", "stepper");
-  const items = ["Problem found", "AI fix tested", "Human approved"];
-  // How many steps are finished in each Jira column. A ticket exists only because the problem was found,
-  // and QNX-Gate moves it to In Progress only after the AI fix passed the sandbox test.
-  //   To Do: 1 finished · In Progress: 2 finished · Done: all 3
-  const finishedCount = { new: 1, indeterminate: 2, done: 3 };
-  const at = finishedCount[category] ?? 1;
-  items.forEach((text, i) => {
-    const finished = i < at;
-    const li = el("li", finished ? "done" : i === at ? "now" : "");
-    li.append(el("span", "dot", finished ? "✓" : String(i + 1)));
-    li.append(el("span", "step-text", text));
-    list.append(li);
-  });
-  return list;
-}
-
-function banner(cat, t, before, limit, after) {
-  const m = t.metrics || {};
-  const proc = m.safety_proc || "the safety task";
-  const states = {
-    new: ["bad", "stop", "OTA release blocked", `${proc} missed its ${msNum(limit)} ms deadline by ${msNum(before - limit)} ms.`],
-    indeterminate: ["wait", "clock", "Fix tested · waiting for a human", after ? `The AI fix passed the QNX sandbox test at ${msNum(after)} ms. A human must approve it before release.` : "The AI fix passed the QNX sandbox test. A human must approve it before release."],
-    done: ["ok", "check", "Safe to deploy", "A human approved the tested fix. The OTA release is unlocked."],
-  };
-  const [cls, icon, title, sub] = states[cat] || states.new;
-  const b = el("div", `banner ${cls}${firstPaint ? " enter" : ""}`);
-  b.append(svg(ICONS[icon], "banner-icon"));
-  const txt = el("div", "banner-text");
-  txt.append(el("div", "banner-title", title), el("div", "banner-sub", sub));
-  b.append(txt);
-  return b;
-}
-
-function render(d) {
-  root.replaceChildren();
-  if (!d || !d.found || !d.telemetry) {
-    const e = el("div", "empty-state");
-    e.append(svg(ICONS.shield, "empty-icon"));
-    e.append(el("p", "empty", "No QNX-Gate measurement is linked to this ticket. QNX-Gate tickets are created by the QNX dashboard (or by asking the QNX-Gate Safety Engineer in Rovo for a sample incident)."));
-    root.append(e);
-    return;
-  }
+function panel(d, past) {
   const t = d.telemetry;
   const m = t.metrics || {};
   const c = t.culprit || {};
-  const v = d.verified;
+  const v = d.verified || null;
+  const proc = m.safety_proc || "the safety task";
   const limit = Number(m.deadline_us ?? t.deadline_us ?? 16000);
   const before = Number(m.max_latency_us ?? t.max_latency_us ?? 0);
   const after = v && v.after_latency_us ? Number(v.after_latency_us) : null;
-  const cat = d.statusCategory || "new";
+  const state = LOZENGE[d.statusCategory] || "todo";
 
-  const head = el("div", "head");
-  const brand = el("div", "brand");
-  brand.append(svg(ICONS.shield, "brand-icon"), el("span", "brand-name", "QNX-Gate"), el("span", "brand-sub", "Real-time safety gate"));
-  head.append(brand);
-  const meta = el("div", "meta");
-  if (t.sample) meta.append(el("span", "tag", "Sample incident"));
-  if (d.status) meta.append(el("span", "tag status", d.status));
-  head.append(meta);
-  root.append(head);
+  const banner = {
+    todo: [ICON.blocked, "OTA release blocked", before > limit ? `${proc} missed its ${ms(limit)} ms deadline by ${ms(before - limit)} ms` : `${proc} has a ${ms(limit)} ms hard deadline`],
+    inprogress: [ICON.clock, "Fix tested · waiting for a human", after ? `The AI fix brings ${proc} down to ${ms(after)} ms in the QNX sandbox. A human must approve it.` : "The AI fix passed the QNX sandbox test. A human must approve it."],
+    done: [ICON.check, "Safe to deploy", after && after <= limit ? `${proc} now runs in ${ms(after)} ms, well inside its ${ms(limit)} ms deadline` : "A human approved the tested fix. The OTA release is unlocked."],
+  }[state];
 
-  root.append(banner(cat, t, before, limit, after));
-
-  // Show the last blocked move unless the fix was tested after it (then it is old news).
+  // The last blocked drag, unless the fix was tested after it (then it is old news).
   const b = d.lastBlocked;
-  if (b && !(v && v.at > b.at)) {
-    const warn = el("div", "warn");
-    warn.append(el("strong", null, `⛔ Move blocked · ${when(b.at)}`));
-    warn.append(el("span", null, ` Someone moved this ticket from “${b.from}” to “${b.to}”. ${b.reverted ? `The safety gate moved it back to “${b.from}”` : "The safety gate could not move it back"} because ${b.reason}`));
-    root.append(warn);
-  }
+  const showBlocked = b && !(v && v.at > b.at);
+  const alert = showBlocked ? `
+    <div class="qg-alert" role="alert">
+      <svg class="qg-alert__icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5l9.2 16H2.8z"/><path d="M12 10v4.5M12 17.2v.1"/></svg>
+      <div><p class="qg-alert__head"><strong>Move blocked</strong><span class="qg-alert__time"> · ${esc(when(b.at))}</span></p>
+      <p class="qg-alert__body">Someone moved this ticket from ${esc(b.from)} to ${esc(b.to)}. ${b.reverted ? `The safety gate moved it back to ${esc(b.from)}` : "The safety gate could not move it back"} because ${esc(b.reason)}</p></div>
+    </div>` : "";
 
-  const stats = el("div", "stats");
-  stats.append(stat("Measured on QNX", msNum(before), "ms", before > limit ? "bad" : "ok", `${pct(before, limit)}% of the limit`));
-  stats.append(after != null
-    ? stat(cat === "done" ? "After approved fix" : "After AI fix", msNum(after), "ms", after <= limit ? "ok" : "bad", `${pct(after, limit)}% of the limit`)
-    : stat("After AI fix", "—", "", "muted", "not tested yet"));
-  stats.append(after != null && after > 0
-    ? stat("Speed-up", `${Math.round(before / after)}×`, "", "accent", "faster safety response")
-    : stat("Hard deadline", msNum(limit), "ms", "muted", m.safety_proc || "safety task"));
-  root.append(stats);
+  const afterTile = after != null
+    ? `<p class="qg-tile__value">${count(after / 1000, 1)}<span class="qg-tile__unit">ms</span></p>
+       <p class="qg-tile__sub ${after <= limit ? "qg-tile__sub--success" : "qg-tile__sub--danger"}">${count(pct(after, limit))}% of the limit</p>`
+    : '<p class="qg-tile__value qg-tile__value--muted">—</p><p class="qg-tile__sub">not tested yet</p>';
+  const featureTile = after != null && after > 0
+    ? `<p class="qg-tile__label"><span class="qg-dot qg-dot--success"></span>Speed-up</p><p class="qg-tile__value qg-speed">${count(Math.round(before / after))}×</p>`
+    : `<p class="qg-tile__label"><span class="qg-dot"></span>Hard deadline</p><p class="qg-tile__value">${count(limit / 1000, limit % 1000 ? 1 : 0)}<span class="qg-tile__unit">ms</span></p>`;
 
-  const card = el("div", "card");
-  card.append(el("div", "section-title plain", `${m.safety_proc || "Safety task"} must answer within ${us(limit)}`));
-  card.append(bar("Before · slowest answer measured on QNX", before, limit, before <= limit));
-  if (after != null) {
-    card.append(bar(cat === "done" ? "After the approved fix" : "After the AI fix · tested in the QNX sandbox", after, limit, after <= limit));
-  }
-  root.append(card);
-
-  root.append(steps(cat));
-
-  const facts = el("dl", "facts");
-  const add = (k, val) => { if (val !== undefined && val !== null && val !== "") { facts.append(el("dt", null, k), el("dd", null, val)); } };
-  add("Program taking the CPU", c.name ? `${c.name}${c.pid ? ` (PID ${c.pid})` : ""}` : null);
-  add("Its CPU use / priority", c.cpu_pct != null || c.priority != null ? `${c.cpu_pct ?? "?"}% CPU · priority ${c.priority ?? "?"}${c.runmask ? ` · cores ${c.runmask}` : ""}` : null);
-  if (v && (v.strategy || v.proposalId)) {
+  const fixRow = v && (v.strategy || v.proposalId) ? (() => {
     const changes = [
       v.new_priority != null ? `priority ${c.priority ?? "?"} → ${v.new_priority}` : null,
       v.cpu_runmask ? `cores ${c.runmask ? `${c.runmask} → ` : ""}${v.cpu_runmask}` : null,
       v.aps_budget_pct != null ? `${v.aps_budget_pct}% CPU budget` : null,
     ].filter(Boolean).join(" · ");
-    add("Tested fix", [v.strategy, changes, v.proposalId].filter(Boolean).join(" — "));
-    if (v.source) add("Fix tested on", v.source);
+    return `<div class="qg-details__row"><dt>Tested fix</dt><dd><strong>${esc(v.strategy || v.proposalId)}</strong>${changes ? `<span class="qg-details__sub">— ${esc(changes)}</span>` : ""}${v.source ? `<span class="qg-fix-source">Tested on ${esc(v.source)}${v.strategy && v.proposalId ? ` · ${esc(v.proposalId)}` : ""}</span>` : ""}</dd></div>`;
+  })() : "";
+  const row = (k, val) => (val ? `<div class="qg-details__row"><dt>${esc(k)}</dt><dd>${val}</dd></div>` : "");
+  const details = [
+    row("Program taking the CPU", c.name ? `<code class="qg-code">${esc(c.name)}</code>${c.pid ? ` (PID ${esc(c.pid)})` : ""}` : ""),
+    row("CPU use / priority", c.cpu_pct != null || c.priority != null ? esc(`${c.cpu_pct ?? "?"}% CPU · priority ${c.priority ?? "?"}${c.runmask ? ` · cores ${c.runmask}` : ""}`) : ""),
+    fixRow,
+    row("Business risk", t.risk || t.recall_risk_usd ? `<span class="qg-risk">${esc(t.risk || t.recall_risk_usd)}</span>` : ""),
+    row("Measured on", esc(t.measured_on || "QNX 8.0 (QNX-Gate dashboard)")),
+  ].join("");
+
+  const history = past.length ? `
+    <div class="qg-reveal"><h3 class="qg-heading">Seen before</h3><ul class="qg-history">
+      ${past.map((r) => {
+        const bits = [`<a class="qg-link" href="#" data-key="${esc(r.key)}">${esc(r.key)}</a>`];
+        if (r.sameProgram && r.program) bits.push(`<span class="qg-same">same program (${esc(r.program)})</span>`);
+        if (r.latency_us) bits.push(`<span class="qg-num">${esc(fmt(r.latency_us))} µs</span>`);
+        bits.push(`<span class="qg-lozenge qg-lozenge--${LOZENGE[r.statusCategory] || "todo"}">${esc(r.status || "?")}</span>`);
+        if (r.decision) {
+          const dec = r.decision;
+          bits.push(`fix approved via ${esc(dec.via)} ${esc(when(dec.at))}${dec.after_latency_us ? ` → <span class="qg-num qg-num--success">${esc(fmt(dec.after_latency_us))} µs</span>` : ""}`);
+        }
+        return `<li class="qg-history__item">${ICON.history}<p class="qg-history__text">${bits.join(" · ")}</p></li>`;
+      }).join("")}
+    </ul></div>` : "";
+
+  const next = {
+    todo: "Next: move this ticket to In Progress (or click “AI Tune & Verify” on the QNX dashboard). The AI fix is tested in the QNX sandbox before anyone can approve it.",
+    inprogress: "Next: a human approves the fix, with “Approve the Fix” in Rovo (QNX-Gate Safety Engineer) or the green button on the QNX dashboard.",
+    done: "Nothing left to do: a human approved the tested fix and the OTA release can go out.",
+  }[state];
+
+  const steps = ["Problem found", "AI fix tested", "Human approved"].map((label, i) => `
+    <li class="qg-step" data-status="todo">
+      ${i ? '<span class="qg-step__line" aria-hidden="true"><span class="qg-step__fill"></span></span>' : ""}
+      <span class="qg-step__node"><span class="qg-step__num">${i + 1}</span>${ICON.tick}</span>
+      <span class="qg-step__label">${label}</span></li>`).join("");
+
+  return `<section class="qg" data-state="${state}" aria-label="QNX-Gate status panel"><span class="qg__edge" aria-hidden="true"></span>
+    ${header(d, t)}
+    <div class="qg-data">
+      <div class="qg-banner qg-reveal" role="status">
+        <span class="qg-banner__bubble" aria-hidden="true"><span class="qg-banner__glow"></span><span class="qg-banner__burst"></span><span class="qg-banner__burst qg-banner__burst--late"></span>${banner[0]}</span>
+        <div class="qg-banner__text"><h2 class="qg-banner__title">${banner[1]}</h2><p class="qg-banner__desc">${esc(banner[2])}</p></div>
+      </div>
+      <div class="qg-collapse${showBlocked ? " is-open" : ""}"><div class="qg-collapse__inner">${alert}</div></div>
+      <div class="qg-tiles qg-reveal">
+        <div class="qg-tile"><p class="qg-tile__label"><span class="qg-dot qg-dot--danger"></span>Measured on QNX</p>
+          <p class="qg-tile__value">${count(before / 1000, 1)}<span class="qg-tile__unit">ms</span></p>
+          <p class="qg-tile__sub ${before > limit ? "qg-tile__sub--danger" : "qg-tile__sub--success"}">${count(pct(before, limit))}% of the limit</p></div>
+        <div class="qg-tile"><p class="qg-tile__label"><span class="qg-dot qg-dot--fix"></span>${state === "done" ? "After approved fix" : "After AI fix"}</p>${afterTile}</div>
+        <div class="qg-tile qg-tile--feature"><span class="qg-tile__glow" aria-hidden="true"></span>${featureTile}</div>
+      </div>
+      <div class="qg-card qg-reveal"><div class="qg-chart">
+        <div class="qg-chart__limit"><span class="qg-chart__limit-label">limit ${ms(limit)} ms</span><span class="qg-chart__limit-clip"><span class="qg-chart__limit-line"></span></span></div>
+        <div class="qg-bar qg-bar--before"><span class="qg-bar__name">Before</span>
+          <span class="qg-bar__track"><span class="qg-bar__fill" data-bar="before"><span class="qg-bar__sheen"></span></span></span>
+          <span class="qg-bar__value">${count(before)} µs</span></div>
+        <div class="qg-bar qg-bar--after"><span class="qg-bar__name">After</span>
+          <span class="qg-bar__track"><span class="qg-bar__fill" data-bar="after"></span></span>
+          <span class="qg-bar__value">${after != null ? `${count(after)} µs` : '<span class="qg-bar__pending">not tested yet</span>'}</span></div>
+      </div></div>
+      <ol class="qg-steps qg-reveal">${steps}</ol>
+      <div class="qg-reveal"><h3 class="qg-heading">Details</h3><dl class="qg-details">${details}</dl></div>
+      ${history}
+      <div class="qg-next qg-reveal"><span class="qg-next__icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12h13M13 6.5l5.5 5.5-5.5 5.5"/></svg></span>
+        <p class="qg-next__text">${esc(next)}</p></div>
+    </div></section>`;
+}
+
+// ---------- motion ----------
+function countUp(node) {
+  const target = parseFloat(node.getAttribute("data-count"));
+  const decimals = parseInt(node.getAttribute("data-decimals") || "0", 10);
+  const finalText = node.textContent;
+  if (reducedMotion.matches || !Number.isFinite(target)) return;
+  const duration = 1100 + Math.min(500, target / 60);
+  let start = null;
+  node.textContent = fmt(0, decimals);
+  const frame = (now) => {
+    if (start === null) start = now;
+    const p = Math.min(1, (now - start) / duration);
+    node.textContent = p < 1 ? fmt(target * (1 - Math.pow(1 - p, 4)), decimals) : finalText;
+    if (p < 1) requestAnimationFrame(frame);
+  };
+  requestAnimationFrame(frame);
+}
+
+// Bars, limit line and steps follow the data. With `animate`, they start empty and grow in after the reveal.
+function applyData(section, d, animate) {
+  if (!d.telemetry) return;
+  const m = d.telemetry.metrics || {};
+  const limit = Number(m.deadline_us ?? d.telemetry.deadline_us ?? 16000);
+  const before = Number(m.max_latency_us ?? d.telemetry.max_latency_us ?? 0);
+  const after = d.verified && d.verified.after_latency_us ? Number(d.verified.after_latency_us) : 0;
+  const axis = Math.max(before, after, limit) * 1.08;
+  const limitPct = `${(limit / axis) * 100}%`;
+  section.querySelector(".qg-chart__limit-label").style.left = limitPct;
+  section.querySelector(".qg-chart__limit-clip").style.left = limitPct;
+
+  const finished = { new: 1, indeterminate: 2, done: 3 }[d.statusCategory] ?? 1;
+  const steps = Array.from(section.querySelectorAll(".qg-step"));
+  const setBar = (node, v) => { node.style.transform = v > 0 ? `translateX(${(Math.min(100, (v / axis) * 100) - 100.5).toFixed(2)}%)` : "translateX(-101%)"; };
+  const go = () => {
+    setBar(section.querySelector('[data-bar="before"]'), before);
+    setBar(section.querySelector('[data-bar="after"]'), after);
+    steps.forEach((s, i) => s.setAttribute("data-status", i < finished ? "done" : i === finished ? "current" : "todo"));
+  };
+  if (!animate || reducedMotion.matches) {
+    // No motion on a quiet refresh: place everything at once, without transitions.
+    section.querySelectorAll(".qg-bar__fill, .qg-step__fill, .qg-step__node, .qg-step__check, .qg-step__num").forEach((n) => { n.style.transition = "none"; });
+    go();
+    return;
   }
-  add("Business risk", t.risk || t.recall_risk_usd);
-  add("Measured on", t.measured_on || "QNX 8.0 (QNX-Gate dashboard)");
-  root.append(facts);
-
-  if (past.length) root.append(pastSection(past));
-
-  const next = cat === "done"
-    ? "Done: the fix was approved by a human and applied on QNX. The release is unlocked."
-    : cat === "indeterminate"
-      ? "Next: a human approves the fix, with “Approve the Fix” in Rovo (QNX-Gate Safety Engineer) or the green button on the QNX dashboard."
-      : "Next: click “AI Tune & Verify” on the QNX dashboard (or move this ticket to In Progress). The AI fix is tested in the QNX sandbox before anyone can approve it.";
-  const n = el("p", "next");
-  n.append(el("strong", null, "→ "), document.createTextNode(next));
-  root.append(n);
-  firstPaint = false;
+  section.querySelectorAll("[data-count]").forEach((n) => { n.dataset.final = n.textContent; n.textContent = fmt(0, parseInt(n.getAttribute("data-decimals") || "0", 10)); });
+  setTimeout(() => {
+    go();
+    section.querySelectorAll("[data-count]").forEach((n) => { n.textContent = n.dataset.final; countUp(n); });
+  }, 420);
 }
 
-// Earlier QNX-Gate tickets: the same program first, with what a human approved back then.
-let past = [];
-function pastSection(rows) {
-  const box = el("div", "past");
-  box.append(el("div", "section-title", "Seen before"));
-  const list = el("ul", "past-list");
-  rows.forEach((r) => {
-    const li = el("li", r.sameProgram ? "same" : "");
-    const link = el("a", "key", r.key);
-    link.href = "#";
-    link.addEventListener("click", (e) => { e.preventDefault(); router.navigate(`/browse/${r.key}`).catch(() => {}); });
-    li.append(link);
-    const bits = [];
-    if (r.sameProgram && r.program) bits.push(`same program (${r.program})`);
-    if (r.latency_us) bits.push(`${us(r.latency_us)} measured`);
-    bits.push(r.status || "?");
-    if (r.decision) {
-      const dec = r.decision;
-      bits.push(`fix approved via ${dec.via} ${when(dec.at)}${dec.after_latency_us ? ` → ${us(dec.after_latency_us)}` : ""}`);
-    }
-    li.append(el("span", "past-text", ` ${bits.join(" · ")}`));
-    list.append(li);
-  });
-  box.append(list);
-  return box;
-}
-
-// Redraw only when something changed, so the 5 s refresh never flickers.
+// ---------- drawing ----------
 let lastData = null;
+let past = [];
 let lastKey = "";
-function draw(force) {
+let lastState = "";
+
+function draw() {
   const key = JSON.stringify([lastData, past]);
-  if (!force && key === lastKey) return;
+  if (key === lastKey) return; // nothing changed: the 5 s refresh never flickers
   lastKey = key;
-  render(lastData);
+  const d = lastData;
+  if (!d || !d.found || !d.telemetry) {
+    if (lastState !== "empty") { root.innerHTML = emptyState(d || {}); lastState = "empty"; }
+    return;
+  }
+  const state = d.statusCategory || "new";
+  const animate = state !== lastState; // first show, or the ticket moved to another column
+  lastState = state;
+  root.innerHTML = panel(d, past);
+  const section = root.firstElementChild;
+  if (animate) section.classList.add("is-play");
+  applyData(section, d, animate);
+  section.querySelectorAll(".qg-link[data-key]").forEach((a) =>
+    a.addEventListener("click", (e) => { e.preventDefault(); router.navigate(`/browse/${a.dataset.key}`).catch(() => {}); }));
 }
+
 async function load() {
   try {
     lastData = await invoke("getPanelData");
     draw();
   } catch (e) {
-    root.replaceChildren(el("p", "empty", "Could not load the QNX-Gate data right now. It will try again in a few seconds."));
+    root.innerHTML = '<p class="qg-error">Could not load the QNX-Gate data right now. It will try again in a few seconds.</p>';
     lastKey = "";
+    lastState = "";
   }
 }
 async function loadPast() {
@@ -249,7 +273,7 @@ async function loadPast() {
 }
 
 view.theme.enable().catch(() => {});
-// First paint waits (briefly) for the history too, so the grow-in animation is not cut short by a redraw.
+// First paint waits (briefly) for the history too, so the entrance animation is not cut short by a redraw.
 Promise.race([loadPast(), new Promise((r) => setTimeout(r, 1500))]).then(load);
 setInterval(() => { if (!document.hidden) load(); }, 5000); // follows the ticket as it moves on the board
 setInterval(() => { if (!document.hidden) loadPast(); }, 60000); // history changes rarely
