@@ -4,23 +4,43 @@
 [![Platform: QNX SDP 8.0](https://shields.io/badge/Platform-QNX%20SDP%208.0-blue.svg)](https://qnx.com)
 [![Target: QEMU x86_64 / aarch64](https://shields.io/badge/Target-QEMU%20x86_64%20%2F%20aarch64-green.svg)](https://qemu.org)
 
-## ⚡ Judge Quick-Test Guide (30-Second Zero-Hassle Verification)
+## ⚡ Codegeist 2026 Judge Guide
 
-### For QNX Global Hackathon Judges (Works on Windows, macOS & Linux)
-No target hardware or cloud API keys are required to test the full Detect → AI Evaluator-Optimizer → HITL Approval workflow:
-* **Windows (1-Click):** Right-click `start-local.ps1` → **Run with PowerShell** (or run `.\start-local.ps1`).
-* **macOS / Linux (1-Command):** Run `bash start-local.sh`.
-* **What happens automatically:** Installs lightweight Python dependencies, runs the `pytest` verification suite, and opens `http://127.0.0.1:8000`. Click **Deploy Buggy OTA Update** (or select **Blind Stress Test (Randomized)** in the top menu) → **AI Tune & Verify** → **Approve QNX Policy & Unlock Release**.
-* *(Optional Live QNX 8.0 QEMU Mode)*: Set `QNX_HOST=127.0.0.1` and `QNX_PORT=2222` to stream real `ClockCycles()` and `tracelogger` measurements from QNX SDP 8.0 QEMU (see [`codelab/TUTORIAL.md`](codelab/TUTORIAL.md)).
+**Forge app ID:** `4f7dd4d1-347b-4da0-80b0-f9b29c620213` · **Category:** Apps for Specialized Industries (automotive) · **Bonus:** Best Agents (Rovo)
 
-### For Codegeist 2026 Judges (Atlassian Forge + Rovo + MCP)
-1. **Install in 2 Clicks:** Open our shared Atlassian Forge Installation Link *(listed on our Codegeist Devpost page)* and install **QNX-Gate** onto your test Jira Cloud site.
-2. **Trigger a Live QNX Regression into Jira:** Send a sample regression payload to your Forge webtrigger URL (or set `JIRA_WEBHOOK_URL` in QNX-Gate and click **Deploy Buggy OTA Update**):
-   ```bash
-   curl -X POST "<YOUR_FORGE_WEBTRIGGER_URL>" -H "Content-Type: application/json" \
-      -d '"'"'{"event":"QNX_SAFETY_REGRESSION","profile":"automotive","summary":"[QNX-Gate] Automotive SDV Deadline Missed: 23200us > 16000us","risk":"$650M Recall Exposure","metrics":{"safety_proc":"safety_cluster","deadline_us":16000,"max_latency_us":23200},"culprit":{"pid":204,"name":"driver_cam_ai","cpu_pct":95.4,"priority":24,"runmask":"0x01"}}'"'"'
-   ```
-3. **Verify in Jira & Rovo:** Open the newly created Jira Bug issue, view the **QNX-Gate Real-Time Telemetry** panel, and open **Rovo Chat** → select **QNX-Gate Safety Engineer** → ask *"Analyze the QNX deadline regression on this Jira ticket"* and *"Approve the QNX scheduling fix"*.
+### What the Forge app does in Jira
+| Forge module | What it does |
+| :--- | :--- |
+| `webtrigger` | The QNX dashboard calls it: a real deadline miss on QNX creates a Jira Bug, a sandbox-verified fix moves it to In Progress, an approval moves it to Done. |
+| `rovo:action` `create-qnx-sample-incident` | Creates one sample incident from a recorded real QNX measurement, so judges can test without the dashboard. |
+| `rovo:agent` **QNX-Gate Safety Engineer** | Reads the ticket first, explains the root cause in plain English, lists similar past QNX-Gate tickets, and approves only when the ticket is In Progress. |
+| `rovo:action` `get-qnx-ticket-context` | Read-only: status, measured latency, stored telemetry and similar past tickets (JQL). |
+| `rovo:action` `approve-qnx-policy` | Write: refuses if the ticket is To Do (no tested fix) or already Done; otherwise approves and moves it to Done. |
+| `rovo:mcp` | Exposes the three actions as MCP tools. |
+| `trigger` (board guard) | Moves a QNX-Gate ticket back if it is dragged To Do → Done (no tested fix yet) or out of Done (fix already live), and comments why. |
+| `jira:issuePanel` | Shows the QNX telemetry stored for the ticket. |
+
+### The end-to-end flow (shown in the demo video)
+1. **Send a bad update** on the dashboard: a real program saturates core 0 on QNX 8.0 and the safety loop misses its 16 ms deadline. A Jira Bug is created in **To Do**.
+2. Drag the ticket to **In Progress** (or click **Let AI find a fix**): the AI proposes a scheduling fix, it is tested on a separate QNX **sandbox** VM, and the dashboard waits for a person.
+3. In Jira, ask the **QNX-Gate Safety Engineer** agent to explain the issue, then **Approve the Fix** (or click **Approve the fix** on the dashboard, or drag the ticket to **Done**).
+4. The fix is applied to production QNX, the dashboard turns green, and the ticket is **Done**. Jira and the dashboard stay in sync in both directions (the server polls Jira every 5 s).
+
+### Try it on your own site (Jira only, about 3 minutes, nothing to install locally)
+1. Install with the **installation link** on our Devpost page. Use a **Rovo-enabled** site (e.g. the Codegeist dev site from `forge site provision`); the agent needs Rovo.
+2. Create a Jira project with key **`QNX`** (it uses the Bug issue type, or Task if the project has no Bug).
+3. Open **Rovo Chat**, choose **QNX-Gate Safety Engineer**, and pick **Create a sample QNX incident**. A ticket appears in **To Do**, built from a recorded real QNX 8.0 measurement (44,591 µs against a 16,000 µs limit) and labelled as a sample.
+4. Try dragging it straight to **Done**: the board guard moves it back and comments why.
+5. Drag it to **In Progress**, open the ticket, ask the agent to explain the failure, then say **Approve the Fix**. The ticket moves to **Done**; dragging it out of Done is moved back too.
+
+### Full flow with QNX (what the video shows)
+The live part (real QNX 8.0 measurements, AI fix, sandbox test, applying the fix) runs in the local dashboard:
+`.\start-local.ps1` (Windows) or `bash start-local.sh`. With no QNX VM it starts in **demo mode** (offline twin,
+simulated numbers); with QNX 8.0 QEMU on ports 2222/2223 it uses real measurements. Connecting it to Jira needs a
+webtrigger URL for the installation (`forge webtrigger` from the app owner) in `.env` as `JIRA_WEBHOOK_URL`, plus
+`GEMINI_API_KEY` for the AI (without a key the fixed QNX playbook answers instead).
+
+**Optional workflow rule:** the board guard moves illegal drags back after a few seconds. To block them before they happen, a project admin can edit the QNX workflow so Done is reachable only from In Progress and has no outgoing transitions.
 
 ---
 
@@ -80,7 +100,8 @@ qnx-gate/
 │   └── client/
 │       └── index.html                  # Real-time microsecond telemetry & HITL dashboard
 ├── qnx-gate-forge/                     # Optional Atlassian Forge + Rovo Agent + MCP integration
-├── qnx-skill/                          # Agent skill playbook + continual learning (lessons_learned.json)
+├── eval/                               # Frozen 20-scenario eval set + runner, graded on the real QNX sandbox
+├── qnx-skill/                          # Agent skill playbook + failure rules from sandbox failures (lessons_learned.json)
 │   ├── SKILL.md
 │   └── lessons_learned.json
 └── tests/                              # Red-Green TDD unit, API, and Playwright E2E test suites
@@ -92,8 +113,8 @@ qnx-gate/
 
 ### 1. Run the Host Dashboard & Automated Test Suite (Zero Hardware Required)
 ```powershell
-git clone https://github.com/parth33320/qnx.git
-cd qnx
+git clone https://github.com/parth33320/qnx-codegeist.git
+cd qnx-codegeist
 
 pip install fastapi uvicorn httpx pytest playwright
 python -m playwright install chromium
@@ -183,6 +204,44 @@ QNX-Gate strips application-specific names before AI analysis so the same trace-
 | **Energy** | `grid_fault_trip` (Substation Breaker) | `scada_analytics_ml` (ML Analytics) | `3,000 µs` (3 ms) | `micro_burst` |
 
 ---
+
+## 📏 Does the AI get better from its failures? (eval on real QNX)
+
+When a fix fails on the sandbox, QNX-Gate stores **one rule per system type and failure type** in
+`qnx-skill/lessons_learned.json` (with how often it was seen), and the AI only receives the rules for the
+current system type. These are failure notes fed back to the AI, **not model training**.
+
+We measured whether they help with a frozen eval set (`eval/scenarios.json`: 12 training and 8 held-out
+scenarios; held-out cases use contender counts and profile/fault-mode pairings never seen in training).
+Every case runs for real on the QNX 8.0 sandbox VM: one `chaos_workload` process per contender, measured by
+`safety_cluster`. Run it with `.venv\Scripts\python.exe eval\run_eval.py` (about 10 minutes).
+
+Result of one run (`eval/results/latest.md`):
+
+| Split | Rules | Cases | Pass rate | First-try pass | Avg attempts |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| Held-out | off | 6 | 67% | 50% | 1.83 |
+| Held-out | on | 6 | 67% | 67% | 1.67 |
+| Train | off | 9 | 78% | 78% | 1.44 |
+| Train | on | 9 | 78% | 67% | 1.67 |
+
+**What this shows, honestly:**
+- The failure rules give **no measurable gain** over the `SKILL.md` playbook: one held-out case improved and one
+  training case got worse, both within a few hundred µs of the 3 ms Smart Grid deadline (single run, so noise).
+- The **2 ms robotics deadline cannot be met on this QEMU VM**: even fully isolated, the best result was about
+  2,600 µs. All robotics cases correctly **escalate to a human** instead of shipping a fix.
+- The eval caught a misleading rule ("also lower the CPU budget" for robotics, when the real cause is the VM's
+  latency floor). Gating new rules on this eval is the next step.
+- 5 scenarios were excluded because their baseline did not actually miss the deadline.
+
+## ⚠️ Known limits
+- **Demo mode is scripted:** without the sandbox VM, the offline twin fails the first attempt and passes the
+  second regardless of the fix. Real verification needs QNX 8.0 QEMU on port 2223.
+- **Live QNX covers the Automotive scenario;** the other industries and the Blind Stress Test run in demo mode.
+- **Runtime and recovery:** the Jira sync runs inside the dashboard process; waiting fixes and the linked ticket
+  are saved to `.qnx_state.json` and survive a restart, but there are no idempotency keys or retries for Jira calls.
+- **Observability:** History stores every attempt, latency and decision (SQLite), but not per-step tool timing or cost.
+- The dashboard's approve endpoint has no authentication; run it on localhost only.
 
 ## 📄 License
 

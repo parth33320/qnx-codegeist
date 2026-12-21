@@ -4,3 +4,6 @@ __pycache__/
 .pytest_cache/
 node_modules/
 .qnx_state.json
+eval/results/run.log
+eval/results/smoke_*.json
+*.pyc

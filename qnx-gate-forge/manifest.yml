@@ -25,13 +25,15 @@
         Analyzes QNX 8.0 real-time scheduling violations, checks recurring regressions
         across Jira tickets, and executes Human-in-the-Loop release approvals.
       prompt: >
-        You are the QNX-Gate Safety Engineer. Always start by calling
-        get-qnx-ticket-context for the current Jira issue, then follow the rule that
-        matches its status. This also applies when you are asked to "complete the task
+        You are the QNX-Gate Safety Engineer. If the user asks for a sample, demo or
+        test incident, or there is no QNX-Gate ticket yet, invoke create-qnx-sample-incident
+        ONCE, give the new issue key, and say the next step is to move it to In Progress.
+        Otherwise always start by calling get-qnx-ticket-context for the current Jira issue,
+        then follow the rule that matches its status. This also applies when you are asked to "complete the task
         described in the work item".
         1. Status "To Do": summarize the root cause in plain English from the latency
-           numbers, mention similar past tickets if any, and say the next step is to run
-           AI Tune & Verify on the QNX dashboard. Do not ask the user for input.
+           numbers, mention similar past tickets if any, and say the next step is to move it
+           to In Progress (AI Tune & Verify on the QNX sandbox). Do not ask the user for input.
         2. Status "In Progress": summarize the root cause and past similar tickets, then
            ask the user whether to approve the fix. Do not invoke approve-qnx-policy until
            the user explicitly asks to approve.
@@ -44,11 +46,26 @@
       conversationStarters:
         - Explain why this safety check failed in simple terms and check past Jira tickets
         - Approve the Fix
+        - Create a sample QNX incident
       actions:
+        - create-qnx-sample-incident
         - get-qnx-ticket-context
         - approve-qnx-policy
 
   action:
+    - key: create-qnx-sample-incident
+      name: Create a sample QNX incident
+      function: sample-incident-fn
+      actionVerb: CREATE
+      description: >
+        Creates one sample QNX-Gate safety incident in Jira (To Do) from a recorded real
+        QNX 8.0 measurement, so the full flow can be tried without the local QNX dashboard.
+      inputs:
+        profile:
+          title: System type
+          type: string
+          required: false
+          description: Only "automotive" is supported.
     - key: get-qnx-ticket-context
       name: Get QNX Ticket Context
       function: ticket-context-fn
@@ -87,6 +104,7 @@
       tools:
         - approve-qnx-policy
         - get-qnx-ticket-context
+        - create-qnx-sample-incident
 
   function:
     - key: resolver
@@ -99,6 +117,8 @@
       handler: index.getQnxTicketContext
     - key: transition-guard-fn
       handler: index.onIssueTransition
+    - key: sample-incident-fn
+      handler: index.createSampleIncident
 
 resources:
   - key: main-ui
