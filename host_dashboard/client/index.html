@@ -62,6 +62,13 @@
     .rail-wrap { width: 100%; max-width: 880px; margin: 0 auto 18px; }
     .workflow-rail { position: relative; flex: 1; display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
     .workflow-rail::before { content: ""; position: absolute; top: 50%; left: 10%; right: 10%; height: 2px; background: var(--border); transform: translateY(-50%); z-index: 0; }
+    .jira-ticket { display: flex; justify-content: center; align-items: center; gap: 8px; margin: 0 auto 8px; font-size: 13px; font-weight: 700; }
+    .jira-ticket a, .jira-ticket .jt-key { color: var(--primary); text-decoration: none; font-family: ui-monospace, monospace; }
+    .jira-ticket a:hover { text-decoration: underline; }
+    .jira-ticket .jt-status { padding: 2px 9px; border-radius: 999px; border: 1px solid var(--border); font-size: 12px; }
+    .jira-ticket .jt-status.s-todo { color: #fbbf24; border-color: #fbbf24; }
+    .jira-ticket .jt-status.s-prog { color: #60a5fa; border-color: #60a5fa; }
+    .jira-ticket .jt-status.s-done { color: #34d399; border-color: #34d399; }
     .step-node { position: relative; z-index: 1; background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 8px; font-size: 11.5px; font-weight: 700; color: var(--muted-foreground); text-align: center; transition: all 0.25s ease; }
     .step-node.active { border-color: var(--primary); color: var(--foreground); background: color-mix(in oklab, var(--primary) 16%, var(--card)); }
     .step-node.done { border-color: color-mix(in oklab, var(--success) 55%, transparent); color: var(--success); }
@@ -556,6 +563,7 @@
       <span class="risk-badge" id="risk-sub">$650M recall risk</span>
     </div>
     <div class="rail-wrap">
+      <div id="jira-ticket" class="jira-ticket" hidden aria-live="polite"></div>
       <div class="with-tip">
         <span class="tip" data-tip="The 4 steps:&#10;1. Normal Check: measures how fast QNX reacts when everything is fine.&#10;2. Fault + Jira: a bad update slows the safety task, the release is blocked and a Jira ticket opens.&#10;3. AI Fix Test: Gemini AI suggests a fix and tests it on a separate test copy of QNX (the sandbox).&#10;4. Human Approves: a person checks the tested fix and applies it to the real system.">?</span>
         <div class="workflow-rail" id="workflow-rail">
@@ -1280,8 +1288,21 @@
       if (aD.traces?.length) renderAuditList(aD.traces);
     }
 
+    // "Jira ticket QNX-930 · In Progress": which ticket this dashboard is showing (kept on refresh).
+    function renderJiraTicket(t) {
+      const el = document.getElementById("jira-ticket");
+      if (!t || !t.key) { el.hidden = true; el.innerHTML = ""; return; }
+      const esc = (v) => String(v ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+      const st = String(t.status || "");
+      const cls = /done/i.test(st) ? "s-done" : /progress|review/i.test(st) ? "s-prog" : "s-todo";
+      const safeUrl = /^https:\/\/[^\s"]+$/.test(t.url || "") ? t.url : "";
+      const key = safeUrl ? `<a href="${esc(safeUrl)}" target="_blank" rel="noopener">${esc(t.key)} \u2197</a>` : `<span class="jt-key">${esc(t.key)}</span>`;
+      el.innerHTML = `<span>Jira ticket</span>${key}${st ? `<span class="jt-status ${cls}">${esc(st)}</span>` : ""}`;
+      el.hidden = false;
+    }
     function renderReport(data) {
       document.getElementById("gate-card").classList.remove("is-loading");
+      if ("jira_ticket" in data) renderJiraTicket(data.jira_ticket);
       const b = Boolean(data.violation || data.status === "BLOCKED");
       const badge = document.getElementById("gate-badge");
       badge.className = "status-pill " + (b ? "status-blocked" : "status-ok");
@@ -1734,6 +1755,7 @@
         if (!r.ok) return;
         const j = await r.json();
         showGuardEvents(j);
+        if ("jira_ticket" in j) renderJiraTicket(j.jira_ticket);
         if (j.action === "ai_fix" && j.optimize) {
           aiSuggestions.unshift({ opt: j.optimize, time: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" }) });
           showSuggestion(j.optimize);

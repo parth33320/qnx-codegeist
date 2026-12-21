@@ -204,6 +204,7 @@ async def get_telemetry(profile: str = "automotive"):
     report["recall_risk_usd"] = st["recall_risk_usd"]
     report["twin_kind"] = st["twin_kind"]
     report["qnx_live"] = live is not None
+    report["jira_ticket"] = st.get("jira_ticket")
 
     return report
 
@@ -220,6 +221,7 @@ async def _jira_sync_once(profile: str) -> Dict[str, Any]:
         return out
     out["jira_status"], out["category"] = info["status"], info["category"]
     st["jira_status"] = info["status"]
+    _set_ticket(st, key=key, status=info["status"], url=info.get("url"))
     waiting = [pid for pid, p in _PROPOSALS.items() if p.get("profile") == st["profile"]]
     prev_category = st.get("jira_last_category")
     st["jira_last_category"] = info["category"]
@@ -301,8 +303,18 @@ def jira_sync(profile: str = "automotive"):
     out = ev or {"jira_issue_key": st.get("jira_issue_key"), "jira_status": st.get("jira_status"), "action": None}
     # Every blocked board move, for every QNX-Gate ticket. The page shows each id once.
     out["guard_events"] = _GUARD["events"]
+    out["jira_ticket"] = st.get("jira_ticket")
     out["server_time"] = time.time()
     return out
+
+
+def _set_ticket(st: Dict[str, Any], **fields: Any) -> None:
+    """The Jira ticket this dashboard scenario belongs to: key, column and link.
+    Saved with the rest of the state, so a page refresh or a server restart still shows it.
+    Unlike jira_issue_key it is kept after approval (shown as Done) until the next bad update or Start over."""
+    ticket = dict(st.get("jira_ticket") or {})
+    ticket.update({k: v for k, v in fields.items() if v})
+    st["jira_ticket"] = ticket
 
 
 @app.post("/api/chaos/inject")
@@ -322,8 +334,11 @@ async def inject_chaos(req: ChaosRequest):
     ]
     report = await get_telemetry(req.profile)
     issue_key = await notify_forge_webhook(report)
+    st.pop("jira_ticket", None)
     if issue_key:
         st["jira_issue_key"] = issue_key
+        if issue_key != "SYNCED":
+            _set_ticket(st, key=issue_key, status="To Do")
     report["forge_synced"] = bool(issue_key)
     report["jira_issue_key"] = issue_key
     return report
@@ -429,6 +444,8 @@ async def run_closed_loop_optimize(req: OptimizeRequest):
         )
     resp["jira_issue_key"] = jira_issue_key
     resp["jira_in_progress"] = jira_in_progress
+    if jira_in_progress:
+        _set_ticket(st, status="In Progress")
     if sandbox_verified:
         _PROPOSALS[proposal_id]["opt"] = resp
     return resp
@@ -498,6 +515,8 @@ async def approve_hitl(req: ApproveRequest):
         profile=prop["profile"],
         after_latency_us=prop["verified_latency_us"],
     )
+    if jira_done or (st.get("jira_ticket") and not jira_issue_key):
+        _set_ticket(st, status="Done")
     report = await get_telemetry(prop["profile"])
     report["jira_issue_key"] = jira_issue_key
     report["jira_transitioned_done"] = jira_done

@@ -72,6 +72,20 @@ async function transitionIssueToStatus(issueKey, targetPattern, categoryKey, com
   return true;
 }
 
+// https://<site>.atlassian.net, so the QNX dashboard can link straight to the ticket. Cached after the first call.
+async function siteBaseUrl() {
+  const cached = await kvs.get("site:baseUrl");
+  if (cached) return cached;
+  const res = await api.asApp().requestJira(route`/rest/api/3/serverInfo`, { headers: { Accept: "application/json" } });
+  if (!res.ok) return "";
+  const base = String((await res.json()).baseUrl || "").replace(/\/$/, "");
+  if (base) await kvs.set("site:baseUrl", base);
+  return base;
+}
+async function browseUrl(issueKey) {
+  const base = await siteBaseUrl();
+  return base && issueKey ? `${base}/browse/${issueKey}` : "";
+}
 async function createIncidentIssue(payload) {
   const projectKey = await resolveProjectKey(process.env.JIRA_PROJECT_KEY || "QNX");
   const safetyProc = payload.metrics?.safety_proc || payload.safety_proc || "safety_cluster";
@@ -149,6 +163,7 @@ export async function onQnxWebhook(req) {
         issueKey: payload.issueKey,
         status: statusName,
         category: categoryKey,
+        url: await browseUrl(payload.issueKey),
         done: categoryKey === "done",
       }),
     };
@@ -198,7 +213,10 @@ export async function onQnxWebhook(req) {
     return { statusCode: 400, body: JSON.stringify({ error: "Unknown or incomplete event; no ticket created." }) };
   }
   const created = await createIncidentIssue(payload);
-  return { statusCode: 200, body: JSON.stringify({ issueKey: created.key || "CREATED" }) };
+  return {
+    statusCode: 200,
+    body: JSON.stringify({ issueKey: created.key || "CREATED", url: created.key ? await browseUrl(created.key) : "" }),
+  };
 }
 
 // Rovo fills the action inputs itself, so it can pass a wrong key (e.g. an example key from a description).

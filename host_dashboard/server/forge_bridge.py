@@ -146,7 +146,7 @@ async def fetch_forge_issue_status(issue_key: Optional[str]) -> Optional[Dict[st
             if not category:
                 name = str(data.get("status", "")).lower()
                 category = "done" if data.get("done") else ("new" if name in ("to do", "todo", "open", "backlog") else "indeterminate")
-            return {"status": data.get("status"), "category": category}
+            return {"status": data.get("status"), "category": category, "url": data.get("url") or ""}
     except Exception:
         return None
 
