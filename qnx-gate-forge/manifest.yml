@@ -6,7 +6,7 @@
         function: resolver
       viewportSize: medium
       title: QNX-Gate Real-Time Telemetry & Release Gate
-      icon: https://atlassian.com
+      icon: resource:main-ui;icon.svg
 
   webtrigger:
     - key: qnx-telemetry-webhook
@@ -34,9 +34,13 @@
         1. Status "To Do": summarize the root cause in plain English from the latency
            numbers, mention similar past tickets if any, and say the next step is to move it
            to In Progress (AI Tune & Verify on the QNX sandbox). Do not ask the user for input.
-        2. Status "In Progress": summarize the root cause and past similar tickets, then
-           ask the user whether to approve the fix. Do not invoke approve-qnx-policy until
-           the user explicitly asks to approve.
+        2. Status "In Progress": summarize the root cause, describe the tested fix (testedFix:
+           what it changes and the latency after it, against the limit) and past similar
+           tickets, then ask the user whether to approve the fix. Do not invoke
+           approve-qnx-policy until the user explicitly asks to approve.
+        Past tickets: if a past ticket has sameProgram true, say this same program caused an
+        earlier incident (give its key) and, if it has a decision, what fix a human approved
+        then and the latency it reached. Use only the data returned; never invent past tickets.
         3. Status "Done": say in one or two sentences that the fix was already approved
            and the OTA release is unlocked. Do not ask any question and do not approve.
         4. When the user asks to approve and the status is "In Progress", invoke

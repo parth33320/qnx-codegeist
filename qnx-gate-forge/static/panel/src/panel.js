@@ -2,7 +2,7 @@
 // Rebuild after editing (from qnx-gate-forge/, needs @forge/bridge and esbuild installed):
 //   npx esbuild static/panel/src/panel.js --bundle --minify --format=iife --outfile=static/panel/build/panel.js
 // No inline scripts or style attributes: Jira's Custom UI CSP blocks them. Text is set with textContent.
-import { invoke, view } from "@forge/bridge";
+import { invoke, view, router } from "@forge/bridge";
 
 const root = document.getElementById("app");
 
@@ -103,8 +103,18 @@ function render(d) {
   add("Its CPU use / priority", c.cpu_pct != null || c.priority != null ? `${c.cpu_pct ?? "?"}% CPU · priority ${c.priority ?? "?"}${c.runmask ? ` · cores ${c.runmask}` : ""}` : null);
   add("Business risk", t.risk || t.recall_risk_usd);
   add("Measured on", t.measured_on || "QNX 8.0 (QNX-Gate dashboard)");
-  if (d.verified && d.verified.proposalId) add("Tested fix", d.verified.proposalId);
+  const v = d.verified;
+  if (v && (v.strategy || v.proposalId)) {
+    const changes = [
+      v.new_priority != null ? `priority ${c.priority ?? "?"} → ${v.new_priority}` : null,
+      v.cpu_runmask ? `cores ${c.runmask ? `${c.runmask} → ` : ""}${v.cpu_runmask}` : null,
+      v.aps_budget_pct != null ? `${v.aps_budget_pct}% CPU budget` : null,
+    ].filter(Boolean).join(" · ");
+    add("Tested fix", [v.strategy, changes, v.proposalId].filter(Boolean).join(" — "));
+    if (v.source) add("Fix tested on", v.source);
+  }
   root.append(facts);
+  if (past.length) root.append(pastSection(past));
 
   root.append(steps(cat));
   const next = cat === "done"
@@ -115,14 +125,52 @@ function render(d) {
   root.append(el("p", "next", next));
 }
 
+// Earlier QNX-Gate tickets: the same program first, with what a human approved back then.
+let past = [];
+function pastSection(rows) {
+  const box = el("div", "past");
+  box.append(el("div", "section-title", "Seen before"));
+  const list = el("ul", "past-list");
+  rows.forEach((r) => {
+    const li = el("li", r.sameProgram ? "same" : "");
+    const link = el("a", "key", r.key);
+    link.href = "#";
+    link.addEventListener("click", (e) => { e.preventDefault(); router.navigate(`/browse/${r.key}`).catch(() => {}); });
+    li.append(link);
+    const bits = [];
+    if (r.sameProgram && r.program) bits.push(`same program (${r.program})`);
+    if (r.latency_us) bits.push(`${us(r.latency_us)} measured`);
+    bits.push(r.status || "?");
+    if (r.decision) {
+      const dec = r.decision;
+      bits.push(`fix approved via ${dec.via} ${when(dec.at)}${dec.after_latency_us ? ` → ${us(dec.after_latency_us)}` : ""}`);
+    }
+    li.append(el("span", "past-text", ` ${bits.join(" · ")}`));
+    list.append(li);
+  });
+  box.append(list);
+  return box;
+}
+
+let lastData = null;
 async function load() {
   try {
-    render(await invoke("getPanelData"));
+    lastData = await invoke("getPanelData");
+    render(lastData);
   } catch (e) {
     root.replaceChildren(el("p", "empty", "Could not load the QNX-Gate data right now. It will try again in a few seconds."));
   }
 }
+async function loadPast() {
+  try {
+    past = (await invoke("getPastIncidents")) || [];
+    if (lastData) render(lastData);
+  } catch (e) {
+    // The history is extra; the panel works without it.
+  }
+}
 
 view.theme.enable().catch(() => {});
-load();
+load().then(loadPast);
 setInterval(() => { if (!document.hidden) load(); }, 5000); // follows the ticket as it moves on the board
+setInterval(() => { if (!document.hidden) loadPast(); }, 60000); // history changes rarely

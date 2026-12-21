@@ -27,6 +27,16 @@ async function requestJira(path, init = {}) {
   if (path === "/rest/api/3/field") {
     return reply(200, jira.opts.noFlaggedField ? [] : [{ id: "customfield_10021", name: "Flagged" }]);
   }
+  if (path === "/rest/api/3/search/jql") {
+    // Enough of JQL for the app: every ticket except `key != "X"`, newest (highest number) first.
+    const not = (JSON.parse(init.body).jql.match(/key != "([^"]+)"/) || [])[1];
+    const keys = Object.keys(jira.issues)
+      .filter((k) => k !== not)
+      .sort((a, b) => Number(b.split("-")[1]) - Number(a.split("-")[1]));
+    return reply(200, {
+      issues: keys.map((k) => ({ key: k, fields: { summary: `[QNX-Gate] ${k}`, status: { name: jira.issues[k], statusCategory: { key: CATEGORY[jira.issues[k]] } } } })),
+    });
+  }
   const st = path.match(/^\/rest\/api\/3\/status\/(.+)$/);
   if (st) {
     const name = Object.keys(IDS).find((s) => IDS[s] === st[1]);

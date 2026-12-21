@@ -48,3 +48,10 @@ body { margin: 0; padding: 4px 2px 8px; color: var(--text); background: transpar
 .steps li.done { color: var(--ok); border-color: var(--ok); }
 .steps li.now { color: var(--text); border-color: var(--text); font-weight: 700; }
 .next { margin: 0; font-size: 13px; color: var(--subtle); }
+.past { margin: 0 0 10px; }
+.past-list { list-style: none; padding: 0; margin: 0; font-size: 13px; }
+.past-list li { padding: 3px 0 3px 8px; border-left: 3px solid var(--border); margin-bottom: 3px; }
+.past-list li.same { border-left-color: var(--wait); }
+.past-list .key { font-weight: 700; color: var(--ds-link, #0c66e4); text-decoration: none; }
+.past-list .key:hover { text-decoration: underline; }
+.past-text { color: var(--subtle); }
