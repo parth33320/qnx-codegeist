@@ -952,49 +952,45 @@ svg { display: block; }
 .qg-fix-source { display: block; margin-top: 2px; font-size: 12px; color: var(--ds-text-subtlest); }
 .qg-error { color: var(--ds-text-subtle); margin: 4px 0; }
 
-/* ---------- Header scene (inline SVG) ---------- */
-.qg-hero { position: relative; height: 150px; border-radius: 14px; overflow: hidden; border: 1px solid #ffffff14; box-shadow: var(--ds-shadow-raised); }
-.qg-hero__svg { width: 100%; height: 100%; }
-.qg-hero__s1 { stop-color: #081530; }
-.qg-hero__s2 { stop-color: #3b1018; }
-.qg[data-state="inprogress"] .qg-hero__s2 { stop-color: #3a2806; }
-.qg[data-state="done"] .qg-hero__s2 { stop-color: #06352a; }
-.qg-hero__dot { fill: #ffffff; opacity: .09; }
-.qg-hero__g1 { stop-color: #e2483d; stop-opacity: .55; }
-.qg[data-state="inprogress"] .qg-hero__g1 { stop-color: #f5a623; }
-.qg[data-state="done"] .qg-hero__g1 { stop-color: #2abb7f; }
-.qg-hero__g2 { stop-color: #000; stop-opacity: 0; }
-.qg-hero__halo { transform-origin: 104px 75px; animation: qg-breathe 4s ease-in-out infinite; }
-.qg-hero__traces path { fill: none; stroke: #2a4a85; stroke-width: 2; }
-.qg-hero__flow path { fill: none; stroke: #ff7a6e; stroke-width: 2; stroke-linecap: round; stroke-dasharray: 4 18; animation: qg-flow 1.2s linear infinite; }
-.qg[data-state="inprogress"] .qg-hero__flow path { stroke: #f8c55c; animation-duration: 1.8s; }
-.qg[data-state="done"] .qg-hero__flow path { stroke: #4bce97; animation-duration: 2.4s; }
-@keyframes qg-flow { to { stroke-dashoffset: -22; } }
-.qg-hero__pin { stroke: #5f86d6; stroke-width: 3; stroke-linecap: round; }
-.qg-hero__body { fill: #0f1f3d; stroke: #3d6fd8; stroke-width: 2; }
-.qg-hero__brand { fill: #dbe7ff; font-size: 11px; font-weight: 800; letter-spacing: .12em; }
-.qg-hero__core { stroke-width: 2; }
-.qg-hero__core.is-calm { fill: #13325f; stroke: #579dff; }
-.qg[data-state="done"] .qg-hero__core.is-calm { fill: #0d3b2c; stroke: #4bce97; }
-.qg-hero__core.is-hot { fill: #b8322a; stroke: #ff8a7f; animation: qg-hot 1.1s ease-in-out infinite; }
-@keyframes qg-hot { 0%, 100% { fill: #9e2a23; } 50% { fill: #e2483d; } }
-.qg-hero__core-label { fill: #ffffff; font-size: 9px; font-weight: 700; letter-spacing: .06em; opacity: .9; }
-.qg-hero__scope { fill: #00000059; stroke: #ffffff14; }
-.qg-hero__grid { stroke: #ffffff10; stroke-width: 1; }
-.qg-hero__over { fill: #e2483d; opacity: .1; }
-.qg[data-state="done"] .qg-hero__over { opacity: .04; }
-.qg-hero__wave { fill: none; stroke-width: 2.2; stroke-linejoin: round; stroke-linecap: round; }
-.qg-hero__wave--bad { stroke: #ff6b5f; filter: drop-shadow(0 0 4px #ff6b5fa0); }
-.qg-hero__wave--good { stroke: #4bce97; filter: drop-shadow(0 0 4px #4bce97a0); }
-.qg-hero__wave-move { animation: qg-scroll 7s linear infinite; }
-.qg-hero__wave-move--slow { animation-duration: 10s; }
-.qg-hero__wave-move.is-ghost { opacity: .28; }
-@keyframes qg-scroll { from { transform: translateX(0); } to { transform: translateX(-326px); } }
-.qg-hero__deadline { stroke: #ffb0a8; stroke-width: 1.5; stroke-dasharray: 5 5; }
-.qg-hero__tag { fill: #ffffffd0; font-size: 10px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
-.qg[data-state="todo"] .qg-hero__tag { animation: qg-pulse-text 1.6s ease-in-out infinite; }
-@keyframes qg-pulse-text { 50% { opacity: .55; } }
-.qg-hero__limit { fill: #ffc4bd; font-size: 10px; font-weight: 700; }
+/* ---------- Header scene (inline SVG, animated parts) ---------- */
+.qg-hero { position: relative; height: 150px; border-radius: 18px; overflow: hidden; background-color: #07101d; box-shadow: var(--ds-shadow-raised); }
+.qg-art { display: block; width: 100%; height: 100%; }
+.qgh-wave { stroke-dasharray: 1; stroke-dashoffset: 0; }
+.qg.is-play .qgh-wave { animation: qgh-draw 1.6s cubic-bezier(.5, 0, .2, 1) .5s both; }
+@keyframes qgh-draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+.qgh-wave-fill { animation: qgh-fill 3s ease-in-out infinite; }
+.qg.is-play .qgh-wave-fill { animation: qgh-fade-in 1s ease 1.4s both, qgh-fill 3s ease-in-out 2.4s infinite; }
+@keyframes qgh-fade-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes qgh-fill { 50% { opacity: .55; } }
+.qgh-flow { fill: none; stroke-dasharray: 3 26; animation: qgh-flow 1.4s linear infinite; }
+.qg[data-state="inprogress"] .qgh-flow { animation-duration: 2s; }
+.qg[data-state="done"] .qgh-flow { animation-duration: 2.8s; }
+@keyframes qgh-flow { to { stroke-dashoffset: -29; } }
+.qgh-sweep { animation: qgh-sweep 3.2s cubic-bezier(.45, 0, .55, 1) infinite; }
+.qg[data-state="todo"] .qgh-sweep { animation-duration: 2.2s; }
+@keyframes qgh-sweep { from { transform: translateX(-50px); } to { transform: translateX(260px); } }
+.qgh-led { transform-box: fill-box; transform-origin: center; animation: qgh-blink 1.2s ease-in-out infinite; }
+@keyframes qgh-blink { 50% { opacity: .15; } }
+.qgh-peaks { animation: qgh-blink 1.6s ease-in-out infinite; }
+.qgh-core-glow { animation: qgh-hot 1.1s ease-in-out infinite; }
+@keyframes qgh-hot { 50% { opacity: .35; } }
+.qgh-heat { animation: qgh-heat 1.4s ease-in-out infinite; }
+@keyframes qgh-heat { 0%, 100% { opacity: .25; transform: translateY(2px); } 50% { opacity: 1; transform: translateY(-2px); } }
+.qgh-sandbox { animation: qgh-blink 2.4s ease-in-out infinite; }
+.qgh-scanlines { animation: qgh-scan 1.8s linear infinite; }
+@keyframes qgh-scan { to { transform: translateY(6px); } }
+.qgh-shield { transform-box: fill-box; transform-origin: center; animation: qgh-shield 3.6s ease-in-out infinite; }
+@keyframes qgh-shield { 50% { opacity: .45; transform: scale(1.03); } }
+.qgh-label { font-size: 9.5px; font-weight: 800; letter-spacing: .12em; }
+.qg[data-state="todo"] .qgh-label { animation: qgh-blink 1.6s ease-in-out infinite; }
+
+/* empty-state picture */
+.qg-art--empty { position: relative; width: 220px; height: auto; margin: 0 auto; overflow: visible; }
+.qge-car { animation: qg-float 4s ease-in-out infinite; }
+.qge-halo { transform-box: fill-box; transform-origin: center; animation: qg-breathe 4s ease-in-out infinite; }
+.qge-signal { stroke-dasharray: 4 4; animation: qgh-flow 2.4s linear infinite; }
+.qge-sparks circle { transform-box: fill-box; transform-origin: center; animation: qg-twinkle 3.4s ease-in-out infinite; }
+.qge-sparks circle:nth-child(2) { animation-delay: .9s; } .qge-sparks circle:nth-child(3) { animation-delay: 1.8s; }
 
 /* ---------- What the fix does: culprit on the CPU cores ---------- */
 .qg-cores__box { padding: 14px 16px; border-radius: 12px; border: 1px solid var(--ds-border); background-color: var(--ds-surface-sunken);
@@ -1024,5 +1020,5 @@ svg { display: block; }
 .qg-cores__caption { margin-top: 10px; font-size: 12px; color: var(--ds-text-subtle); }
 
 /* ---------- Panel background texture ---------- */
-.qg { background-image: radial-gradient(600px 220px at 100% 0%, var(--qg-accent-bg), transparent 70%); }
-@media (prefers-reduced-motion: reduce) { .qg-hero *, .qg-culprit { animation: none !important; transition: none !important; } }
+.qg { background-image: radial-gradient(600px 220px at 100% 0%, var(--qg-accent-bg), transparent 70%), url(bg-texture.svg); background-size: auto, 96px 96px; }
+@media (prefers-reduced-motion: reduce) { .qg-hero *, .qg-art *, .qg-culprit { animation: none !important; transition: none !important; } }

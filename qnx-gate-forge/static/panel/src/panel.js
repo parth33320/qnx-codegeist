@@ -4,6 +4,7 @@
 // Jira's Custom UI CSP blocks inline scripts and style attributes: the markup below has neither, every value
 // from Jira or QNX is HTML-escaped, and sizes are set through the CSSOM (element.style.x = ...), which is allowed.
 import { invoke, view, router } from "@forge/bridge";
+import { ART_TODO, ART_INPROGRESS, ART_DONE, ART_EMPTY } from "./art.js";
 
 const root = document.getElementById("app");
 
@@ -31,72 +32,11 @@ const LOGO = `<span class="qg-logo" aria-hidden="true"><svg viewBox="0 0 24 24">
 const LOZENGE = { new: "todo", indeterminate: "inprogress", done: "done" };
 
 // ---------- illustrations (inline SVG: allowed by the CSP, unlike outside images) ----------
-// A small repeatable pseudo-random series, so the "live" trace looks the same on every redraw.
-function series(n, seed) {
-  let s = seed;
-  return Array.from({ length: n }, () => { s = (s * 9301 + 49297) % 233280; return s / 233280; });
-}
-// Header scene: the QNX chip with its two cores, circuit traces, and a timing trace against the deadline.
-function hero(state, before, after, limit, coreHot) {
-  const W = 560, H = 150, X0 = 222, X1 = 548, TOP = 22, BOT = 128;
-  const max = Math.max(before, limit) * 1.08;
-  const y = (v) => (BOT - (Math.min(v, max) / max) * (BOT - TOP)).toFixed(1);
-  const deadlineY = y(limit);
-  // One period of the trace is drawn twice side by side and slid left forever (a "live" signal).
-  const period = X1 - X0;
-  const wave = (level, spikes, seed) => {
-    const r = series(48, seed);
-    const pts = r.map((v, i) => {
-      const x = (i / 47) * period;
-      const spike = spikes && (i % 12 === 5 || i % 12 === 6) ? before * (0.86 + v * 0.14) : level * (0.55 + v * 0.45);
-      return [x, y(spike)];
-    });
-    const one = pts.map(([x, yy]) => `${x.toFixed(1)},${yy}`);
-    const two = pts.map(([x, yy]) => `${(x + period).toFixed(1)},${yy}`);
-    return `M${one.join(" L")} L${two.join(" L")}`;
-  };
-  const bad = wave(limit * 0.55, true, 7);
-  const good = wave(after || limit * 0.18, false, 11);
-  const showBad = state === "todo" || state === "inprogress";
-  const showGood = state !== "todo";
-  const pins = (n, fn) => Array.from({ length: n }, (_, i) => fn(i)).join("");
-  return `<div class="qg-hero qg-reveal" aria-hidden="true"><svg class="qg-hero__svg" viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid slice">
-    <defs>
-      <linearGradient id="qgHeroBg" x1="0" y1="0" x2="1" y2="1"><stop class="qg-hero__s1" offset="0"/><stop class="qg-hero__s2" offset="1"/></linearGradient>
-      <pattern id="qgDots" width="14" height="14" patternUnits="userSpaceOnUse"><circle class="qg-hero__dot" cx="2" cy="2" r="1"/></pattern>
-      <radialGradient id="qgGlow"><stop class="qg-hero__g1" offset="0"/><stop class="qg-hero__g2" offset="1"/></radialGradient>
-      <clipPath id="qgScope"><rect x="${X0}" y="8" width="${period}" height="${H - 16}" rx="8"/></clipPath>
-    </defs>
-    <rect width="${W}" height="${H}" fill="url(#qgHeroBg)"/>
-    <rect width="${W}" height="${H}" fill="url(#qgDots)"/>
-    <circle class="qg-hero__halo" cx="104" cy="75" r="92" fill="url(#qgGlow)"/>
-    <g class="qg-hero__traces">
-      <path d="M170 52 H198 V40 H${X0}"/><path d="M170 75 H${X0}"/><path d="M170 98 H198 V110 H${X0}"/>
-    </g>
-    <g class="qg-hero__flow">
-      <path d="M170 52 H198 V40 H${X0}"/><path d="M170 75 H${X0}"/><path d="M170 98 H198 V110 H${X0}"/>
-    </g>
-    <g class="qg-hero__chip">
-      ${pins(6, (i) => `<path class="qg-hero__pin" d="M${52 + i * 20} 16 V26 M${52 + i * 20} 124 V134"/>`)}
-      ${pins(5, (i) => `<path class="qg-hero__pin" d="M28 ${35 + i * 20} H38 M170 ${35 + i * 20} H180"/>`)}
-      <rect class="qg-hero__body" x="38" y="26" width="132" height="98" rx="14"/>
-      <text class="qg-hero__brand" x="104" y="46" text-anchor="middle">QNX 8.0</text>
-      <rect class="qg-hero__core ${coreHot === 0 ? "is-hot" : "is-calm"}" x="52" y="56" width="48" height="52" rx="8"/>
-      <rect class="qg-hero__core ${coreHot === 1 ? "is-hot" : "is-calm"}" x="108" y="56" width="48" height="52" rx="8"/>
-      <text class="qg-hero__core-label" x="76" y="86" text-anchor="middle">CORE 0</text>
-      <text class="qg-hero__core-label" x="132" y="86" text-anchor="middle">CORE 1</text>
-    </g>
-    <g clip-path="url(#qgScope)">
-      <rect class="qg-hero__scope" x="${X0}" y="8" width="${period}" height="${H - 16}" rx="8"/>
-      <path class="qg-hero__grid" d="${pins(8, (i) => `M${X0 + (i + 1) * (period / 9)} 8 V${H - 8}`)}"/>
-      <rect class="qg-hero__over" x="${X0}" y="8" width="${period}" height="${Number(deadlineY) - 8}"/>
-      ${showBad ? `<g class="qg-hero__wave-move ${state === "inprogress" ? "is-ghost" : ""}"><path class="qg-hero__wave qg-hero__wave--bad" d="${bad}" transform="translate(${X0} 0)"/></g>` : ""}
-      ${showGood ? `<g class="qg-hero__wave-move qg-hero__wave-move--slow"><path class="qg-hero__wave qg-hero__wave--good" d="${good}" transform="translate(${X0} 0)"/></g>` : ""}
-      <path class="qg-hero__deadline" d="M${X0} ${deadlineY} H${X1}"/>
-    </g>
-    <text class="qg-hero__tag" x="${X0 + 10}" y="24">● LIVE · ${state === "todo" ? "deadline missed" : state === "inprogress" ? "AI fix in the sandbox" : "fix applied"}</text>
-    <text class="qg-hero__limit" x="${X1 - 8}" y="${Number(deadlineY) - 6}" text-anchor="end">deadline ${ms(limit)} ms</text>
-  </svg></div>`;
+// Header scene for the ticket state, with a short live label in the oscilloscope.
+const HERO_LABEL = { todo: "LIVE · DEADLINE MISSED", inprogress: "AI FIX IN THE SANDBOX", done: "FIX APPLIED · ON TIME" };
+function hero(state) {
+  const art = { todo: ART_TODO, inprogress: ART_INPROGRESS, done: ART_DONE }[state] || ART_TODO;
+  return `<div class="qg-hero qg-reveal" aria-hidden="true">${art.replace(">LABEL<", `>${HERO_LABEL[state] || ""}<`)}</div>`;
 }
 
 // "What the fix does": the culprit program on the CPU cores, before and after the tested fix.
@@ -136,21 +76,7 @@ function emptyState(d) {
   return `<section class="qg is-play" data-state="empty" aria-label="QNX-Gate status panel"><span class="qg__edge" aria-hidden="true"></span>
     ${header(d, null)}
     <div class="qg-empty">
-      <div class="qg-empty__art" aria-hidden="true"><span class="qg-empty__halo"></span>
-        <svg class="qg-empty__svg" viewBox="0 0 200 160">
-          <ellipse class="qg-empty__orbit" cx="100" cy="80" rx="88" ry="30"/>
-          <ellipse class="qg-empty__orbit qg-empty__orbit--b" cx="100" cy="80" rx="64" ry="62"/>
-          <g class="qg-empty__shield">
-            <path class="qg-empty__shield-back" d="M100 22l42 15v35c0 27-17 48-42 58-25-10-42-31-42-58V37z"/>
-            <path class="qg-empty__shield-half" d="M100 22l42 15v35c0 27-17 48-42 58z"/>
-            <path class="qg-empty__shield-line" d="M100 22l42 15v35c0 27-17 48-42 58-25-10-42-31-42-58V37z"/>
-            <path class="qg-empty__flat" d="M76 78h14M110 78h14"/><path class="qg-empty__flat qg-empty__flat--dash" d="M94 78h12"/>
-            <circle class="qg-empty__plug" cx="100" cy="100" r="3"/></g>
-          <circle class="qg-empty__spark qg-empty__spark--a" cx="30" cy="48" r="3"/>
-          <circle class="qg-empty__spark qg-empty__spark--b" cx="170" cy="60" r="2.5"/>
-          <circle class="qg-empty__spark qg-empty__spark--c" cx="158" cy="124" r="3.5"/>
-          <path class="qg-empty__spark qg-empty__plus qg-empty__spark--d" d="M38 112v10M33 117h10"/>
-        </svg></div>
+      <div class="qg-empty__art" aria-hidden="true"><span class="qg-empty__halo"></span>${ART_EMPTY}</div>
       <h2 class="qg-empty__title">No QNX data linked to this ticket</h2>
       <p class="qg-empty__desc">QNX-Gate tickets are created by the QNX dashboard when a safety deadline is missed. To try it, ask the QNX-Gate Safety Engineer in Rovo to create a sample incident.</p>
     </div></section>`;
@@ -238,7 +164,7 @@ function panel(d, past) {
   return `<section class="qg" data-state="${state}" aria-label="QNX-Gate status panel"><span class="qg__edge" aria-hidden="true"></span>
     ${header(d, t)}
     <div class="qg-data">
-      ${hero(state, before, after, limit, state === "todo" ? coreOf(c.runmask) ?? 0 : null)}
+      ${hero(state)}
       <div class="qg-banner qg-reveal" role="status">
         <span class="qg-banner__bubble" aria-hidden="true"><span class="qg-banner__glow"></span><span class="qg-banner__burst"></span><span class="qg-banner__burst qg-banner__burst--late"></span>${banner[0]}</span>
         <div class="qg-banner__text"><h2 class="qg-banner__title">${banner[1]}</h2><p class="qg-banner__desc">${esc(banner[2])}</p></div>
