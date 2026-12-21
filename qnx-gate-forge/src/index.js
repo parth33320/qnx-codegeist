@@ -156,6 +156,7 @@ export async function onQnxWebhook(req) {
 
   // Step 3 AI Tune & Sandbox Verify -> move Jira ticket to In Progress
   if (payload.event === "QNX_POLICY_VERIFIED" && payload.issueKey) {
+    await setFlagged(payload.issueKey, false); // the fix is tested now: remove the red flag from a blocked drag
     const afterNote = payload.after_latency_us ? ` (Sandbox latency: ${payload.after_latency_us} µs)` : "";
     const alreadyInProgress = (await getStatusCategory(payload.issueKey)) === "indeterminate";
     await transitionIssueToStatus(
@@ -328,6 +329,32 @@ async function statusCategoryById(statusId) {
   const data = await res.json();
   return (data.statusCategory?.key || "").toLowerCase();
 }
+// Jira cannot show an app's pop-up on the board, so a blocked To Do -> Done drag is also marked on
+// the card itself with Jira's own "Flagged" marker (red flag, highlighted card). Skipped quietly if
+// the site has no Flagged field or the app may not edit it.
+// Looked up every time (not cached): the field id differs per Jira site.
+async function getFlaggedFieldId() {
+  const res = await api.asApp().requestJira(route`/rest/api/3/field`, { method: "GET", headers: { Accept: "application/json" } });
+  if (!res.ok) return null;
+  const f = (await res.json()).find((x) => (x.name || "").toLowerCase() === "flagged");
+  return f ? f.id : null;
+}
+async function setFlagged(issueKey, on) {
+  try {
+    const id = await getFlaggedFieldId();
+    if (!id) return false;
+    const res = await api.asApp().requestJira(route`/rest/api/3/issue/${issueKey}`, {
+      method: "PUT",
+      headers: { Accept: "application/json", "Content-Type": "application/json" },
+      body: JSON.stringify({ fields: { [id]: on ? [{ value: "Impediment" }] : null } }),
+    });
+    if (!res.ok) console.error(`Could not ${on ? "flag" : "unflag"} ${issueKey}: ${res.status} ${await res.text()}`);
+    return res.ok;
+  } catch (e) {
+    console.error(`Flag update failed for ${issueKey}: ${e}`);
+    return false;
+  }
+}
 async function addComment(issueKey, text) {
   await api.asApp().requestJira(route`/rest/api/3/issue/${issueKey}/comment`, {
     method: "POST",
@@ -372,6 +399,7 @@ export async function onIssueTransition(event) {
       body: JSON.stringify({ transition: { id: back.id } }),
     });
   }
+  if (back && fromCat === "new" && toCat === "done") await setFlagged(issueKey, true); // red flag on the card
   const outcome = back ? `moved it back to "${change.fromString}"` : `could not move it back to "${change.fromString}" (no workflow transition)`;
   await addComment(
     issueKey,

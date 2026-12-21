@@ -8,6 +8,6 @@
                          "@forge/resolver":  "^1.6.1"
                      },
     "scripts":  {
-                    "test":  "node --import ./test/mock-loader.mjs test/approve.test.mjs"
+                    "test":  "node --import ./test/mock-loader.mjs --test test/approve.test.mjs test/guard-flag.test.mjs"
                 }
 }
