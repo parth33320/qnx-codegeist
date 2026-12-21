@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" class="qg-preload">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -7,7 +7,683 @@
   <link rel="stylesheet" href="panel.css" />
 </head>
 <body>
-  <main id="app" aria-live="polite"><p class="empty">Loading QNX-Gate data…</p></main>
-  <script src="panel.js"></script>
+<main id="app" aria-live="polite">
+<section class="qg" data-state="loading" aria-label="QNX-Gate status panel">
+    <span class="qg__edge" aria-hidden="true"></span>
+    <div class="qg-bg" aria-hidden="true">
+      <span class="qg-aurora qg-aurora--a"></span>
+      <span class="qg-aurora qg-aurora--b"></span>
+      <span class="qg-aurora qg-aurora--c"></span>
+      <svg class="qg-texture" focusable="false" fill="none">
+        <defs>
+          <pattern id="qg-circuit" width="96" height="96" patternUnits="userSpaceOnUse">
+            <g class="qg-texture__lines">
+              <path d="M-8 24H18L28 34H43 M88 24H104"/>
+              <path d="M-8 72H8 M52 72H70L78 64H104"/>
+              <path d="M24-8V14L34 24V42 M24 88V104"/>
+              <path d="M72-8V8 M72 52V82L62 92V104"/>
+              <path d="M43 34H52L58 40 M34 42V50L42 58H52"/>
+            </g>
+            <g class="qg-texture__dots">
+              <circle cx="24" cy="24" r="1.4"/><circle cx="72" cy="72" r="1.4"/>
+              <circle cx="43" cy="34" r="1.2"/><circle cx="52" cy="72" r="1.2"/>
+              <circle cx="0" cy="0" r="1"/><circle cx="96" cy="0" r="1"/>
+              <circle cx="0" cy="96" r="1"/><circle cx="96" cy="96" r="1"/>
+              <circle cx="48" cy="0" r="0.8"/><circle cx="48" cy="96" r="0.8"/>
+              <circle cx="0" cy="48" r="0.8"/><circle cx="96" cy="48" r="0.8"/>
+            </g>
+          </pattern>
+        </defs>
+        <rect width="100%" height="100%" fill="url(#qg-circuit)"/>
+      </svg>
+      <span class="qg-particle qg-particle--1"></span>
+      <span class="qg-particle qg-particle--2"></span>
+      <span class="qg-particle qg-particle--3"></span>
+      <span class="qg-particle qg-particle--4"></span>
+      <span class="qg-particle qg-particle--5"></span>
+      <span class="qg-particle qg-particle--6"></span>
+      <span class="qg-particle qg-particle--7"></span>
+      <span class="qg-particle qg-particle--8"></span>
+      <span class="qg-particle qg-particle--9"></span>
+      <span class="qg-particle qg-particle--10"></span>
+    </div>
+
+    <header class="qg-header">
+      <span class="qg-logo" aria-hidden="true">
+        <svg viewBox="0 0 24 24">
+          <path class="qg-logo__shield" d="M12 2.6l7.4 2.7v6.1c0 4.6-3 8.3-7.4 10-4.4-1.7-7.4-5.4-7.4-10V5.300z"/>
+          <path class="qg-logo__pulse" d="M7.2 12.400h2.300l1.4-3.1 2.2 5.6 1.4-2.500h2.3"/>
+        </svg>
+      </span>
+      <div class="qg-header__text">
+        <h1 class="qg-header__title">QNX-Gate</h1>
+        <p class="qg-header__sub">Real-time safety gate</p>
+      </div>
+      <div class="qg-header__pills">
+        <span class="qg-swap qg-swap--end">
+          <span class="qg-swap__item qg-lozenge qg-lozenge--todo" data-for="todo" data-f="status-todo">TO DO</span>
+          <span class="qg-swap__item qg-lozenge qg-lozenge--inprogress" data-for="inprogress" data-f="status-inprogress">IN PROGRESS</span>
+          <span class="qg-swap__item qg-lozenge qg-lozenge--done" data-for="done" data-f="status-done">DONE</span>
+        </span>
+        <span class="qg-pill" data-f="sample" hidden>Sample incident</span>
+      </div>
+    </header>
+    <div class="qg-data">
+      <div class="qg-hero qg-reveal" aria-hidden="true">
+      <div class="qg-hero__scene qg-hero__scene--blocked">
+      <svg class="qg-hero__base" viewBox="0 0 560 150" preserveAspectRatio="none" focusable="false" fill="none">
+      <defs>
+      <linearGradient id="hb-bg" x1="20" y1="4" x2="540" y2="150" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#07101D"/>
+      <stop offset="0.52" stop-color="#0B1829"/>
+      <stop offset="1" stop-color="#0D1D30"/>
+      </linearGradient>
+      <linearGradient id="hb-metal" x1="70" y1="26" x2="216" y2="126" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#314C64"/>
+      <stop offset="0.42" stop-color="#1B3248"/>
+      <stop offset="1" stop-color="#102337"/>
+      </linearGradient>
+      <linearGradient id="hb-coolCore" x1="84" y1="48" x2="203" y2="88" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#1B4C6C"/>
+      <stop offset="1" stop-color="#15334E"/>
+      </linearGradient>
+      <linearGradient id="hb-hotCore" x1="84" y1="48" x2="138" y2="88" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#A43B3B"/>
+      <stop offset="0.5" stop-color="#632D38"/>
+      <stop offset="1" stop-color="#352638"/>
+      </linearGradient>
+      <linearGradient id="hb-warmCore" x1="84" y1="48" x2="138" y2="88" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#765322"/>
+      <stop offset="0.55" stop-color="#4A4028"/>
+      <stop offset="1" stop-color="#253344"/>
+      </linearGradient>
+      <linearGradient id="hb-safeCore" x1="84" y1="48" x2="203" y2="88" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#17574F"/>
+      <stop offset="1" stop-color="#173C45"/>
+      </linearGradient>
+      <radialGradient id="hb-ambient" cx="0" cy="0" r="1" gradientTransform="translate(142 70) rotate(90) scale(106 176)" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#F15B50" stop-opacity="0.17"/>
+      <stop offset="1" stop-color="#F15B50" stop-opacity="0"/>
+      </radialGradient>
+      <pattern id="hb-grid" width="20" height="20" patternUnits="userSpaceOnUse">
+      <path d="M20 0H0V20" stroke="#8CB0CF" stroke-opacity="0.055" stroke-width="0.7"/>
+      </pattern>
+      <clipPath id="hb-frame"><rect width="560" height="150" rx="15"/></clipPath>
+      <filter id="hb-blur" x="-60%" y="-100%" width="220%" height="300%" color-interpolation-filters="sRGB">
+      <feGaussianBlur stdDeviation="8"/>
+      </filter>
+      <filter id="hb-glow" x="-60%" y="-100%" width="220%" height="300%" color-interpolation-filters="sRGB">
+      <feGaussianBlur stdDeviation="3" result="b"/>
+      <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+      </filter>
+      </defs>
+      <g clip-path="url(#hb-frame)">
+      <rect width="560" height="150" rx="15" fill="url(#hb-bg)"/>
+      <rect width="560" height="150" fill="url(#hb-grid)"/>
+      <ellipse cx="142" cy="70" rx="176" ry="106" fill="url(#hb-ambient)"/>
+      <circle cx="536" cy="4" r="94" fill="#F15B50" fill-opacity="0.055" filter="url(#hb-blur)"/>
+      <path d="M-12 42H27L43 58H58 M-8 112H24L39 97H58 M232 46H253L276 24 M232 105H250L276 128H302" stroke="#426A89" stroke-opacity="0.38" stroke-width="1.2"/>
+      <path d="M0 42H27L43 58H58 M0 112H24L39 97H58 M232 46H253L276 24 M232 105H250L276 128H302" stroke="#F15B50" stroke-opacity="0.18" stroke-width="3" filter="url(#hb-blur)"/>
+      <g fill="#0B1828" stroke="#5C7C96" stroke-opacity="0.65">
+      <circle cx="27" cy="42" r="3"/><circle cx="24" cy="112" r="3"/>
+      <circle cx="253" cy="46" r="3"/><circle cx="250" cy="105" r="3"/>
+      </g>
+      <ellipse cx="145" cy="129" rx="101" ry="10" fill="#020810" fill-opacity="0.72" filter="url(#hb-blur)"/>
+      <g stroke="#52718B" stroke-width="3" stroke-linecap="round">
+      <path d="M80 24V16 M102 24V16 M124 24V16 M146 24V16 M168 24V16 M190 24V16 M212 24V16"/>
+      <path d="M80 126V134 M102 126V134 M124 126V134 M146 126V134 M168 126V134 M190 126V134 M212 126V134"/>
+      <path d="M58 46H48 M58 64H48 M58 82H48 M58 100H48 M232 46H242 M232 64H242 M232 82H242 M232 100H242"/>
+      </g>
+      <rect x="58" y="24" width="174" height="102" rx="18" fill="url(#hb-metal)" stroke="#54728B" stroke-opacity="0.72"/>
+      <rect x="65" y="31" width="160" height="88" rx="13" fill="#091624" stroke="#89A4BA" stroke-opacity="0.16"/>
+      <path d="M74 39H216" stroke="#B4C7D8" stroke-opacity="0.13" stroke-linecap="round"/>
+      <rect x="82" y="48" width="56" height="40" rx="8" fill="url(#hb-hotCore)" stroke="#F87168" stroke-opacity="0.85"/>
+      <rect x="151" y="48" width="56" height="40" rx="8" fill="url(#hb-coolCore)" stroke="#579DFF" stroke-opacity="0.58"/>
+      <g stroke="#A5C3D9" stroke-opacity="0.20" stroke-width="1">
+      <path d="M92 56H128 M92 64H128 M92 72H128 M92 80H128 M100 53V83 M110 53V83 M120 53V83"/>
+      <path d="M161 56H197 M161 64H197 M161 72H197 M161 80H197 M169 53V83 M179 53V83 M189 53V83"/>
+      </g>
+      <g fill="#F87168">
+      <circle cx="91" cy="101" r="2" fill-opacity="0.85"/>
+      <circle cx="100" cy="101" r="2" fill-opacity="0.38"/>
+      <circle cx="109" cy="101" r="2" fill-opacity="0.20"/>
+      </g>
+      <path d="M125 101H199" stroke="#6C8CA4" stroke-opacity="0.38" stroke-width="2" stroke-linecap="round"/>
+      <path d="M125 101H190" stroke="#F15B50" stroke-opacity="0.72" stroke-width="2" stroke-linecap="round" filter="url(#hb-glow)"/>
+      <rect x="276" y="22" width="252" height="106" rx="16" fill="#071522" fill-opacity="0.88" stroke="#52718B" stroke-opacity="0.36"/>
+      <path d="M292 52H512 M292 76H512 M292 100H512 M336 38V112 M380 38V112 M424 38V112 M468 38V112" stroke="#8BAAC2" stroke-opacity="0.09" stroke-width="1"/>
+      <path d="M292 52H512" stroke="#F87168" stroke-opacity="0.72" stroke-width="1.4" stroke-dasharray="5 6"/>
+      <path d="M18 132H58 M502 140H548" stroke="#7A9AB3" stroke-opacity="0.13" stroke-linecap="round"/>
+      </g>
+      <rect x="0.5" y="0.5" width="559" height="149" rx="14.5" stroke="#7C9AB2" stroke-opacity="0.22"/>
+      </svg>
+      </svg>
+      <div class="qg-hero__wave-clip">
+      <svg class="qg-hero__wave" viewBox="276 0 252 150" preserveAspectRatio="none" focusable="false" fill="none">
+      <defs>
+      <linearGradient id="hbw-waveFill" x1="403" y1="30" x2="403" y2="116" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#F15B50" stop-opacity="0.26"/>
+      <stop offset="1" stop-color="#F15B50" stop-opacity="0"/>
+      </linearGradient>
+      <filter id="hbw-blur" x="-20%" y="-60%" width="140%" height="220%" color-interpolation-filters="sRGB"><feGaussianBlur stdDeviation="8"/></filter>
+      <filter id="hbw-glow" x="-20%" y="-60%" width="140%" height="220%" color-interpolation-filters="sRGB"><feGaussianBlur stdDeviation="3" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+      </defs>
+      <path d="M290 105 L306 103 L316 99 L324 38 L332 102 L348 100 L360 94 L368 22 L377 101 L394 99 L405 96 L415 46 L423 100 L439 98 L452 91 L461 30 L470 99 L486 97 L499 92 L508 55 L516 96 L516 116 L290 116 Z" fill="url(#hbw-waveFill)"/>
+      <path d="M290 105 L306 103 L316 99 L324 38 L332 102 L348 100 L360 94 L368 22 L377 101 L394 99 L405 96 L415 46 L423 100 L439 98 L452 91 L461 30 L470 99 L486 97 L499 92 L508 55 L516 96" stroke="#F15B50" stroke-opacity="0.25" stroke-width="7" stroke-linejoin="round" stroke-linecap="round" filter="url(#hbw-blur)"/>
+      <path d="M290 105 L306 103 L316 99 L324 38 L332 102 L348 100 L360 94 L368 22 L377 101 L394 99 L405 96 L415 46 L423 100 L439 98 L452 91 L461 30 L470 99 L486 97 L499 92 L508 55 L516 96" stroke="#F87168" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round" filter="url(#hbw-glow)"/>
+      </svg>
+      </div>
+      <svg class="qg-hero__fx" viewBox="0 0 560 150" preserveAspectRatio="none" focusable="false" fill="none">
+      <defs>
+      <radialGradient id="hbx-dot"><stop class="qg-hero__stop" offset="0" stop-opacity="0.9"/><stop class="qg-hero__stop" offset="1" stop-opacity="0"/></radialGradient>
+      <linearGradient id="hbx-beam" x1="0" y1="0" x2="1" y2="0"><stop class="qg-hero__stop" offset="0" stop-opacity="0"/><stop class="qg-hero__stop" offset="1" stop-opacity="0.26"/></linearGradient>
+      <clipPath id="hbx-scope"><rect x="277" y="23" width="250" height="104" rx="15"/></clipPath>
+      <radialGradient id="hbx-heat"><stop class="qg-hero__stop" offset="0" stop-opacity="0.55"/><stop class="qg-hero__stop" offset="1" stop-opacity="0"/></radialGradient>
+      </defs>
+      <ellipse class="qg-hero__heat" cx="110" cy="68" rx="52" ry="40" fill="url(#hbx-heat)"/>
+      <rect class="qg-hero__heat-core" x="82" y="48" width="56" height="40" rx="8"/>
+      <path class="qg-hero__tick qg-hero__tick--a" d="M92 42L96 36"/>
+      <path class="qg-hero__tick qg-hero__tick--b" d="M108 41V33"/>
+      <path class="qg-hero__tick qg-hero__tick--c" d="M124 42L128 36"/>
+      <g class="qg-hero__pulse qg-hero__pulse--a"><circle r="7" fill="url(#hbx-dot)"/><circle class="qg-hero__pulse-core" r="1.6"/></g>
+      <g class="qg-hero__pulse qg-hero__pulse--b"><circle r="7" fill="url(#hbx-dot)"/><circle class="qg-hero__pulse-core" r="1.6"/></g>
+      <g class="qg-hero__pulse qg-hero__pulse--c"><circle r="7" fill="url(#hbx-dot)"/><circle class="qg-hero__pulse-core" r="1.6"/></g>
+      <g class="qg-hero__pulse qg-hero__pulse--d"><circle r="7" fill="url(#hbx-dot)"/><circle class="qg-hero__pulse-core" r="1.6"/></g>
+      <g clip-path="url(#hbx-scope)"><g class="qg-hero__beam"><rect x="-56" y="22" width="56" height="106" fill="url(#hbx-beam)"/><rect class="qg-hero__beam-edge" x="-1.2" y="22" width="1.2" height="106"/></g></g>
+      <g class="qg-hero__peaks"><circle class="qg-hero__peak" cx="368" cy="22" r="3"/><circle class="qg-hero__peak" cx="461" cy="30" r="2.5"/></g>
+      <circle class="qg-hero__light-ring" cx="510" cy="35" r="3"/>
+      <circle class="qg-hero__light" cx="510" cy="35" r="2.5"/>
+      <g class="qg-hero__tag"><rect class="qg-hero__tag-bg" x="287" y="28" width="132" height="14" rx="7"/><circle class="qg-hero__tag-dot" cx="295" cy="35" r="1.8"/><text class="qg-hero__tag-text" x="301" y="37.7">LIVE · DEADLINE MISSED</text></g>
+      </svg>
+      </div>
+      <div class="qg-hero__scene qg-hero__scene--testing">
+      <svg class="qg-hero__base" viewBox="0 0 560 150" preserveAspectRatio="none" focusable="false" fill="none">
+      <defs>
+      <linearGradient id="ht-bg" x1="20" y1="4" x2="540" y2="150" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#07101D"/>
+      <stop offset="0.52" stop-color="#0B1829"/>
+      <stop offset="1" stop-color="#0D1D30"/>
+      </linearGradient>
+      <linearGradient id="ht-metal" x1="70" y1="26" x2="216" y2="126" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#314C64"/>
+      <stop offset="0.42" stop-color="#1B3248"/>
+      <stop offset="1" stop-color="#102337"/>
+      </linearGradient>
+      <linearGradient id="ht-coolCore" x1="84" y1="48" x2="203" y2="88" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#1B4C6C"/>
+      <stop offset="1" stop-color="#15334E"/>
+      </linearGradient>
+      <linearGradient id="ht-hotCore" x1="84" y1="48" x2="138" y2="88" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#A43B3B"/>
+      <stop offset="0.5" stop-color="#632D38"/>
+      <stop offset="1" stop-color="#352638"/>
+      </linearGradient>
+      <linearGradient id="ht-warmCore" x1="84" y1="48" x2="138" y2="88" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#765322"/>
+      <stop offset="0.55" stop-color="#4A4028"/>
+      <stop offset="1" stop-color="#253344"/>
+      </linearGradient>
+      <linearGradient id="ht-safeCore" x1="84" y1="48" x2="203" y2="88" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#17574F"/>
+      <stop offset="1" stop-color="#173C45"/>
+      </linearGradient>
+      <radialGradient id="ht-ambient" cx="0" cy="0" r="1" gradientTransform="translate(142 70) rotate(90) scale(106 176)" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#F5B83D" stop-opacity="0.17"/>
+      <stop offset="1" stop-color="#F5B83D" stop-opacity="0"/>
+      </radialGradient>
+      <pattern id="ht-grid" width="20" height="20" patternUnits="userSpaceOnUse">
+      <path d="M20 0H0V20" stroke="#8CB0CF" stroke-opacity="0.055" stroke-width="0.7"/>
+      </pattern>
+      <clipPath id="ht-frame"><rect width="560" height="150" rx="15"/></clipPath>
+      <filter id="ht-blur" x="-60%" y="-100%" width="220%" height="300%" color-interpolation-filters="sRGB">
+      <feGaussianBlur stdDeviation="8"/>
+      </filter>
+      <filter id="ht-glow" x="-60%" y="-100%" width="220%" height="300%" color-interpolation-filters="sRGB">
+      <feGaussianBlur stdDeviation="3" result="b"/>
+      <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+      </filter>
+      </defs>
+      <g clip-path="url(#ht-frame)">
+      <rect width="560" height="150" rx="15" fill="url(#ht-bg)"/>
+      <rect width="560" height="150" fill="url(#ht-grid)"/>
+      <ellipse cx="142" cy="70" rx="176" ry="106" fill="url(#ht-ambient)"/>
+      <circle cx="536" cy="4" r="94" fill="#F5B83D" fill-opacity="0.055" filter="url(#ht-blur)"/>
+      <path d="M-12 42H27L43 58H58 M-8 112H24L39 97H58 M232 46H253L276 24 M232 105H250L276 128H302" stroke="#426A89" stroke-opacity="0.38" stroke-width="1.2"/>
+      <path d="M0 42H27L43 58H58 M0 112H24L39 97H58 M232 46H253L276 24 M232 105H250L276 128H302" stroke="#F5B83D" stroke-opacity="0.18" stroke-width="3" filter="url(#ht-blur)"/>
+      <g fill="#0B1828" stroke="#5C7C96" stroke-opacity="0.65">
+      <circle cx="27" cy="42" r="3"/><circle cx="24" cy="112" r="3"/>
+      <circle cx="253" cy="46" r="3"/><circle cx="250" cy="105" r="3"/>
+      </g>
+      <ellipse cx="145" cy="129" rx="101" ry="10" fill="#020810" fill-opacity="0.72" filter="url(#ht-blur)"/>
+      <g stroke="#52718B" stroke-width="3" stroke-linecap="round">
+      <path d="M80 24V16 M102 24V16 M124 24V16 M146 24V16 M168 24V16 M190 24V16 M212 24V16"/>
+      <path d="M80 126V134 M102 126V134 M124 126V134 M146 126V134 M168 126V134 M190 126V134 M212 126V134"/>
+      <path d="M58 46H48 M58 64H48 M58 82H48 M58 100H48 M232 46H242 M232 64H242 M232 82H242 M232 100H242"/>
+      </g>
+      <rect x="58" y="24" width="174" height="102" rx="18" fill="url(#ht-metal)" stroke="#54728B" stroke-opacity="0.72"/>
+      <rect x="65" y="31" width="160" height="88" rx="13" fill="#091624" stroke="#89A4BA" stroke-opacity="0.16"/>
+      <path d="M74 39H216" stroke="#B4C7D8" stroke-opacity="0.13" stroke-linecap="round"/>
+      <rect x="82" y="48" width="56" height="40" rx="8" fill="url(#ht-warmCore)" stroke="#F8D777" stroke-opacity="0.48"/>
+      <rect x="151" y="48" width="56" height="40" rx="8" fill="url(#ht-coolCore)" stroke="#F5B83D" stroke-opacity="0.58"/>
+      <g stroke="#A5C3D9" stroke-opacity="0.20" stroke-width="1">
+      <path d="M92 56H128 M92 64H128 M92 72H128 M92 80H128 M100 53V83 M110 53V83 M120 53V83"/>
+      <path d="M161 56H197 M161 64H197 M161 72H197 M161 80H197 M169 53V83 M179 53V83 M189 53V83"/>
+      </g>
+      <g fill="#F8D777">
+      <circle cx="91" cy="101" r="2" fill-opacity="0.85"/>
+      <circle cx="100" cy="101" r="2" fill-opacity="0.38"/>
+      <circle cx="109" cy="101" r="2" fill-opacity="0.20"/>
+      </g>
+      <path d="M125 101H199" stroke="#6C8CA4" stroke-opacity="0.38" stroke-width="2" stroke-linecap="round"/>
+      <path d="M125 101H165" stroke="#F5B83D" stroke-opacity="0.72" stroke-width="2" stroke-linecap="round" filter="url(#ht-glow)"/>
+      <rect x="276" y="22" width="252" height="106" rx="16" fill="#071522" fill-opacity="0.88" stroke="#52718B" stroke-opacity="0.36"/>
+      <path d="M292 52H512 M292 76H512 M292 100H512 M336 38V112 M380 38V112 M424 38V112 M468 38V112" stroke="#8BAAC2" stroke-opacity="0.09" stroke-width="1"/>
+      <path d="M292 52H512" stroke="#F8D777" stroke-opacity="0.72" stroke-width="1.4" stroke-dasharray="5 6"/>
+      <path d="M18 132H58 M502 140H548" stroke="#7A9AB3" stroke-opacity="0.13" stroke-linecap="round"/>
+      </g>
+      <rect x="0.5" y="0.5" width="559" height="149" rx="14.5" stroke="#7C9AB2" stroke-opacity="0.22"/>
+      </svg>
+      </svg>
+      <div class="qg-hero__wave-clip">
+      <svg class="qg-hero__wave" viewBox="276 0 252 150" preserveAspectRatio="none" focusable="false" fill="none">
+      <defs>
+      <linearGradient id="htw-waveFill" x1="403" y1="30" x2="403" y2="116" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#F5B83D" stop-opacity="0.26"/>
+      <stop offset="1" stop-color="#F5B83D" stop-opacity="0"/>
+      </linearGradient>
+      <filter id="htw-blur" x="-20%" y="-60%" width="140%" height="220%" color-interpolation-filters="sRGB"><feGaussianBlur stdDeviation="8"/></filter>
+      <filter id="htw-glow" x="-20%" y="-60%" width="140%" height="220%" color-interpolation-filters="sRGB"><feGaussianBlur stdDeviation="3" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+      </defs>
+      <path d="M290 103 L306 101 L316 96 L324 62 L333 99 L349 98 L360 94 L368 70 L377 98 L394 97 L405 93 L415 76 L424 96 L440 95 L452 91 L461 78 L470 94 L486 94 L499 91 L508 84 L516 93 L516 116 L290 116 Z" fill="url(#htw-waveFill)"/>
+      <path d="M290 103 L306 101 L316 96 L324 62 L333 99 L349 98 L360 94 L368 70 L377 98 L394 97 L405 93 L415 76 L424 96 L440 95 L452 91 L461 78 L470 94 L486 94 L499 91 L508 84 L516 93" stroke="#F5B83D" stroke-opacity="0.25" stroke-width="7" stroke-linejoin="round" stroke-linecap="round" filter="url(#htw-blur)"/>
+      <path d="M290 103 L306 101 L316 96 L324 62 L333 99 L349 98 L360 94 L368 70 L377 98 L394 97 L405 93 L415 76 L424 96 L440 95 L452 91 L461 78 L470 94 L486 94 L499 91 L508 84 L516 93" stroke="#F8D777" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round" filter="url(#htw-glow)"/>
+      </svg>
+      </div>
+      <svg class="qg-hero__fx" viewBox="0 0 560 150" preserveAspectRatio="none" focusable="false" fill="none">
+      <defs>
+      <radialGradient id="htx-dot"><stop class="qg-hero__stop" offset="0" stop-opacity="0.9"/><stop class="qg-hero__stop" offset="1" stop-opacity="0"/></radialGradient>
+      <linearGradient id="htx-beam" x1="0" y1="0" x2="1" y2="0"><stop class="qg-hero__stop" offset="0" stop-opacity="0"/><stop class="qg-hero__stop" offset="1" stop-opacity="0.26"/></linearGradient>
+      <clipPath id="htx-scope"><rect x="277" y="23" width="250" height="104" rx="15"/></clipPath>
+      <pattern id="htx-scan" width="6" height="6" patternUnits="userSpaceOnUse"><path class="qg-hero__scan-stroke" d="M0 0.5H6"/></pattern>
+      <linearGradient id="htx-bar" x1="0" y1="0" x2="0" y2="1"><stop class="qg-hero__stop" offset="0" stop-opacity="0"/><stop class="qg-hero__stop" offset="0.85" stop-opacity="0.22"/><stop class="qg-hero__stop" offset="1" stop-opacity="0.5"/></linearGradient>
+      <clipPath id="htx-box"><rect x="48" y="14" width="194" height="122" rx="20"/></clipPath>
+      </defs>
+      <rect class="qg-hero__box" x="47" y="13" width="196" height="124" rx="21"/>
+      <g clip-path="url(#htx-box)">
+      <rect class="qg-hero__scanlines" x="47" y="1" width="196" height="142" fill="url(#htx-scan)"/>
+      <rect class="qg-hero__scanbar" x="47" y="-22" width="196" height="22" fill="url(#htx-bar)"/>
+      </g>
+      <path class="qg-hero__brackets" d="M47 36V21Q47 13 55 13H70 M220 13H235Q243 13 243 21V36 M47 114V129Q47 137 55 137H70 M220 137H235Q243 137 243 129V114"/>
+      <g class="qg-hero__pulse qg-hero__pulse--a"><circle r="7" fill="url(#htx-dot)"/><circle class="qg-hero__pulse-core" r="1.6"/></g>
+      <g class="qg-hero__pulse qg-hero__pulse--b"><circle r="7" fill="url(#htx-dot)"/><circle class="qg-hero__pulse-core" r="1.6"/></g>
+      <g class="qg-hero__pulse qg-hero__pulse--c"><circle r="7" fill="url(#htx-dot)"/><circle class="qg-hero__pulse-core" r="1.6"/></g>
+      <g class="qg-hero__pulse qg-hero__pulse--d"><circle r="7" fill="url(#htx-dot)"/><circle class="qg-hero__pulse-core" r="1.6"/></g>
+      <g clip-path="url(#htx-scope)"><g class="qg-hero__beam"><rect x="-56" y="22" width="56" height="106" fill="url(#htx-beam)"/><rect class="qg-hero__beam-edge" x="-1.2" y="22" width="1.2" height="106"/></g></g>
+      <g class="qg-hero__peaks"><circle class="qg-hero__peak" cx="324" cy="62" r="2.5"/><circle class="qg-hero__peak" cx="368" cy="70" r="2"/></g>
+      <circle class="qg-hero__light-ring" cx="510" cy="35" r="3"/>
+      <circle class="qg-hero__light" cx="510" cy="35" r="2.5"/>
+      <g class="qg-hero__tag"><rect class="qg-hero__tag-bg" x="287" y="28" width="126" height="14" rx="7"/><circle class="qg-hero__tag-dot" cx="295" cy="35" r="1.8"/><text class="qg-hero__tag-text" x="301" y="37.7">AI FIX IN THE SANDBOX</text></g>
+      </svg>
+      </div>
+      <div class="qg-hero__scene qg-hero__scene--safe">
+      <svg class="qg-hero__base" viewBox="0 0 560 150" preserveAspectRatio="none" focusable="false" fill="none">
+      <defs>
+      <linearGradient id="hs-bg" x1="20" y1="4" x2="540" y2="150" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#07101D"/>
+      <stop offset="0.52" stop-color="#0B1829"/>
+      <stop offset="1" stop-color="#0D1D30"/>
+      </linearGradient>
+      <linearGradient id="hs-metal" x1="70" y1="26" x2="216" y2="126" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#314C64"/>
+      <stop offset="0.42" stop-color="#1B3248"/>
+      <stop offset="1" stop-color="#102337"/>
+      </linearGradient>
+      <linearGradient id="hs-coolCore" x1="84" y1="48" x2="203" y2="88" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#1B4C6C"/>
+      <stop offset="1" stop-color="#15334E"/>
+      </linearGradient>
+      <linearGradient id="hs-hotCore" x1="84" y1="48" x2="138" y2="88" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#A43B3B"/>
+      <stop offset="0.5" stop-color="#632D38"/>
+      <stop offset="1" stop-color="#352638"/>
+      </linearGradient>
+      <linearGradient id="hs-warmCore" x1="84" y1="48" x2="138" y2="88" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#765322"/>
+      <stop offset="0.55" stop-color="#4A4028"/>
+      <stop offset="1" stop-color="#253344"/>
+      </linearGradient>
+      <linearGradient id="hs-safeCore" x1="84" y1="48" x2="203" y2="88" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#17574F"/>
+      <stop offset="1" stop-color="#173C45"/>
+      </linearGradient>
+      <radialGradient id="hs-ambient" cx="0" cy="0" r="1" gradientTransform="translate(142 70) rotate(90) scale(106 176)" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#4BCE97" stop-opacity="0.17"/>
+      <stop offset="1" stop-color="#4BCE97" stop-opacity="0"/>
+      </radialGradient>
+      <pattern id="hs-grid" width="20" height="20" patternUnits="userSpaceOnUse">
+      <path d="M20 0H0V20" stroke="#8CB0CF" stroke-opacity="0.055" stroke-width="0.7"/>
+      </pattern>
+      <clipPath id="hs-frame"><rect width="560" height="150" rx="15"/></clipPath>
+      <filter id="hs-blur" x="-60%" y="-100%" width="220%" height="300%" color-interpolation-filters="sRGB">
+      <feGaussianBlur stdDeviation="8"/>
+      </filter>
+      <filter id="hs-glow" x="-60%" y="-100%" width="220%" height="300%" color-interpolation-filters="sRGB">
+      <feGaussianBlur stdDeviation="3" result="b"/>
+      <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+      </filter>
+      </defs>
+      <g clip-path="url(#hs-frame)">
+      <rect width="560" height="150" rx="15" fill="url(#hs-bg)"/>
+      <rect width="560" height="150" fill="url(#hs-grid)"/>
+      <ellipse cx="142" cy="70" rx="176" ry="106" fill="url(#hs-ambient)"/>
+      <circle cx="536" cy="4" r="94" fill="#4BCE97" fill-opacity="0.055" filter="url(#hs-blur)"/>
+      <path d="M-12 42H27L43 58H58 M-8 112H24L39 97H58 M232 46H253L276 24 M232 105H250L276 128H302" stroke="#426A89" stroke-opacity="0.38" stroke-width="1.2"/>
+      <path d="M0 42H27L43 58H58 M0 112H24L39 97H58 M232 46H253L276 24 M232 105H250L276 128H302" stroke="#4BCE97" stroke-opacity="0.18" stroke-width="3" filter="url(#hs-blur)"/>
+      <g fill="#0B1828" stroke="#5C7C96" stroke-opacity="0.65">
+      <circle cx="27" cy="42" r="3"/><circle cx="24" cy="112" r="3"/>
+      <circle cx="253" cy="46" r="3"/><circle cx="250" cy="105" r="3"/>
+      </g>
+      <ellipse cx="145" cy="129" rx="101" ry="10" fill="#020810" fill-opacity="0.72" filter="url(#hs-blur)"/>
+      <g stroke="#52718B" stroke-width="3" stroke-linecap="round">
+      <path d="M80 24V16 M102 24V16 M124 24V16 M146 24V16 M168 24V16 M190 24V16 M212 24V16"/>
+      <path d="M80 126V134 M102 126V134 M124 126V134 M146 126V134 M168 126V134 M190 126V134 M212 126V134"/>
+      <path d="M58 46H48 M58 64H48 M58 82H48 M58 100H48 M232 46H242 M232 64H242 M232 82H242 M232 100H242"/>
+      </g>
+      <rect x="58" y="24" width="174" height="102" rx="18" fill="url(#hs-metal)" stroke="#54728B" stroke-opacity="0.72"/>
+      <rect x="65" y="31" width="160" height="88" rx="13" fill="#091624" stroke="#89A4BA" stroke-opacity="0.16"/>
+      <path d="M74 39H216" stroke="#B4C7D8" stroke-opacity="0.13" stroke-linecap="round"/>
+      <rect x="82" y="48" width="56" height="40" rx="8" fill="url(#hs-safeCore)" stroke="#7EE2B8" stroke-opacity="0.58"/>
+      <rect x="151" y="48" width="56" height="40" rx="8" fill="url(#hs-safeCore)" stroke="#4BCE97" stroke-opacity="0.58"/>
+      <g stroke="#A5C3D9" stroke-opacity="0.20" stroke-width="1">
+      <path d="M92 56H128 M92 64H128 M92 72H128 M92 80H128 M100 53V83 M110 53V83 M120 53V83"/>
+      <path d="M161 56H197 M161 64H197 M161 72H197 M161 80H197 M169 53V83 M179 53V83 M189 53V83"/>
+      </g>
+      <g fill="#7EE2B8">
+      <circle cx="91" cy="101" r="2" fill-opacity="0.85"/>
+      <circle cx="100" cy="101" r="2" fill-opacity="0.38"/>
+      <circle cx="109" cy="101" r="2" fill-opacity="0.20"/>
+      </g>
+      <path d="M125 101H199" stroke="#6C8CA4" stroke-opacity="0.38" stroke-width="2" stroke-linecap="round"/>
+      <path d="M125 101H151" stroke="#4BCE97" stroke-opacity="0.72" stroke-width="2" stroke-linecap="round" filter="url(#hs-glow)"/>
+      <rect x="276" y="22" width="252" height="106" rx="16" fill="#071522" fill-opacity="0.88" stroke="#52718B" stroke-opacity="0.36"/>
+      <path d="M292 52H512 M292 76H512 M292 100H512 M336 38V112 M380 38V112 M424 38V112 M468 38V112" stroke="#8BAAC2" stroke-opacity="0.09" stroke-width="1"/>
+      <path d="M292 52H512" stroke="#7EE2B8" stroke-opacity="0.72" stroke-width="1.4" stroke-dasharray="5 6"/>
+      <path d="M18 132H58 M502 140H548" stroke="#7A9AB3" stroke-opacity="0.13" stroke-linecap="round"/>
+      </g>
+      <rect x="0.5" y="0.5" width="559" height="149" rx="14.5" stroke="#7C9AB2" stroke-opacity="0.22"/>
+      </svg>
+      </svg>
+      <div class="qg-hero__wave-clip">
+      <svg class="qg-hero__wave" viewBox="276 0 252 150" preserveAspectRatio="none" focusable="false" fill="none">
+      <defs>
+      <linearGradient id="hsw-waveFill" x1="403" y1="30" x2="403" y2="116" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#4BCE97" stop-opacity="0.26"/>
+      <stop offset="1" stop-color="#4BCE97" stop-opacity="0"/>
+      </linearGradient>
+      <filter id="hsw-blur" x="-20%" y="-60%" width="140%" height="220%" color-interpolation-filters="sRGB"><feGaussianBlur stdDeviation="8"/></filter>
+      <filter id="hsw-glow" x="-20%" y="-60%" width="140%" height="220%" color-interpolation-filters="sRGB"><feGaussianBlur stdDeviation="3" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+      </defs>
+      <path d="M290 101 L310 100 L324 96 L338 99 L352 94 L366 98 L380 93 L394 97 L408 92 L422 96 L436 91 L450 95 L464 90 L478 94 L492 90 L516 92 L516 116 L290 116 Z" fill="url(#hsw-waveFill)"/>
+      <path d="M290 101 L310 100 L324 96 L338 99 L352 94 L366 98 L380 93 L394 97 L408 92 L422 96 L436 91 L450 95 L464 90 L478 94 L492 90 L516 92" stroke="#4BCE97" stroke-opacity="0.25" stroke-width="7" stroke-linejoin="round" stroke-linecap="round" filter="url(#hsw-blur)"/>
+      <path d="M290 101 L310 100 L324 96 L338 99 L352 94 L366 98 L380 93 L394 97 L408 92 L422 96 L436 91 L450 95 L464 90 L478 94 L492 90 L516 92" stroke="#7EE2B8" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round" filter="url(#hsw-glow)"/>
+      </svg>
+      </div>
+      <svg class="qg-hero__fx" viewBox="0 0 560 150" preserveAspectRatio="none" focusable="false" fill="none">
+      <defs>
+      <radialGradient id="hsx-dot"><stop class="qg-hero__stop" offset="0" stop-opacity="0.9"/><stop class="qg-hero__stop" offset="1" stop-opacity="0"/></radialGradient>
+      <linearGradient id="hsx-beam" x1="0" y1="0" x2="1" y2="0"><stop class="qg-hero__stop" offset="0" stop-opacity="0"/><stop class="qg-hero__stop" offset="1" stop-opacity="0.26"/></linearGradient>
+      <clipPath id="hsx-scope"><rect x="277" y="23" width="250" height="104" rx="15"/></clipPath>
+      <radialGradient id="hsx-shield" cx="0.5" cy="0.45" r="0.6"><stop class="qg-hero__stop" offset="0" stop-opacity="0.02"/><stop class="qg-hero__stop" offset="0.7" stop-opacity="0.10"/><stop class="qg-hero__stop" offset="1" stop-opacity="0.30"/></radialGradient>
+      </defs>
+      <path class="qg-hero__shield-glow" d="M140 7L235 38V75C235 112 197 137 140 148C83 137 45 112 45 75V38L140 7Z" fill="url(#hsx-shield)"/>
+      <path class="qg-hero__shield" d="M140 7L235 38V75C235 112 197 137 140 148C83 137 45 112 45 75V38L140 7Z"/>
+      <path class="qg-hero__shield-inner" d="M140 16L224 43V75C224 105 193 127 140 139C87 127 56 105 56 75V43L140 16Z"/>
+      <g class="qg-hero__pulse qg-hero__pulse--a"><circle r="7" fill="url(#hsx-dot)"/><circle class="qg-hero__pulse-core" r="1.6"/></g>
+      <g class="qg-hero__pulse qg-hero__pulse--b"><circle r="7" fill="url(#hsx-dot)"/><circle class="qg-hero__pulse-core" r="1.6"/></g>
+      <g class="qg-hero__pulse qg-hero__pulse--c"><circle r="7" fill="url(#hsx-dot)"/><circle class="qg-hero__pulse-core" r="1.6"/></g>
+      <g class="qg-hero__pulse qg-hero__pulse--d"><circle r="7" fill="url(#hsx-dot)"/><circle class="qg-hero__pulse-core" r="1.6"/></g>
+      <g clip-path="url(#hsx-scope)"><g class="qg-hero__beam"><rect x="-56" y="22" width="56" height="106" fill="url(#hsx-beam)"/><rect class="qg-hero__beam-edge" x="-1.2" y="22" width="1.2" height="106"/></g></g>
+      <g class="qg-hero__peaks"><circle class="qg-hero__peak" cx="380" cy="93" r="2"/><circle class="qg-hero__peak" cx="464" cy="90" r="2"/></g>
+      <circle class="qg-hero__light-ring" cx="510" cy="35" r="3"/>
+      <circle class="qg-hero__light" cx="510" cy="35" r="2.5"/>
+      <g class="qg-hero__tag"><rect class="qg-hero__tag-bg" x="287" y="28" width="126" height="14" rx="7"/><circle class="qg-hero__tag-dot" cx="295" cy="35" r="1.8"/><text class="qg-hero__tag-text" x="301" y="37.7">FIX APPLIED · ON TIME</text></g>
+      </svg>
+      </div>
+      <span class="qg-hero__sheen"></span>
+      </div>
+      <div class="qg-banner qg-reveal" role="status">
+        <span class="qg-shine" aria-hidden="true"></span>
+        <span class="qg-banner__bubble" aria-hidden="true">
+          <span class="qg-banner__glow"></span>
+          <span class="qg-banner__burst"></span>
+          <span class="qg-banner__burst qg-banner__burst--late"></span>
+          <span class="qg-swap qg-swap--center">
+            <svg class="qg-swap__item qg-ico qg-ico--blocked" data-for="todo" viewBox="0 0 24 24">
+              <circle cx="12" cy="12" r="8.5"/>
+              <path d="M7.5 12h9"/>
+            </svg>
+            <svg class="qg-swap__item qg-ico qg-ico--clock" data-for="inprogress" viewBox="0 0 24 24">
+              <circle cx="12" cy="12" r="8.5"/>
+              <path class="qg-ico__hour" d="M12 12l3 1.8"/>
+              <path class="qg-ico__hand" d="M12 12V6.8"/>
+            </svg>
+            <svg class="qg-swap__item qg-ico qg-ico--check" data-for="done" viewBox="0 0 24 24">
+              <path class="qg-ico__tick" d="M6 12.600l4 4 8-9"/>
+            </svg>
+          </span>
+        </span>
+        <div class="qg-swap qg-banner__text">
+          <div class="qg-swap__item" data-for="todo">
+            <h2 class="qg-banner__title">OTA release blocked</h2>
+            <p class="qg-banner__desc" data-f="banner-todo"></p>
+          </div>
+          <div class="qg-swap__item" data-for="inprogress">
+            <h2 class="qg-banner__title">Fix tested · waiting for a human</h2>
+            <p class="qg-banner__desc" data-f="banner-inprogress"></p>
+          </div>
+          <div class="qg-swap__item" data-for="done">
+            <h2 class="qg-banner__title">Safe to deploy</h2>
+            <p class="qg-banner__desc" data-f="banner-done"></p>
+          </div>
+        </div>
+      </div>
+      <div class="qg-collapse">
+        <div class="qg-collapse__inner">
+          <div class="qg-alert" role="alert">
+            <svg class="qg-alert__icon" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M12 3.500l9.2 16H2.800z"/>
+              <path d="M12 10v4.500M12 17.200v.1"/>
+            </svg>
+            <div>
+              <p class="qg-alert__head"><strong>Move blocked</strong><span class="qg-alert__time" data-f="alert-time"></span></p>
+              <p class="qg-alert__body" data-f="alert-body"></p>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="qg-tiles qg-reveal">
+        <div class="qg-tile">
+          <span class="qg-shine" aria-hidden="true"></span>
+          <p class="qg-tile__label"><span class="qg-dot qg-dot--danger"></span>Measured on QNX</p>
+          <p class="qg-tile__value"><span data-f="before-ms" data-count="44.6" data-decimals="1">44.6</span><span class="qg-tile__unit">ms</span></p>
+          <p class="qg-tile__sub qg-tile__sub--danger"><span data-f="before-pct" data-count="279">279</span>% of the limit</p>
+        </div>
+
+        <div class="qg-tile">
+          <span class="qg-shine" aria-hidden="true"></span>
+          <p class="qg-tile__label"><span class="qg-dot qg-dot--fix"></span>After AI fix</p>
+          <div class="qg-swap">
+            <div class="qg-swap__item" data-for="todo">
+              <p class="qg-tile__value qg-tile__value--muted">—</p>
+              <p class="qg-tile__sub">not tested yet</p>
+            </div>
+            <div class="qg-swap__item" data-for="inprogress done">
+              <p class="qg-tile__value"><span data-f="after-ms" data-count="3.1" data-decimals="1">3.1</span><span class="qg-tile__unit">ms</span></p>
+              <p class="qg-tile__sub qg-tile__sub--success"><span data-f="after-pct" data-count="20">20</span>% of the limit</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="qg-tile qg-tile--feature">
+          <span class="qg-shine" aria-hidden="true"></span>
+          <span class="qg-tile__glow" aria-hidden="true"></span>
+          <div class="qg-swap">
+            <div class="qg-swap__item" data-for="todo">
+              <p class="qg-tile__label"><span class="qg-dot"></span>Hard deadline</p>
+              <p class="qg-tile__value"><span data-f="limit-ms" data-count="16">16</span><span class="qg-tile__unit">ms</span></p>
+            </div>
+            <div class="qg-swap__item" data-for="inprogress done">
+              <p class="qg-tile__label"><span class="qg-dot qg-dot--success"></span>Speed-up</p>
+              <p class="qg-tile__value qg-speed"><span data-f="speedup" data-count="14">14</span>×</p>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="qg-card qg-reveal">
+        <div class="qg-chart">
+          <div class="qg-chart__limit">
+            <span class="qg-chart__limit-label" data-f="limit-label">limit 16 ms</span>
+            <span class="qg-chart__limit-clip"><span class="qg-chart__limit-line"></span></span>
+          </div>
+          <div class="qg-bar qg-bar--before">
+            <span class="qg-bar__name">Before</span>
+            <span class="qg-bar__track"><span class="qg-bar__fill" data-bar="before"><span class="qg-bar__sheen"></span></span></span>
+            <span class="qg-bar__value"><span data-f="before-us" data-count="44591">44,591</span> µs</span>
+          </div>
+          <div class="qg-bar qg-bar--after">
+            <span class="qg-bar__name">After</span>
+            <span class="qg-bar__track"><span class="qg-bar__fill" data-bar="after"></span></span>
+            <span class="qg-swap qg-swap--end qg-bar__value">
+              <span class="qg-swap__item qg-bar__pending" data-for="todo">not tested yet</span>
+              <span class="qg-swap__item" data-for="inprogress done"><span data-f="after-us" data-count="3136">3,136</span> µs</span>
+            </span>
+          </div>
+        </div>
+      </div>
+      <div class="qg-card qg-cpu qg-reveal" data-f="cpu">
+        <h3 class="qg-heading">Where the CPU time goes</h3>
+        <div class="qg-cpu__grid">
+          <span class="qg-cpu__core">Core 0</span>
+          <span class="qg-cpu__core">Core 1</span>
+          <div class="qg-cpu__lanes">
+            <span class="qg-cpu__lane"></span>
+            <span class="qg-cpu__lane"></span>
+            <div class="qg-cpu__tasks">
+              <span class="qg-cpu__task qg-cpu__task--safety"><span class="qg-cpu__label">safety task</span></span>
+              <span class="qg-cpu__task qg-cpu__task--hog">
+                <span class="qg-cpu__hog">
+                  <span class="qg-cpu__paint qg-cpu__paint--busy"><span class="qg-cpu__stripes"></span></span>
+                  <span class="qg-cpu__paint qg-cpu__paint--capped"></span>
+                  <span class="qg-cpu__label qg-cpu__label--busy" data-f="cpu-busy"></span>
+                  <span class="qg-cpu__label qg-cpu__label--capped" data-f="cpu-capped"></span>
+                </span>
+              </span>
+            </div>
+          </div>
+        </div>
+      </div>
+      <ol class="qg-steps qg-reveal">
+        <li class="qg-step" data-status="todo">
+          <span class="qg-step__node"><span class="qg-step__num">1</span><svg class="qg-step__check" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 12.600l4 4 8-9"/></svg></span>
+          <span class="qg-step__label">Problem found</span>
+        </li>
+        <li class="qg-step" data-status="todo">
+          <span class="qg-step__line" aria-hidden="true"><span class="qg-step__fill"></span></span>
+          <span class="qg-step__node"><span class="qg-step__num">2</span><svg class="qg-step__check" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 12.600l4 4 8-9"/></svg></span>
+          <span class="qg-step__label">AI fix tested</span>
+        </li>
+        <li class="qg-step" data-status="todo">
+          <span class="qg-step__line" aria-hidden="true"><span class="qg-step__fill"></span></span>
+          <span class="qg-step__node"><span class="qg-step__num">3</span><svg class="qg-step__check" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 12.600l4 4 8-9"/></svg></span>
+          <span class="qg-step__label">Human approved</span>
+        </li>
+      </ol>
+      <div class="qg-reveal">
+        <h3 class="qg-heading">Details</h3>
+        <dl class="qg-details" data-f="details"></dl>
+      </div>
+      <div class="qg-reveal" data-f="history-box" hidden>
+        <h3 class="qg-heading">Seen before</h3>
+        <ul class="qg-history" data-f="history"></ul>
+      </div>
+      <div class="qg-next qg-reveal">
+        <span class="qg-next__icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24"><path d="M5 12h13M13 6.500l5.5 5.5-5.5 5.5"/></svg>
+        </span>
+        <div class="qg-swap qg-next__text">
+          <p class="qg-swap__item" data-for="todo" data-f="next-todo"></p>
+          <p class="qg-swap__item" data-for="inprogress" data-f="next-inprogress"></p>
+          <p class="qg-swap__item" data-for="done" data-f="next-done"></p>
+        </div>
+      </div>
+    </div>
+    <div class="qg-empty">
+      <div class="qg-empty__art" aria-hidden="true">
+        <span class="qg-empty__halo"></span>
+        <svg class="qg-empty__svg" viewBox="0 0 220 160" focusable="false" fill="none">
+          <defs>
+          <radialGradient id="es-halo" cx="0" cy="0" r="1" gradientTransform="translate(110 79) rotate(90) scale(78 102)" gradientUnits="userSpaceOnUse">
+          <stop stop-color="#579DFF" stop-opacity="0.15"/>
+          <stop offset="1" stop-color="#579DFF" stop-opacity="0"/>
+          </radialGradient>
+          <linearGradient id="es-shieldFill" x1="64" y1="24" x2="158" y2="145" gradientUnits="userSpaceOnUse">
+          <stop stop-color="#85B8FF" stop-opacity="0.11"/>
+          <stop offset="1" stop-color="#0C66E4" stop-opacity="0.025"/>
+          </linearGradient>
+          <linearGradient id="es-carBody" x1="65" y1="60" x2="170" y2="111" gradientUnits="userSpaceOnUse">
+          <stop stop-color="#2B6FA8"/>
+          <stop offset="0.52" stop-color="#579DFF"/>
+          <stop offset="1" stop-color="#2F79BD"/>
+          </linearGradient>
+          <linearGradient id="es-glass" x1="105" y1="60" x2="139" y2="79" gradientUnits="userSpaceOnUse">
+          <stop stop-color="#102D49"/>
+          <stop offset="1" stop-color="#1C4C70"/>
+          </linearGradient>
+          <filter id="es-blueGlow" x="-40%" y="-40%" width="180%" height="180%" color-interpolation-filters="sRGB">
+          <feGaussianBlur stdDeviation="3" result="b"/>
+          <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+          </filter>
+          </defs>
+          <ellipse cx="110" cy="79" rx="102" ry="78" fill="url(#es-halo)"/>
+          <path class="qg-empty__shield" d="M110 10L183 35V72C183 111 153 140 110 153C67 140 37 111 37 72V35L110 10Z" fill="url(#es-shieldFill)" stroke="#579DFF" stroke-opacity="0.48" stroke-width="1.4"/>
+          <path class="qg-empty__shield-inner" d="M110 18L175 40V72C175 106 149 132 110 145C71 132 45 106 45 72V40L110 18Z" stroke="#85B8FF" stroke-opacity="0.14"/>
+          <path d="M48 54H34L25 45 M172 54H186L195 45 M46 112H31 M174 112H189" stroke="#579DFF" stroke-opacity="0.22" stroke-linecap="round"/>
+          <g fill="#579DFF" fill-opacity="0.34">
+            <circle cx="25" cy="45" r="2"/><circle cx="195" cy="45" r="2"/>
+            <circle cx="31" cy="112" r="2"/><circle cx="189" cy="112" r="2"/>
+          </g>
+          <ellipse class="qg-empty__shadow" cx="116" cy="121" rx="67" ry="7" fill="#183B5D" fill-opacity="0.13"/>
+          <g class="qg-empty__car">
+            <path d="M55 99C57 89 67 83 82 78L95 62C100 56 106 53 114 53H134C143 53 149 58 154 65L164 78C174 81 181 88 183 98L184 103C184 109 179 112 172 112H66C58 112 53 107 55 99Z" fill="url(#es-carBody)" fill-opacity="0.88" stroke="#9AC9FF" stroke-opacity="0.72" stroke-width="1.2"/>
+            <path d="M88 78L101 62C103 60 106 59 110 59H118V78H88Z" fill="url(#es-glass)" stroke="#A9D1FF" stroke-opacity="0.34"/>
+            <path d="M124 59H133C139 59 143 62 147 67L154 78H124V59Z" fill="url(#es-glass)" stroke="#A9D1FF" stroke-opacity="0.34"/>
+            <path class="qg-empty__lamps" d="M60 94H77 M166 94H179" stroke="#D4E8FF" stroke-opacity="0.64" stroke-width="2" stroke-linecap="round"/>
+            <path d="M119 84H137" stroke="#D4E8FF" stroke-opacity="0.38" stroke-width="1.4" stroke-linecap="round"/>
+            <path d="M63 106H176" stroke="#123E65" stroke-opacity="0.44" stroke-width="2" stroke-linecap="round"/>
+            <circle cx="79" cy="110" r="13" fill="#142B41" stroke="#85B8FF" stroke-opacity="0.7" stroke-width="1.4"/>
+            <circle cx="79" cy="110" r="6" fill="#4E8FC8" stroke="#C2E0FF" stroke-opacity="0.55"/>
+            <circle cx="158" cy="110" r="13" fill="#142B41" stroke="#85B8FF" stroke-opacity="0.7" stroke-width="1.4"/>
+            <circle cx="158" cy="110" r="6" fill="#4E8FC8" stroke="#C2E0FF" stroke-opacity="0.55"/>
+          </g>
+          <path class="qg-empty__signal qg-empty__signal--l" d="M55 134H78L84 130L90 138L96 134H102" stroke="#579DFF" stroke-opacity="0.5" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+          <path class="qg-empty__signal qg-empty__signal--r" d="M118 134H124L130 130L136 138L142 134H165" stroke="#579DFF" stroke-opacity="0.5" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+          <circle class="qg-empty__blip qg-empty__blip--l" cx="0" cy="134" r="2" fill="#85B8FF"/>
+          <circle class="qg-empty__blip qg-empty__blip--r" cx="0" cy="134" r="2" fill="#85B8FF"/>
+          <circle class="qg-empty__nosignal-ring" cx="110" cy="134" r="10" stroke="#579DFF" stroke-opacity="0.5"/>
+          <path class="qg-empty__nosignal" d="M103 141L117 127" stroke="#85B8FF" stroke-opacity="0.9" stroke-width="1.6" stroke-linecap="round"/>
+          <circle class="qg-empty__spark qg-empty__spark--a" cx="25" cy="78" r="2"/>
+          <circle class="qg-empty__spark qg-empty__spark--b" cx="195" cy="82" r="2.5"/>
+          <circle class="qg-empty__spark qg-empty__spark--c" cx="177" cy="20" r="1.8"/>
+          <path class="qg-empty__spark qg-empty__plus qg-empty__spark--d" d="M38 14v8M34 18h8"/>
+          <path class="qg-empty__spark qg-empty__plus qg-empty__spark--e" d="M203 118v6M200 121h6"/>
+          <path class="qg-empty__spark qg-empty__plus qg-empty__spark--f" d="M14 126v6M11 129h6"/>
+        </svg>
+      </div>
+      <h2 class="qg-empty__title">No QNX data linked to this ticket</h2>
+      <p class="qg-empty__desc" data-f="empty-desc"></p>
+    </div>
+  </section>
+</main>
+<script src="panel.js"></script>
 </body>
 </html>
