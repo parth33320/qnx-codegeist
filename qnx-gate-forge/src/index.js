@@ -125,6 +125,12 @@ async function createIncidentIssue(payload) {
 export async function onQnxWebhook(req) {
   const payload = JSON.parse(req.body || "{}");
 
+  // Dashboard poll: blocked board moves newer than `since` (ms), on any QNX-Gate ticket
+  if (payload.event === "QNX_GUARD_EVENTS") {
+    const since = Number(payload.since) || 0;
+    const events = ((await kvs.get("guard:events")) || []).filter((e) => e.at > since);
+    return { statusCode: 200, body: JSON.stringify({ events, now: Date.now() }) };
+  }
   // Outbound poll from local QNX dashboard -> check if Rovo/Jira moved ticket to Done
   if (payload.event === "QNX_CHECK_STATUS" && payload.issueKey) {
     const issueRes = await api.asApp().requestJira(route`/rest/api/3/issue/${payload.issueKey}?fields=status`, {
@@ -188,36 +194,80 @@ export async function onQnxWebhook(req) {
   return { statusCode: 200, body: JSON.stringify({ issueKey: created.key || "CREATED" }) };
 }
 
-export async function approveQnxPolicy({ issueKey, proposalId }) {
-  if (!issueKey) {
-    return { approved: false, error: "Missing Jira issueKey." };
-  }
-
-  const issueRes = await api.asApp().requestJira(route`/rest/api/3/issue/${issueKey}?fields=status`, {
+// Rovo fills the action inputs itself, so it can pass a wrong key (e.g. an example key from a description).
+// The ticket that is open in Jira wins; the typed-in key is only used when no ticket is open (Rovo Chat).
+function resolveIssueKey(payload) {
+  const open = payload?.context?.jira?.issueKey || payload?.context?.issueKey || "";
+  const given = String(payload?.issueKey || "").trim().toUpperCase();
+  return { issueKey: open || given, openKey: open, givenKey: given };
+}
+async function readStatus(issueKey) {
+  const res = await api.asApp().requestJira(route`/rest/api/3/issue/${issueKey}?fields=status`, {
     method: "GET",
     headers: { Accept: "application/json" },
   });
-  if (issueRes.ok) {
-    const issueData = await issueRes.json();
-    const statusName = issueData.fields?.status?.name || "Unknown";
-    const categoryKey = (issueData.fields?.status?.statusCategory?.key || "").toLowerCase();
+  if (!res.ok) return null;
+  const data = await res.json();
+  return {
+    name: data.fields?.status?.name || "Unknown",
+    category: (data.fields?.status?.statusCategory?.key || "").toLowerCase(),
+  };
+}
+export async function approveQnxPolicy(payload) {
+  const { issueKey, openKey, givenKey } = resolveIssueKey(payload);
+  const proposalId = payload?.proposalId;
+  if (!issueKey) {
+    return { approved: false, error: "No Jira ticket. Open the QNX-Gate ticket and ask again." };
+  }
+  const note = openKey && givenKey && givenKey !== openKey ? ` (used the open ticket ${openKey}, not ${givenKey})` : "";
 
-    if (categoryKey === "done") {
-      return {
-        approved: false,
-        status: statusName,
-        message: `Blocked: ${issueKey} is already Done—no duplicate approval needed.`,
-      };
-    }
-    if (categoryKey !== "indeterminate") {
-      return {
-        approved: false,
-        status: statusName,
-        message: `Blocked: ${issueKey} is still in "${statusName}". Run AI Tune & Verify (In Progress) before approving.`,
-      };
-    }
+  const before = await readStatus(issueKey);
+  if (!before) {
+    return { approved: false, issueKey, message: `Not approved: ticket ${issueKey} does not exist or cannot be read. Nothing was changed.` };
+  }
+  if (before.category === "done") {
+    return { approved: false, issueKey, status: before.name, message: `Not approved: ${issueKey} is already Done; no second approval is needed.${note}` };
+  }
+  if (before.category !== "indeterminate") {
+    return {
+      approved: false,
+      issueKey,
+      status: before.name,
+      message: `Not approved: ${issueKey} is still in "${before.name}". Move it to In Progress (AI Tune & Verify) first.${note}`,
+    };
   }
 
+  // Move to Done and check that Jira really did it, before telling the human anything worked.
+  const transRes = await api.asApp().requestJira(route`/rest/api/3/issue/${issueKey}/transitions`, {
+    method: "GET",
+    headers: { Accept: "application/json" },
+  });
+  const transitions = transRes.ok ? (await transRes.json()).transitions || [] : [];
+  const toDone =
+    transitions.find((t) => /^done$|complete|resolve|close/i.test(t.name || "")) ||
+    transitions.find((t) => (t.to?.statusCategory?.key || "").toLowerCase() === "done");
+  if (!toDone) {
+    return { approved: false, issueKey, status: before.name, message: `Not approved: Jira offers no move to Done for ${issueKey} from "${before.name}". The ticket was not changed.` };
+  }
+  const moveRes = await api.asApp().requestJira(route`/rest/api/3/issue/${issueKey}/transitions`, {
+    method: "POST",
+    headers: { Accept: "application/json", "Content-Type": "application/json" },
+    body: JSON.stringify({ transition: { id: toDone.id } }),
+  });
+  const after = await readStatus(issueKey);
+  if (!moveRes.ok || !after || after.category !== "done") {
+    return {
+      approved: false,
+      issueKey,
+      status: after?.name || before.name,
+      message: `Not approved: Jira refused to move ${issueKey} to Done (HTTP ${moveRes.status}). It is still "${after?.name || before.name}". Try again or move it by hand.`,
+    };
+  }
+
+  await addComment(
+    issueKey,
+    `\u2705 QNX-Gate Policy (${proposalId || "VERIFIED"}) approved via Rovo/Jira. Issue moved to Done and OTA release unlocked.`
+  );
   const qnxHostUrl = process.env.QNX_GATE_PUBLIC_URL;
   if (qnxHostUrl && proposalId) {
     try {
@@ -230,18 +280,12 @@ export async function approveQnxPolicy({ issueKey, proposalId }) {
       // The dashboard also notices the Done status by itself, so this push is only a shortcut.
     }
   }
-
-  await transitionIssueToStatus(
-    issueKey,
-    /^done$|complete|resolve|close/i,
-    "done",
-    `✅ QNX-Gate Policy (${proposalId || "VERIFIED"}) approved via Rovo/Jira. Issue moved to Done and OTA release unlocked.`
-  );
-  return { approved: true, status: "Done", issueKey, proposalId };
+  return { approved: true, status: after.name, issueKey, proposalId, message: `Approved: ${issueKey} is now ${after.name}.${note}` };
 }
 
-export async function getQnxTicketContext({ issueKey }) {
-  if (!issueKey) return { error: "Missing Jira issueKey." };
+export async function getQnxTicketContext(payload) {
+  const { issueKey } = resolveIssueKey(payload);
+  if (!issueKey) return { error: "No Jira ticket. Open the QNX-Gate ticket and ask again." };
   const issueRes = await api.asApp().requestJira(route`/rest/api/3/issue/${issueKey}?fields=status,summary,description`, {
     method: "GET",
     headers: { Accept: "application/json" },
@@ -317,16 +361,38 @@ export async function onIssueTransition(event) {
     method: "GET",
     headers: { Accept: "application/json" },
   });
-  if (!transRes.ok) return;
-  const back = ((await transRes.json()).transitions || []).find((t) => String(t.to?.id) === String(change.from));
-  if (!back) return;
-  await kvs.set(guardKey, Date.now());
-  await api.asApp().requestJira(route`/rest/api/3/issue/${issueKey}/transitions`, {
-    method: "POST",
-    headers: { Accept: "application/json", "Content-Type": "application/json" },
-    body: JSON.stringify({ transition: { id: back.id } }),
+  const back = transRes.ok
+    ? ((await transRes.json()).transitions || []).find((t) => String(t.to?.id) === String(change.from))
+    : null;
+  if (back) {
+    await kvs.set(guardKey, Date.now());
+    await api.asApp().requestJira(route`/rest/api/3/issue/${issueKey}/transitions`, {
+      method: "POST",
+      headers: { Accept: "application/json", "Content-Type": "application/json" },
+      body: JSON.stringify({ transition: { id: back.id } }),
+    });
+  }
+  const outcome = back ? `moved it back to "${change.fromString}"` : `could not move it back to "${change.fromString}" (no workflow transition)`;
+  await addComment(
+    issueKey,
+    `\u26D4 QNX-Gate safety gate blocked moving ${issueKey} from "${change.fromString}" to "${change.toString}" and ${outcome}, because ${reason}`
+  );
+  await recordGuardEvent({
+    id: `${Date.now()}-${issueKey}`,
+    at: Date.now(),
+    issueKey,
+    from: change.fromString,
+    to: change.toString,
+    reverted: Boolean(back),
+    reason,
   });
-  await addComment(issueKey, `QNX-Gate safety gate: moved back to "${change.fromString}" because ${reason}`);
+}
+// Every blocked move is kept (last 20), so the QNX dashboard can warn about each one,
+// even when the move-back happens between two of its polls.
+async function recordGuardEvent(ev) {
+  const list = (await kvs.get("guard:events")) || [];
+  list.push(ev);
+  await kvs.set("guard:events", list.slice(-20));
 }
 // Lets a judge run the whole Jira flow on their own site without the local QNX dashboard.
 // The numbers are one real measurement from the QNX 8.0 sandbox VM (eval baseline T01: one cpu_burn

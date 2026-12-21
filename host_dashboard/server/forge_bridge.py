@@ -149,3 +149,22 @@ async def fetch_forge_issue_status(issue_key: Optional[str]) -> Optional[Dict[st
             return {"status": data.get("status"), "category": category}
     except Exception:
         return None
+
+
+async def fetch_forge_guard_events(since_ms: int) -> Optional[Dict[str, Any]]:
+    """Board moves the Forge safety gate blocked (on any QNX-Gate ticket) after since_ms.
+    Returns {"events": [...], "now": forge_time_ms}, or None if Jira is not reachable."""
+    webhook_url = os.environ.get("JIRA_WEBHOOK_URL", "").strip()
+    if not webhook_url:
+        return None
+    try:
+        async with httpx.AsyncClient(timeout=5.0) as client:
+            resp = await client.post(webhook_url, json={"event": "QNX_GUARD_EVENTS", "since": int(since_ms)})
+            if resp.status_code >= 300:
+                return None
+            data = resp.json()
+            if not isinstance(data, dict) or not isinstance(data.get("events"), list):
+                return None
+            return {"events": data["events"], "now": int(data.get("now") or 0)}
+    except Exception:
+        return None

@@ -1733,13 +1733,12 @@
         const r = await fetch(`/api/jira-sync?profile=${encodeURIComponent(activeApiProfile())}`);
         if (!r.ok) return;
         const j = await r.json();
+        showGuardEvents(j);
         if (j.action === "ai_fix" && j.optimize) {
           aiSuggestions.unshift({ opt: j.optimize, time: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" }) });
           showSuggestion(j.optimize);
           await refreshObservability();
           showProblem("\uD83D\uDD27 " + (j.jira_issue_key || "The Jira ticket") + " was moved to In Progress, so the AI found and tested a fix. It is waiting for your approval.");
-        } else if (j.action === "done_without_fix") {
-          showProblem("\u26A0\uFE0F " + (j.jira_issue_key || "The Jira ticket") + " was moved to Done in Jira, but no tested fix was waiting here, so nothing was applied. Run \u201CLet AI find a fix\u201D and approve it first.");
         } else if (j.action === "approved") {
           forgetSuggestions(); flipBack(); matrixView = "after";
           await refresh();
@@ -1753,6 +1752,20 @@
           showProblem("\u21A9\uFE0F " + (j.jira_issue_key || "The Jira ticket") + " was moved back to To Do, so the waiting fix was withdrawn. Run \u201CLet AI find a fix\u201D again.");
         }
       } catch (e) {} finally { jiraSyncBusy = false; }
+    }
+    // Red warning for every board move the Jira safety gate blocked (each one once per page).
+    // Moves blocked before this page opened are skipped.
+    let guardShownUntil = null;
+    function showGuardEvents(j) {
+      const evs = j.guard_events || [];
+      if (guardShownUntil === null) { guardShownUntil = j.server_time || 0; return; }
+      const fresh = evs.filter((e) => e.seen_at > guardShownUntil);
+      if (!fresh.length) return;
+      guardShownUntil = Math.max(...fresh.map((e) => e.seen_at));
+      const e = fresh[fresh.length - 1];
+      const more = fresh.length > 1 ? ` (+${fresh.length - 1} more)` : "";
+      showProblem(`\u26D4 Blocked in Jira: ${e.issueKey} cannot go from \u201C${e.from}\u201D to \u201C${e.to}\u201D. ` +
+        `${e.reverted ? "It was moved back. " : ""}Reason: ${e.reason}${more}`);
     }
     setInterval(syncFromJira, 4000);
     refresh();

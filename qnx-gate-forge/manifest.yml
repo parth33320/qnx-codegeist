@@ -78,7 +78,7 @@
           title: Jira Issue Key
           type: string
           required: true
-          description: The Jira issue key of the QNX safety regression (e.g. QNX-884).
+          description: The Jira issue key of the QNX safety regression. Use the ticket that is open in Jira; never invent or copy an example key.
     - key: approve-qnx-policy
       name: Approve the Fix
       function: approve-policy-fn
@@ -91,7 +91,7 @@
           title: Jira Issue Key
           type: string
           required: true
-          description: The Jira issue key tracking this QNX safety regression (e.g. QNX-884).
+          description: The Jira issue key tracking this QNX safety regression. Use the ticket that is open in Jira; never invent or copy an example key.
         proposalId:
           title: QNX Proposal ID
           type: string

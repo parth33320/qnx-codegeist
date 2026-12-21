@@ -1,10 +1,13 @@
 {
-  "name": "qnx-gate-forge",
-  "version": "1.0.0",
-  "private": true,
-  "dependencies": {
-    "@forge/api": "^4.1.0",
-    "@forge/kvs": "^2.1.5",
-    "@forge/resolver": "^1.6.1"
-  }
+    "name":  "qnx-gate-forge",
+    "version":  "1.0.0",
+    "private":  true,
+    "dependencies":  {
+                         "@forge/api":  "^4.1.0",
+                         "@forge/kvs":  "^2.1.5",
+                         "@forge/resolver":  "^1.6.1"
+                     },
+    "scripts":  {
+                    "test":  "node --import ./test/mock-loader.mjs test/approve.test.mjs"
+                }
 }

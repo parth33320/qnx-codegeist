@@ -6,6 +6,7 @@ import asyncio
 import json
 import os
 import random
+import time
 import uuid
 from pathlib import Path
 from typing import Any, Dict, List
@@ -41,6 +42,7 @@ from host_dashboard.server.forge_bridge import (
     notify_forge_approval,
     check_forge_issue_done,
     fetch_forge_issue_status,
+    fetch_forge_guard_events,
 )
 from host_dashboard.server.audit_store import (
     save_proposal_trace,
@@ -73,6 +75,8 @@ def _deploy_programs_to_qnx() -> None:
 _STATE: Dict[str, Dict[str, Any]] = {}
 _PROPOSALS: Dict[str, Dict[str, Any]] = {}
 _EVENTS: Dict[str, Dict[str, Any]] = {}  # Jira-driven changes the page has not picked up yet
+# Board moves the Forge safety gate blocked. Kept 10 minutes; each page shows each one once.
+_GUARD: Dict[str, Any] = {"since": None, "events": []}
 _STATE_PATH = Path(os.environ.get("QNX_GATE_STATE_FILE") or Path(__file__).resolve().parents[2] / ".qnx_state.json")
 _last_saved = ""
 
@@ -241,8 +245,6 @@ async def _jira_sync_once(profile: str) -> Dict[str, Any]:
         st["jira_issue_key"] = None  # Jira is already Done: do not send a second Done transition back
         res = await approve_hitl(ApproveRequest(proposal_id=pid))
         out["action"] = "approved" if res.get("status") != "ERROR" else None
-    elif info["category"] == "done" and prev_category != "done" and st.get("fault_injected"):
-        out["action"] = "done_without_fix"  # Jira says Done but no tested fix is waiting: nothing is applied
     elif info["category"] == "new" and waiting:
         for pid in waiting:
             _PROPOSALS.pop(pid, None)
@@ -261,10 +263,28 @@ async def _jira_sync_loop() -> None:
                     out = await _jira_sync_once(key)
                     if out.get("action"):
                         _EVENTS[key] = out
+            await _poll_guard_events()
             _save_state()
         except Exception as exc:
             print(f"[QNX-Gate] Jira sync error: {exc}")
         await asyncio.sleep(float(os.environ.get("QNX_GATE_JIRA_POLL_SECONDS", "5")))
+
+
+async def _poll_guard_events() -> None:
+    since = _GUARD["since"]
+    res = await fetch_forge_guard_events(since if since is not None else 0)
+    if not res:
+        return
+    if since is None:  # first poll after a restart: older blocked moves are history, not news
+        _GUARD["since"] = max([res["now"]] + [int(e.get("at", 0)) for e in res["events"]])
+        return
+    now_s = time.time()
+    known = {e["id"] for e in _GUARD["events"]}
+    for e in res["events"]:
+        if e.get("id") and e["id"] not in known:
+            _GUARD["events"].append({**e, "seen_at": now_s})
+        _GUARD["since"] = max(_GUARD["since"], int(e.get("at", 0)))
+    _GUARD["events"] = [e for e in _GUARD["events"] if now_s - e["seen_at"] < 600]
 
 
 @app.on_event("startup")
@@ -278,7 +298,11 @@ def jira_sync(profile: str = "automotive"):
     """What the page needs to show: the newest Jira-driven change (returned once), plus the ticket status."""
     st = _get_profile_state(profile)
     ev = _EVENTS.pop(st["profile"], None)
-    return ev or {"jira_issue_key": st.get("jira_issue_key"), "jira_status": st.get("jira_status"), "action": None}
+    out = ev or {"jira_issue_key": st.get("jira_issue_key"), "jira_status": st.get("jira_status"), "action": None}
+    # Every blocked board move, for every QNX-Gate ticket. The page shows each id once.
+    out["guard_events"] = _GUARD["events"]
+    out["server_time"] = time.time()
+    return out
 
 
 @app.post("/api/chaos/inject")
