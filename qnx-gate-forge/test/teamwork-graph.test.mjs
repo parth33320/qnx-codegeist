@@ -28,29 +28,29 @@ test("no earlier incident from the same program: no link", async () => {
   assert.equal(jira.links.length, 0);
 });
 
-test("the panel shows the connected work from the Teamwork Graph, with keys and status", async () => {
+test("the panel shows the connected work from the Teamwork Graph, with keys, summaries and status", async () => {
   jira.reset({ "QNX-60": "To Do", "QNX-61": "Done", "QNX-62": "In Progress" });
+  jira.parents = { "QNX-62": "QNX-60" }; // QNX-62 is a subtask of QNX-60
   jira.graph = {
     data: {
-      linked: { edges: [node(61, "Earlier incident", "Done"), node(60, "itself", "To Do")] },
-      blocks: { edges: [node(62, "Brake ECU release", "In Progress"), node(61, "Earlier incident", "Done")] },
-      parent: { edges: [] },
-      child: { edges: [] },
+      all: { edges: [node(61, "x", "Done"), node(60, "itself", "To Do"), node(62, "y", "In Progress"), node(61, "x", "Done")] },
     },
   };
   const g = await resolver.getConnectedWork({ context: { cloudId: CLOUD, extension: { issue: { key: "QNX-60", id: "60" } } } });
   assert.equal(g.available, true);
   assert.deepEqual(
-    g.items.map((i) => [i.key, i.relation, i.statusCategory]),
-    [["QNX-61", "linked", "done"], ["QNX-62", "blocks", "indeterminate"]] // no duplicates, not itself
+    g.items.map((i) => [i.key, i.relation, i.title, i.statusCategory]),
+    [["QNX-61", "linked", "[QNX-Gate] QNX-61", "done"], ["QNX-62", "subtask", "[QNX-Gate] QNX-62", "indeterminate"]] // no duplicates, not itself
   );
+  jira.parents = {};
   assert.equal(jira.graphCalls[0].variables.id, `ari:cloud:jira:${CLOUD}:issue/60`);
-  assert.match(jira.graphCalls[0].query, /jiraWorkItemHierarchy\(id: \$id, kinds: \[BLOCKS\]/);
+  assert.match(jira.graphCalls[0].query, /^query qnxgate_connectedWork\(/); // the API wants company_operation names
+  assert.doesNotMatch(jira.graphCalls[0].query, /kinds/); // the service cannot evaluate the kinds filter yet
 });
 
 test("Rovo ticket context includes the connected work; the site comes from the install context", async () => {
   jira.reset({ "QNX-70": "To Do", "QNX-71": "Done" });
-  jira.graph = { data: { linked: { edges: [node(71, "Earlier incident", "Done")] } } };
+  jira.graph = { data: { all: { edges: [node(71, "Earlier incident", "Done")] } } };
   const ctx = await getQnxTicketContext({ issueKey: "QNX-70" }, { installContext: `ari:cloud:jira::site/${CLOUD}` });
   assert.deepEqual(ctx.connectedWork.map((i) => i.key), ["QNX-71"]);
 });

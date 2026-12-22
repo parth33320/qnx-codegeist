@@ -53,7 +53,7 @@ async function requestJira(path, init = {}) {
       .filter((k) => !ids || ids.split(",").includes(k.split("-")[1]))
       .sort((a, b) => Number(b.split("-")[1]) - Number(a.split("-")[1]));
     return reply(200, {
-      issues: keys.map((k) => ({ key: k, id: k.split("-")[1], fields: { summary: `[QNX-Gate] ${k}`, status: { name: jira.issues[k], statusCategory: { key: CATEGORY[jira.issues[k]] } } } })),
+      issues: keys.map((k) => ({ key: k, id: k.split("-")[1], fields: { parent: jira.parents?.[k] ? { id: jira.parents[k].split("-")[1] } : undefined, summary: `[QNX-Gate] ${k}`, status: { name: jira.issues[k], statusCategory: { key: CATEGORY[jira.issues[k]] } } } })),
     });
   }
   const st = path.match(/^\/rest\/api\/3\/status\/(.+)$/);

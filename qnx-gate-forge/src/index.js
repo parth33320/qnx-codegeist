@@ -156,16 +156,13 @@ async function linkToEarlierIncident(issueKey) {
 
 // Teamwork Graph: the Jira work items connected to a ticket (linked, blocking, blocked by, parent, child).
 // It is read as the signed-in user, so people only see the work they are allowed to see.
-// BLOCKED_BY is left out: the API answers "not implemented yet" for it.
-const GRAPH_KINDS = { linked: "LINKED", blocks: "BLOCKS", parent: "PARENT", child: "CHILD" };
-const GRAPH_RELATION = { linked: "linked", blocks: "blocks", parent: "parent", child: "child" };
 const CONNECTED_WORK_OPERATION = "qnxgate_connectedWork"; // the API wants company_operation names
-const CONNECTED_WORK_QUERY = `query ${CONNECTED_WORK_OPERATION}($id: ID!) {${Object.entries(GRAPH_KINDS)
-  .map(([alias, kind]) => `
-  ${alias}: jiraWorkItemHierarchy(id: $id, kinds: [${kind}], first: 10) {
+// No `kinds` filter: the graph service cannot evaluate the IN filter it turns `kinds` into yet,
+// so one call asks for every relation (parent, child, blocking, linked) at once.
+const CONNECTED_WORK_QUERY = `query ${CONNECTED_WORK_OPERATION}($id: ID!) {
+  all: jiraWorkItemHierarchy(id: $id, first: 25) {
     edges { node { __typename ... on JiraWorkItem { id } } }
-  }`)
-  .join("")}
+  }
 }`;
 
 function cloudIdFrom(context) {
@@ -177,7 +174,6 @@ function cloudIdFrom(context) {
 async function connectedWork(issueId, cloudId) {
   const none = { source: "Teamwork Graph", available: false, items: [] };
   if (!/^\d+$/.test(String(issueId || "")) || !cloudId || typeof api.asUser !== "function") {
-    console.log(`teamwork-graph: skipped (issueId ${issueId || "missing"}, cloudId ${cloudId ? "ok" : "missing"})`);
     return none;
   }
   let body;
@@ -188,20 +184,19 @@ async function connectedWork(issueId, cloudId) {
       CONNECTED_WORK_OPERATION
     );
     body = await res.json();
-    console.log(`teamwork-graph: http ${res.status}; errors ${JSON.stringify(body?.errors || []).slice(0, 600)}; counts ${Object.keys(GRAPH_KINDS).map((k) => `${k}=${body?.data?.[k]?.edges?.length ?? "none"}`).join(" ")}`);
   } catch (e) {
     console.log(`teamwork-graph: call failed: ${String(e?.message || e).slice(0, 400)}`);
     return none;
   }
   const items = [];
   const seen = new Set([String(issueId)]);
-  for (const alias of Object.keys(GRAPH_KINDS)) {
-    for (const edge of body?.data?.[alias]?.edges || []) {
+  {
+    for (const edge of body?.data?.all?.edges || []) {
       const node = edge?.node;
       const id = String(node?.id || "").split("/").pop();
       if (!/^\d+$/.test(id) || seen.has(id)) continue;
       seen.add(id);
-      items.push({ id, title: "", status: "", relation: GRAPH_RELATION[alias] });
+      items.push({ id, title: "", status: "", relation: "linked" });
     }
   }
   // The graph gives the connected ids; one Jira search adds each ticket's key, summary and status.
@@ -210,7 +205,7 @@ async function connectedWork(issueId, cloudId) {
       const res = await api.asApp().requestJira(route`/rest/api/3/search/jql`, {
         method: "POST",
         headers: { Accept: "application/json", "Content-Type": "application/json" },
-        body: JSON.stringify({ jql: `id in (${items.map((i) => i.id).join(",")})`, maxResults: 50, fields: ["summary", "status"] }),
+        body: JSON.stringify({ jql: `id in (${items.map((i) => i.id).join(",")})`, maxResults: 50, fields: ["summary", "status", "parent"] }),
       });
       const found = res.ok ? (await res.json()).issues || [] : [];
       for (const item of items) {
@@ -219,6 +214,7 @@ async function connectedWork(issueId, cloudId) {
         item.key = hit.key;
         item.title = hit.fields?.summary || "";
         item.status = hit.fields?.status?.name || "";
+        if (String(hit.fields?.parent?.id || "") === String(issueId)) item.relation = "subtask";
         item.statusCategory = (hit.fields?.status?.statusCategory?.key || "").toLowerCase();
       }
     } catch (e) {
