@@ -33,8 +33,7 @@ test("the panel shows the connected work from the Teamwork Graph, with keys and 
   jira.graph = {
     data: {
       linked: { edges: [node(61, "Earlier incident", "Done"), node(60, "itself", "To Do")] },
-      blocks: { edges: [] },
-      blockedBy: { edges: [node(62, "Brake ECU release", "In Progress"), node(61, "Earlier incident", "Done")] },
+      blocks: { edges: [node(62, "Brake ECU release", "In Progress"), node(61, "Earlier incident", "Done")] },
       parent: { edges: [] },
       child: { edges: [] },
     },
@@ -43,10 +42,10 @@ test("the panel shows the connected work from the Teamwork Graph, with keys and 
   assert.equal(g.available, true);
   assert.deepEqual(
     g.items.map((i) => [i.key, i.relation, i.statusCategory]),
-    [["QNX-61", "linked", "done"], ["QNX-62", "blocked by", "indeterminate"]] // no duplicates, not itself
+    [["QNX-61", "linked", "done"], ["QNX-62", "blocks", "indeterminate"]] // no duplicates, not itself
   );
   assert.equal(jira.graphCalls[0].variables.id, `ari:cloud:jira:${CLOUD}:issue/60`);
-  assert.match(jira.graphCalls[0].query, /jiraWorkItemHierarchy\(id: \$id, kinds: \[BLOCKED_BY\]/);
+  assert.match(jira.graphCalls[0].query, /jiraWorkItemHierarchy\(id: \$id, kinds: \[BLOCKS\]/);
 });
 
 test("Rovo ticket context includes the connected work; the site comes from the install context", async () => {
