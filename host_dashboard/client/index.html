@@ -992,6 +992,139 @@
       background: linear-gradient(90deg, transparent, rgba(255,255,255,0.07) 50%, transparent); }
 
     /* People who turn off animations in their OS get a calm, still screen */
+    /* Navigation polish: no geometry or behaviour changes to scripts. */
+    html[data-theme] body nav {
+      --qn-surface: #111b2b; --qn-raised: #19293f; --qn-hover: #263d59;
+      --qn-text: #ffffff; --qn-secondary: #d8e7fa; --qn-accent: #aac8ff;
+      --qn-glow: rgba(125,164,255,.24); --qn-green: #9af0bc; --qn-amber: #ffdda0; --qn-grey: #d2dae7;
+      background: var(--qn-surface); color: var(--qn-text);
+      border: 1px solid var(--qn-accent); border-radius: 22px;
+      box-shadow: inset 0 1px 0 rgba(255,255,255,.12), 0 12px 35px rgba(0,0,0,.22), 0 0 24px var(--qn-glow);
+      width: calc(100% - 40px); max-width: 1240px;
+      margin: 16px auto 20px; padding: 14px 18px; gap: 16px;
+      isolation: isolate; overflow: visible;
+    }
+    html[data-theme="cobalt"] body nav {
+      --qn-surface: #0b182a; --qn-raised: #152a42; --qn-hover: #234362;
+      --qn-secondary: #deedff; --qn-accent: #8bdeff; --qn-glow: rgba(74,184,255,.28);
+    }
+    html[data-theme="daylight"] body nav {
+      --qn-surface: #ffffff; --qn-raised: #eff5fc; --qn-hover: #deebfb;
+      --qn-text: #101b2d; --qn-secondary: #334155; --qn-accent: #1854a0;
+      --qn-glow: rgba(25,89,177,.15); --qn-green: #14532d; --qn-amber: #713c05; --qn-grey: #475569;
+      box-shadow: inset 0 1px 0 #ffffff, 0 2px 6px rgba(15,23,42,.07), 0 14px 36px rgba(30,64,120,.15);
+    }
+    html[data-theme] body nav::before {
+      content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; z-index: -1;
+      background: linear-gradient(105deg, transparent 30%, rgba(153,199,255,.14) 48%, transparent 65%);
+      clip-path: inset(0 round 22px); animation: qn-sweep 8s ease-in-out infinite;
+    }
+    html[data-theme] body nav .brand {
+      color: var(--qn-text); font-size: 22px; font-weight: 850; letter-spacing: -.035em;
+      gap: 10px; flex-shrink: 0; white-space: nowrap; position: relative;
+      text-shadow: 0 0 15px var(--qn-glow);
+    }
+    html[data-theme] body nav .brand::before {
+      content: ""; position: absolute; left: 28px; top: 50%; width: 28px; height: 28px;
+      border-radius: 50%; box-shadow: 0 0 16px 5px var(--qn-glow);
+      transform: translateY(-50%); opacity: .45; pointer-events: none;
+      animation: qn-breathe 4.8s ease-in-out infinite;
+    }
+    html[data-theme] body nav .nav-pills { gap: 10px; }
+    html[data-theme] body nav .nav-group { gap: 6px; }
+    html[data-theme] body nav .pill-btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+      min-height: 42px; padding: 9px 13px; background: var(--qn-raised); color: var(--qn-text);
+      font-size: 13px; font-weight: 750; border: 1px solid var(--qn-accent); border-radius: 12px;
+      box-shadow: inset 0 1px 0 rgba(255,255,255,.07); white-space: nowrap;
+      transition: transform 180ms ease; position: relative;
+    }
+    html[data-theme] body nav button.pill-btn:hover {
+      background: var(--qn-hover); box-shadow: 0 0 0 2px var(--qn-glow), 0 5px 14px var(--qn-glow);
+      transform: translateY(-2px);
+    }
+    html[data-theme] body nav button.pill-btn:active { transform: translateY(0) scale(.98); }
+    html[data-theme] body nav button.pill-btn[aria-expanded="true"] {
+      background: var(--qn-hover); box-shadow: 0 0 0 2px var(--qn-accent);
+    }
+    html[data-theme] body nav button:focus-visible,
+    html[data-theme] body nav .scn-list:focus-visible {
+      outline: 3px solid var(--qn-accent); outline-offset: 3px;
+    }
+    html[data-theme] body nav .scn-btn { width: auto; min-width: 180px; justify-content: space-between; }
+    html[data-theme] body nav .scn-btn-sm { min-width: 112px; }
+    html[data-theme] body nav .scn-caret { opacity: 1; color: var(--qn-secondary); transition: transform 180ms ease; }
+    html[data-theme] body nav .pill-live {
+      --qn-dot: var(--qn-grey); background: var(--qn-raised); color: var(--qn-grey);
+      border-color: var(--qn-grey); font-weight: 700; letter-spacing: 0; font-size: 12px;
+      padding-left: 23px; min-height: 36px; border-radius: 999px;
+    }
+    html[data-theme] body nav .pill-live[title^="Demo mode"] { --qn-dot: var(--qn-amber); color: var(--qn-amber); border-color: var(--qn-amber); }
+    html[data-theme] body nav .pill-live[title^="QNX answered"],
+    html[data-theme] body nav .pill-live[title^="Connected to QNX"] { --qn-dot: var(--qn-green); color: var(--qn-green); border-color: var(--qn-green); }
+    html[data-theme] body nav .pill-live::before {
+      content: ""; position: absolute; left: 24px; top: calc(50% - 3px); width: 6px; height: 6px;
+      border-radius: 50%; background: var(--qn-dot); box-shadow: 0 0 0 2px var(--qn-raised), 0 0 9px var(--qn-dot);
+      animation: qn-dot 3s ease-in-out infinite;
+    }
+    html[data-theme] body nav .pill-live::after { content: none; }
+    html[data-theme] body nav .tip {
+      color: var(--qn-accent); background: var(--qn-surface); opacity: 1; border-color: var(--qn-accent);
+    }
+    html[data-theme] body nav .tip::after { background: #101b2d; color: #f1f6ff; font-size: 13px; border-color: var(--qn-accent); }
+    html[data-theme] body nav .scn-list {
+      background: var(--qn-surface); color: var(--qn-text); border: 2px solid var(--qn-accent);
+      border-radius: 18px; padding: 10px; box-shadow: 0 18px 48px rgba(0,0,0,.35), 0 0 22px var(--qn-glow);
+      max-height: calc(100dvh - 140px); overflow-y: auto;
+      animation: qn-menu-in 200ms cubic-bezier(.2,.75,.25,1) both;
+    }
+    html[data-theme] body nav .scn-list[hidden] { display: none; }
+    html[data-theme] body nav .scn-head,
+    html[data-theme] body nav .scn-sub,
+    html[data-theme] body nav .scn-note,
+    html[data-theme] body nav .scn-opt .ds { color: var(--qn-secondary); opacity: 1; }
+    html[data-theme] body nav .scn-head { padding: 9px 12px; font-size: 12px; }
+    html[data-theme] body nav .scn-opt {
+      padding: 13px 12px; gap: 4px 10px; border-radius: 12px; color: var(--qn-text);
+      background: var(--qn-surface); opacity: 1; margin: 3px 0; transition: transform 150ms ease;
+    }
+    html[data-theme] body nav .scn-opt .nm { color: var(--qn-text); font-size: 14px; }
+    html[data-theme] body nav .scn-opt .ds { font-size: 13px; line-height: 1.5; }
+    html[data-theme] body nav .scn-opt.active,
+    html[data-theme] body nav .scn-opt:hover:not([aria-disabled="true"]),
+    html[data-theme] body nav .scn-opt[aria-selected="true"],
+    html[data-theme] body nav .scn-opt[aria-checked="true"] { background: var(--qn-hover); }
+    html[data-theme] body nav .scn-opt[aria-selected="true"],
+    html[data-theme] body nav .scn-opt[aria-checked="true"] { outline: 2px solid var(--qn-accent); outline-offset: -2px; }
+    html[data-theme] body nav .scn-opt[aria-disabled="true"] { opacity: 1; background: var(--qn-raised); }
+    html[data-theme] body nav .scn-opt .tg { background: var(--qn-raised); border: 1px solid var(--qn-accent); color: var(--qn-secondary); font-size: 11px; }
+    html[data-theme] body nav .scn-opt .tg.live { color: var(--qn-green); border-color: var(--qn-green); background: var(--qn-surface); }
+    html[data-theme] body nav .scn-opt .tg.demo { color: var(--qn-amber); border-color: var(--qn-amber); background: var(--qn-surface); }
+    html[data-theme] body nav .scn-opt .tg.rec { color: var(--qn-accent); border-color: var(--qn-accent); background: var(--qn-surface); }
+    html[data-theme] body nav .hist-count {
+      background: #ffe0a3; color: #422500; border: 1px solid #a66613;
+      min-width: 22px; height: 22px; margin-left: 1px; font-size: 12px;
+      animation: qn-count-in 400ms cubic-bezier(.2,.85,.3,1.25) both;
+    }
+    html[data-theme] body nav #tour-btn { box-shadow: 0 0 0 2px var(--qn-glow), 0 0 16px var(--qn-glow); overflow: hidden; }
+    html[data-theme] body nav #tour-btn::after {
+      content: ""; position: absolute; inset: 0; pointer-events: none;
+      background: linear-gradient(105deg, transparent 25%, rgba(153,199,255,.2) 50%, transparent 75%);
+      animation: qn-start-shine 1.4s 650ms ease-in-out both;
+    }
+    @keyframes qn-sweep { 0%,15% { opacity: 0; transform: translateX(-25%); } 35% { opacity: 1; } 65%,100% { opacity: 0; transform: translateX(25%); } }
+    @keyframes qn-breathe { 0%,100% { opacity: .3; transform: translateY(-50%) scale(.95); } 50% { opacity: .8; transform: translateY(-50%) scale(1.12); } }
+    @keyframes qn-dot { 0%,100% { opacity: .6; } 50% { opacity: 1; } }
+    @keyframes qn-menu-in { from { opacity: 0; transform: translateY(-7px) scale(.985); } to { opacity: 1; transform: none; } }
+    @keyframes qn-count-in { 0% { opacity: 0; transform: scale(.65); } 65% { opacity: 1; transform: scale(1.16); } 100% { opacity: 1; transform: scale(1); } }
+    @keyframes qn-start-shine { 0% { opacity: 0; transform: translateX(-100%); } 40% { opacity: 1; } 100% { opacity: 0; transform: translateX(100%); } }
+    @media (min-width: 1180px) { html[data-theme] body nav { flex-wrap: nowrap; } html[data-theme] body nav .nav-pills { flex-wrap: nowrap; } }
+    @media (max-width: 900px) { html[data-theme] body nav { justify-content: center; } html[data-theme] body nav .nav-pills { justify-content: center; } }
+    @media (max-width: 600px) { html[data-theme] body nav { width: calc(100% - 24px); padding: 14px 10px; gap: 12px; } html[data-theme] body nav .brand { flex-wrap: wrap; justify-content: center; font-size: 21px; } html[data-theme] body nav .nav-pills { gap: 8px; } }
+    @media (prefers-reduced-motion: reduce) {
+      html[data-theme] body nav, html[data-theme] body nav *, html[data-theme] body nav::before,
+      html[data-theme] body nav *::before, html[data-theme] body nav *::after { animation: none !important; transition: none !important; }
+    }
     @media (prefers-reduced-motion: reduce) {
       *, *::before, *::after { animation: none !important; transition: none !important; }
     }
@@ -2363,6 +2496,232 @@
     .tour-nav .tour-quit { border: none; color: var(--muted-foreground); font-weight: 600; padding: 8px 2px; }
     .tour-wait { font-size: 13px; color: var(--muted-foreground); }
     #tour-btn { border-color: var(--primary); }
+    /* Premium guided tour — presentation only; geometry remains script-owned. */
+    html[data-theme] body .tour-card,
+    html[data-theme] body .tour-ring {
+      --qt-surface: #111826;
+      --qt-text: #ffffff;
+      --qt-secondary: #d7e3f3;
+      --qt-accent: #9abaff;
+      --qt-glow: rgba(125, 164, 255, .36);
+      --qt-soft: #1c2a40;
+      --qt-primary: #124b9b;
+      --qt-action: #ffd48a;
+    }
+    html[data-theme="cobalt"] body .tour-card,
+    html[data-theme="cobalt"] body .tour-ring {
+      --qt-surface: #0b1728;
+      --qt-secondary: #deedff;
+      --qt-accent: #7cdaff;
+      --qt-glow: rgba(74, 184, 255, .4);
+      --qt-soft: #152940;
+      --qt-primary: #104b98;
+    }
+    html[data-theme="daylight"] body .tour-card,
+    html[data-theme="daylight"] body .tour-ring {
+      --qt-surface: #ffffff;
+      --qt-text: #101b2d;
+      --qt-secondary: #334155;
+      --qt-accent: #1854a0;
+      --qt-glow: rgba(25, 89, 177, .3);
+      --qt-soft: #eef4fc;
+      --qt-primary: #124b9b;
+      --qt-action: #9a4608;
+    }
+    html[data-theme] body .tour-dim {
+      background: radial-gradient(ellipse at 50% 44%, rgba(10, 12, 17, .74) 0%, rgba(10, 12, 17, .81) 55%, rgba(6, 8, 12, .92) 100%);
+      background-attachment: fixed;
+      transition: opacity 240ms ease;
+      animation: qt-dim-in 240ms ease both;
+    }
+    html[data-theme] body .tour-card {
+      width: min(calc(460px * var(--ui-scale, 1)), calc(100vw - 24px));
+      max-height: calc(100dvh - 24px);
+      overflow-y: auto;
+      background: var(--qt-surface);
+      color: var(--qt-text);
+      border: 1px solid var(--qt-accent);
+      border-radius: 22px;
+      padding: 26px;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, .22);
+      text-shadow: none;
+      font-size: calc(16px * var(--ui-scale, 1));
+      line-height: 1.65;
+      transition: none;
+      animation: qt-card-in 260ms cubic-bezier(.2,.75,.25,1) backwards;
+      isolation: isolate;
+    }
+    html[data-theme] body .tour-card > * {
+      animation: qt-content-in 260ms cubic-bezier(.2,.75,.25,1) backwards;
+    }
+    html[data-theme] body .tour-card h4 {
+      font-size: calc(23px * var(--ui-scale, 1));
+      font-weight: 800;
+      letter-spacing: -.025em;
+      line-height: 1.25;
+      margin: 0 0 14px;
+      color: var(--qt-text);
+    }
+    html[data-theme] body .tour-card p {
+      font-size: calc(16px * var(--ui-scale, 1));
+      line-height: 1.7;
+      color: var(--qt-secondary);
+      font-weight: 400;
+      text-shadow: none;
+      margin: 0 0 22px;
+    }
+    html[data-theme="obsidian"] body .tour-card p,
+    html[data-theme="cobalt"] body .tour-card p { color: #e6edf5; }
+    html[data-theme] body .tour-card * { text-shadow: none; }
+    html[data-theme] body .tour-top { gap: 12px; flex-wrap: wrap; margin-bottom: 18px; }
+    html[data-theme] body .tour-count {
+      display: inline-flex;
+      align-items: center;
+      min-height: 36px;
+      padding: 4px 12px;
+      border: 1px solid var(--qt-accent);
+      border-radius: 999px;
+      background: var(--qt-soft);
+      color: var(--qt-text);
+      font-size: calc(14px * var(--ui-scale, 1));
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+    }
+    html[data-theme] body .tour-level {
+      padding: 4px;
+      background: var(--qt-soft);
+      border: 1px solid var(--qt-accent);
+      gap: 3px;
+    }
+    html[data-theme] body .tour-level button {
+      min-height: 36px;
+      padding: 6px 11px;
+      font-size: calc(14px * var(--ui-scale, 1));
+      color: var(--qt-secondary);
+      background: transparent;
+      transition: transform 180ms ease;
+    }
+    html[data-theme] body .tour-level button[aria-pressed="true"] {
+      background: var(--qt-primary);
+      color: #ffffff;
+      box-shadow: 0 2px 6px rgba(0,0,0,.2);
+    }
+    html[data-theme] body .tour-bar {
+      height: 7px;
+      margin: 0 0 22px;
+      background: var(--qt-soft);
+      border-radius: 99px;
+    }
+    html[data-theme] body .tour-bar i {
+      position: relative;
+      background: var(--qt-accent);
+      transform-origin: left;
+      transition: none;
+      animation: qt-progress-in 280ms cubic-bezier(.2,.75,.25,1) both;
+      overflow: hidden;
+    }
+    html[data-theme] body .tour-bar i::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(90deg, transparent 25%, rgba(255,255,255,.18) 50%, transparent 75%);
+      animation: qt-progress-shine 3.8s ease-in-out infinite;
+    }
+    html[data-theme] body .tour-do {
+      background: var(--qt-soft);
+      border: 2px solid var(--qt-action);
+      border-radius: 12px;
+      color: var(--qt-text);
+      padding: 14px 16px;
+      margin-bottom: 20px;
+      font-size: calc(16px * var(--ui-scale, 1));
+      line-height: 1.6;
+    }
+    html[data-theme] body .tour-nav {
+      gap: 10px;
+      flex-wrap: wrap;
+      border-top: 1px solid var(--qt-accent);
+      padding-top: 18px;
+    }
+    html[data-theme] body .tour-nav button {
+      min-height: 44px;
+      padding: 10px 14px;
+      background: var(--qt-soft);
+      border: 1px solid var(--qt-accent);
+      border-radius: 12px;
+      color: var(--qt-text);
+      font-size: calc(15px * var(--ui-scale, 1));
+      font-weight: 750;
+      transition: transform 180ms ease;
+    }
+    html[data-theme] body .tour-nav .tour-next {
+      min-width: 90px;
+      background: var(--qt-primary);
+      color: #ffffff;
+      border: 2px solid var(--qt-accent);
+      box-shadow: 0 2px 4px rgba(0, 0, 0, .14);
+    }
+    html[data-theme] body .tour-nav .tour-quit {
+      background: transparent;
+      color: var(--qt-secondary);
+      border: none;
+      padding: 10px 0;
+      text-decoration: underline;
+      text-decoration-thickness: 1px;
+      text-underline-offset: 4px;
+    }
+    html[data-theme] body .tour-wait {
+      color: var(--qt-secondary);
+      font-size: calc(14px * var(--ui-scale, 1));
+      flex-basis: 100%;
+    }
+    html[data-theme] body .tour-card button:hover { transform: translateY(-2px); }
+    html[data-theme] body .tour-card button:active { transform: translateY(0); }
+    html[data-theme] body .tour-card button:focus-visible {
+      outline: 3px solid var(--qt-accent);
+      outline-offset: 3px;
+    }
+    html[data-theme] body .tour-ring {
+      transition: none;
+      box-shadow: 0 0 0 4px var(--qt-accent), 0 0 0 7px var(--qt-surface), 0 0 30px 7px var(--qt-glow);
+    }
+    html[data-theme] body .tour-ring::before,
+    html[data-theme] body .tour-ring.tour-action::after {
+      content: "";
+      position: absolute;
+      inset: -4px;
+      border-radius: inherit;
+      pointer-events: none;
+      box-shadow: 0 0 0 3px var(--qt-accent), 0 0 38px 12px var(--qt-glow);
+      animation: qt-ring-pulse 3.4s ease-in-out infinite;
+    }
+    html[data-theme] body .tour-ring.tour-action::after {
+      box-shadow: 0 0 0 3px var(--qt-action), 0 0 28px 8px var(--qt-glow);
+    }
+    @keyframes qt-dim-in { from { opacity: 0; } to { opacity: 1; } }
+    @keyframes qt-card-in { from { opacity: 0; transform: translateY(10px) scale(.985); } to { opacity: 1; transform: none; } }
+    @keyframes qt-content-in { from { opacity: 0; transform: translateY(7px); } to { opacity: 1; transform: none; } }
+    @keyframes qt-progress-in { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+    @keyframes qt-progress-shine { 0%, 20% { opacity: 0; transform: translateX(-100%); } 35% { opacity: .85; } 65%, 100% { opacity: 0; transform: translateX(100%); } }
+    @keyframes qt-ring-pulse { 0%, 100% { opacity: .3; } 50% { opacity: .9; } }
+    @media (max-width: 520px) {
+      html[data-theme] body .tour-card { padding: 20px; border-radius: 18px; }
+      html[data-theme] body .tour-nav .tour-space { flex: 0; }
+      html[data-theme] body .tour-nav .tour-quit { margin-right: auto; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      html[data-theme] body .tour-card,
+      html[data-theme] body .tour-card *,
+      html[data-theme] body .tour-card *::before,
+      html[data-theme] body .tour-card *::after,
+      html[data-theme] body .tour-dim,
+      html[data-theme] body .tour-ring,
+      html[data-theme] body .tour-ring::before,
+      html[data-theme] body .tour-ring::after {
+        animation: none !important;
+        transition: none !important;
+      }
+    }
   </style>
   <script>
     const QnxTour = (() => {
@@ -2421,7 +2780,7 @@
       let level = "simple";
       try { level = localStorage.getItem("qnxgate-tour-level") || "simple"; } catch (e) {}
 
-      let idx = -1, timer = null, advancing = false, ui = null, approved = false, doneOnArrival = false;
+      let idx = -1, timer = null, advancing = false, ui = null, approved = false, doneOnArrival = false, wideFor = -1;
 
       function sels(step) { return [].concat(step.target || []); }
       function rectOf(step) {
@@ -2449,15 +2808,19 @@
       }
       function box(el, l, t, w, h) { Object.assign(el.style, { left: l + "px", top: t + "px", width: Math.max(0, w) + "px", height: Math.max(0, h) + "px" }); }
 
-      function place() {
+      function place(again) {
         if (!ui || idx < 0) return;
         const step = steps[idx], W = window.innerWidth, H = window.innerHeight, pad = 8;
         const raw = step.target ? rectOf(step) : null;
-        const card = ui.card, cw = card.offsetWidth, ch = card.offsetHeight;
+        const card = ui.card;
+        // A wider card is much shorter: used when the normal card has no room beside the highlighted part.
+        const z = parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--ui-scale")) || 1;
+        card.style.width = wideFor === idx && raw ? Math.min(W - 24, Math.round(780 * z)) + "px" : "";
+        const cw = card.offsetWidth, ch = card.offsetHeight;
         if (!raw) {
           box(ui.dims[0], 0, 0, W, H); [1, 2, 3].forEach((k) => box(ui.dims[k], 0, 0, 0, 0));
           ui.ring.style.display = "none";
-          card.style.left = (W - cw) / 2 + "px"; card.style.top = Math.max(12, (H - ch) / 2) + "px";
+          card.style.left = Math.round((W - cw) / 2) + "px"; card.style.top = Math.round(Math.max(12, (H - ch) / 2)) + "px";
           return;
         }
         const r = { left: raw.left - pad, top: raw.top - pad, right: raw.right + pad, bottom: raw.bottom + pad };
@@ -2468,11 +2831,26 @@
         ui.ring.style.display = "block";
         box(ui.ring, r.left, r.top, r.right - r.left, r.bottom - r.top);
         ui.ring.classList.toggle("tour-action", !!step.action);
-        let top = r.bottom + 14;
-        if (top + ch > H - 12) top = r.top - ch - 14;
-        if (top < 12) top = Math.min(H - ch - 12, Math.max(12, r.top + 12));
-        const left = Math.min(W - cw - 12, Math.max(12, (r.left + r.right) / 2 - cw / 2));
-        card.style.left = left + "px"; card.style.top = top + "px";
+        // Put the card next to the highlighted part, never on top of it when there is room:
+        // below, above, right, left; otherwise wherever it covers the least.
+        const gap = 14, m = 12;
+        const cx = (x) => Math.min(W - cw - m, Math.max(m, x)), cy = (y) => Math.min(H - ch - m, Math.max(m, y));
+        const midX = (r.left + r.right) / 2 - cw / 2, midY = (r.top + r.bottom) / 2 - ch / 2;
+        const tries = [[midX, r.bottom + gap], [midX, r.top - gap - ch], [r.right + gap, midY], [r.left - gap - cw, midY]];
+        const fits = ([x, y]) => x >= m && y >= m && x + cw <= W - m && y + ch <= H - m;
+        let spot = tries.find(fits);
+        if (!spot && wideFor !== idx) { wideFor = idx; return place(again); }
+        // No room beside it: scroll so the highlighted part sits near the top and the card fits below it.
+        if (!spot && !again && (r.bottom - r.top) + gap + ch + 2 * m <= H) {
+          window.scrollBy(0, r.top - m);
+          return place(true);
+        }
+        if (!spot) {
+          const cover = ([x, y]) => Math.max(0, Math.min(x + cw, r.right) - Math.max(x, r.left)) * Math.max(0, Math.min(y + ch, r.bottom) - Math.max(y, r.top));
+          const corners = [[m, m], [W - cw - m, m], [m, H - ch - m], [W - cw - m, H - ch - m]];
+          spot = tries.map(([x, y]) => [cx(x), cy(y)]).concat(corners).reduce((a, b) => (cover(b) < cover(a) ? b : a));
+        }
+        card.style.left = Math.round(cx(spot[0])) + "px"; card.style.top = Math.round(cy(spot[1])) + "px";
       }
 
       function render() {
