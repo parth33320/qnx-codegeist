@@ -44,7 +44,7 @@
     .brand { font-weight: 800; font-size: 19px; display: flex; align-items: center; gap: 8px; }
     .nav-pills { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
     .nav-group { display: inline-flex; align-items: center; gap: 6px; }
-    select, .pill-btn { background: color-mix(in oklab, var(--card) 75%, transparent); backdrop-filter: blur(14px); color: var(--foreground); border: 1px solid var(--border); border-radius: 999px; padding: 7px 14px; font-family: inherit; font-size: 12.5px; font-weight: 600; outline: none; cursor: pointer; }
+    select, .pill-btn { background: color-mix(in oklab, var(--card) 75%, transparent); color: var(--foreground); border: 1px solid var(--border); border-radius: 999px; padding: 7px 14px; font-family: inherit; font-size: 12.5px; font-weight: 600; outline: none; cursor: pointer; }
     .pill-live { color: var(--success); border-color: color-mix(in oklab, var(--success) 45%, transparent); cursor: default; }
 
     .with-tip { display: flex; align-items: center; gap: 10px; width: 100%; }
@@ -75,7 +75,7 @@
     .step-node.fault { border-color: color-mix(in oklab, var(--destructive) 65%, transparent); color: var(--danger-text); background: color-mix(in oklab, var(--destructive) 18%, var(--card)); }
 
     .stage-wrap { width: 100%; max-width: 880px; perspective: 1600px; }
-    .focal-card { background: color-mix(in oklab, var(--card) 78%, transparent); backdrop-filter: blur(18px); border: 1px solid var(--border); border-radius: 26px; padding: 24px; box-shadow: 0 30px 64px -24px rgba(0,0,0,0.72); }
+    .focal-card { background: color-mix(in oklab, var(--card) 78%, transparent); border: 1px solid var(--border); border-radius: 26px; padding: 24px; box-shadow: 0 30px 64px -24px rgba(0,0,0,0.72); }
     .paper-sheet { background: var(--paper); color: var(--paper-ink); border: 2px solid var(--primary); border-radius: 26px; padding: 26px 24px; text-align: left; box-shadow: 0 30px 64px -20px rgba(0,0,0,0.78); animation: pageTurn 0.6s cubic-bezier(0.22, 1, 0.36, 1) both; transform-origin: left center; }
     @keyframes pageTurn { from { opacity: 0; transform: rotateY(-24deg) scale(0.98); } to { opacity: 1; transform: none; } }
 
@@ -219,7 +219,7 @@
     [data-theme="daylight"] .btn-shine { animation: next-glow-blue 1.8s ease-in-out infinite; }
     [data-theme="daylight"] .btn-approve { animation: next-glow-green 1.8s ease-in-out infinite; }
 
-    .drawer-backdrop { position: fixed; inset: 0; background: rgba(0,0,0,0.65); backdrop-filter: blur(4px); z-index: 40; display: none; }
+    .drawer-backdrop { position: fixed; inset: 0; background: rgba(0,0,0,0.65); z-index: 40; display: none; }
     .drawer { position: fixed; top: 0; right: 0; bottom: 0; width: min(440px, 92vw); background: var(--card); border-left: 1px solid var(--border); padding: 26px 22px; z-index: 50; overflow-y: auto; transform: translateX(100%); transition: transform 0.35s ease; }
     .drawer.open { transform: translateX(0); }
     .drawer-sec { margin-top: 22px; }
@@ -289,13 +289,13 @@
 
     /* ---------- Daylight: solid surfaces and strong outlines ---------- */
     [data-theme="daylight"] .focal-card,
-    [data-theme="daylight"] .paper-sheet { background: #ffffff; backdrop-filter: none; border: 1.5px solid #64748b; box-shadow: 0 18px 40px -22px rgba(15, 23, 42, 0.35); }
+    [data-theme="daylight"] .paper-sheet { background: #ffffff; border: 1.5px solid #64748b; box-shadow: 0 18px 40px -22px rgba(15, 23, 42, 0.35); }
     [data-theme="daylight"] .viz-panel,
     [data-theme="daylight"] details.eng-drawer,
     [data-theme="daylight"] .tm-table-wrap,
     [data-theme="daylight"] .kpi-box { border: 1px solid #94a3b8; }
     [data-theme="daylight"] select,
-    [data-theme="daylight"] .pill-btn { background: #ffffff; border: 1.5px solid #64748b; color: #0f172a; backdrop-filter: none; }
+    [data-theme="daylight"] .pill-btn { background: #ffffff; border: 1.5px solid #64748b; color: #0f172a; }
     [data-theme="daylight"] .pill-live { color: #166534; border-color: #166534; }
     [data-theme="daylight"] .step-node { background: #ffffff; border: 1.5px solid #94a3b8; color: #334155; }
     [data-theme="daylight"] .step-node.active { background: #0b5cad; border-color: #0b5cad; color: #ffffff; }
@@ -494,6 +494,503 @@
       .exec-title { font-size: 1.3rem; }
     }
 
+
+    /* ==========================================================================
+       PREMIUM LAYER (look and motion only; no behaviour).
+       Everything below restyles existing classes or the decorative .qx-* layers
+       placed right after <body>. Motion uses transform and opacity only.
+       ========================================================================== */
+    :root { --qx-hi: rgba(255,255,255,0.07); --qx-shine: rgba(255,255,255,0.10); --qx-aurora: 30%; --qx-circuit: 0.34; --qx-deep: rgba(0,0,0,0.78); }
+    [data-theme="obsidian"] { --scene: radial-gradient(ellipse 120% 80% at 50% -8%, oklch(0.27 0.07 232), oklch(0.15 0.04 250) 46%, oklch(0.09 0.025 258) 100%); }
+    [data-theme="cobalt"] { --qx-aurora: 34%; }
+    [data-theme="daylight"] { --qx-hi: rgba(255,255,255,0.9); --qx-shine: rgba(11,92,173,0.07); --qx-aurora: 11%; --qx-circuit: 0.2; --qx-deep: rgba(15,23,42,0.30); }
+
+    /* Current state colour: green = safe, red = blocked, amber = AI fix being tested / waiting for a person */
+    body { --qx-state: var(--success); }
+    body:has(#vignette.cine-tension) { --qx-state: var(--destructive); }
+    body:has(#step-3.active), body:has(#step-4.active) { --qx-state: var(--amber); }
+
+    /* ---------- Background: aurora, circuit texture, particles ---------- */
+    .qx-bg { position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; }
+    .qx-aurora { position: absolute; inset: 0; opacity: 0; transition: opacity 1.4s ease; }
+    .qx-aurora i { position: absolute; border-radius: 50%; will-change: transform; background: radial-gradient(closest-side, color-mix(in oklab, var(--qx-c) var(--qx-aurora), transparent), transparent); }
+    .qx-aurora i:nth-child(1) { width: 78vmax; height: 78vmax; left: -22vmax; top: -34vmax; animation: qx-drift-a 38s ease-in-out infinite alternate; }
+    .qx-aurora i:nth-child(2) { width: 64vmax; height: 64vmax; right: -20vmax; top: 6vmax; animation: qx-drift-b 46s ease-in-out infinite alternate; }
+    .qx-aurora i:nth-child(3) { width: 58vmax; height: 58vmax; left: 12vmax; bottom: -36vmax; animation: qx-drift-c 52s ease-in-out infinite alternate; }
+    .qx-aurora-ok { --qx-c: var(--success); opacity: 1; }
+    .qx-aurora-ok i:nth-child(2) { --qx-c: var(--primary); }
+    .qx-aurora-warn { --qx-c: var(--amber); }
+    .qx-aurora-warn i:nth-child(3) { --qx-c: var(--primary); }
+    .qx-aurora-bad { --qx-c: var(--destructive); }
+    body:has(#vignette.cine-tension) .qx-aurora-ok { opacity: 0; }
+    body:has(#vignette.cine-tension) .qx-aurora-bad { opacity: 1; }
+    body:has(#step-3.active) .qx-aurora-ok, body:has(#step-4.active) .qx-aurora-ok,
+    body:has(#step-3.active) .qx-aurora-bad, body:has(#step-4.active) .qx-aurora-bad { opacity: 0; }
+    body:has(#step-3.active) .qx-aurora-warn, body:has(#step-4.active) .qx-aurora-warn { opacity: 1; }
+    @keyframes qx-drift-a { from { transform: translate3d(0, 0, 0) scale(1); } to { transform: translate3d(14vmax, 8vmax, 0) scale(1.18); } }
+    @keyframes qx-drift-b { from { transform: translate3d(0, 0, 0) scale(1.1); } to { transform: translate3d(-12vmax, 10vmax, 0) scale(0.92); } }
+    @keyframes qx-drift-c { from { transform: translate3d(0, 0, 0) scale(0.95); } to { transform: translate3d(10vmax, -9vmax, 0) scale(1.15); } }
+
+    .qx-circuit { position: absolute; inset: 0; color: var(--primary); opacity: var(--qx-circuit);
+      -webkit-mask-image: radial-gradient(ellipse 80% 75% at 50% 38%, #000 10%, transparent 82%); mask-image: radial-gradient(ellipse 80% 75% at 50% 38%, #000 10%, transparent 82%); }
+    .qx-circuit-svg { position: absolute; left: -160px; top: -160px; width: calc(100% + 320px); height: calc(100% + 320px); will-change: transform; animation: qx-glide 64s linear infinite; }
+    .qx-circuit-line { fill: none; stroke: currentColor; stroke-width: 1; opacity: 0.55; }
+    .qx-circuit-node { fill: currentColor; opacity: 0.8; }
+    .qx-circuit-dot { fill: currentColor; opacity: 0.35; }
+    @keyframes qx-glide { from { transform: translate3d(0, 0, 0); } to { transform: translate3d(160px, 160px, 0); } }
+
+    .qx-particles i { position: absolute; bottom: -14px; width: 4px; height: 4px; border-radius: 50%; background: var(--qx-state); opacity: 0; will-change: transform, opacity;
+      box-shadow: 0 0 10px 2px color-mix(in oklab, var(--qx-state) 70%, transparent); animation: qx-float 22s linear infinite; }
+    .qx-particles i:nth-child(1) { left: 6%; animation-duration: 24s; animation-delay: -3s; }
+    .qx-particles i:nth-child(2) { left: 17%; width: 3px; height: 3px; animation-duration: 30s; animation-delay: -14s; }
+    .qx-particles i:nth-child(3) { left: 29%; animation-duration: 21s; animation-delay: -9s; }
+    .qx-particles i:nth-child(4) { left: 41%; width: 3px; height: 3px; animation-duration: 34s; animation-delay: -22s; }
+    .qx-particles i:nth-child(5) { left: 55%; animation-duration: 26s; animation-delay: -6s; }
+    .qx-particles i:nth-child(6) { left: 66%; width: 5px; height: 5px; animation-duration: 32s; animation-delay: -18s; }
+    .qx-particles i:nth-child(7) { left: 78%; width: 3px; height: 3px; animation-duration: 23s; animation-delay: -12s; }
+    .qx-particles i:nth-child(8) { left: 88%; animation-duration: 29s; animation-delay: -1s; }
+    .qx-particles i:nth-child(9) { left: 95%; width: 3px; height: 3px; animation-duration: 36s; animation-delay: -27s; }
+    @keyframes qx-float { 0% { transform: translate3d(0, 0, 0); opacity: 0; } 8% { opacity: 0.75; } 70% { opacity: 0.45; } 100% { transform: translate3d(28px, -108vh, 0); opacity: 0; } }
+    [data-theme="daylight"] .qx-particles i { box-shadow: none; }
+    [data-theme="daylight"] .qx-circuit { color: #0b5cad; }
+
+    /* The existing warning vignette: opacity-only, and slower so it reads as tension, not flashing */
+    .cine-vignette { transition: opacity 0.6s ease; }
+    .cine-tension { animation: tension 2.8s ease-in-out infinite; }
+
+    /* ---------- Entrance: sections fade and slide in one after another ---------- */
+    @keyframes qx-rise { from { opacity: 0; transform: translate3d(0, 16px, 0); } to { opacity: 1; transform: none; } }
+    nav { animation: qx-rise 0.55s cubic-bezier(0.22, 1, 0.36, 1) backwards; }
+    .exec-banner { animation: qx-rise 0.55s cubic-bezier(0.22, 1, 0.36, 1) 0.05s backwards; }
+    .rail-wrap { animation: qx-rise 0.55s cubic-bezier(0.22, 1, 0.36, 1) 0.1s backwards; }
+    #gate-card { animation: qx-rise 0.55s cubic-bezier(0.22, 1, 0.36, 1) 0.15s backwards; }
+    #gate-card:not(.is-loading) > * { animation: qx-rise 0.5s cubic-bezier(0.22, 1, 0.36, 1) backwards; }
+    #gate-card:not(.is-loading) > :nth-child(2) { animation-delay: 0.05s; }
+    #gate-card:not(.is-loading) > :nth-child(3) { animation-delay: 0.09s; }
+    #gate-card:not(.is-loading) > :nth-child(4) { animation-delay: 0.13s; }
+    #gate-card:not(.is-loading) > :nth-child(5) { animation-delay: 0.17s; }
+    #gate-card:not(.is-loading) > :nth-child(6) { animation-delay: 0.22s; }
+    #gate-card:not(.is-loading) > :nth-child(7) { animation-delay: 0.27s; }
+    #gate-card:not(.is-loading) > :nth-child(8) { animation-delay: 0.32s; }
+
+    /* ---------- Typography ---------- */
+    body { -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; }
+    .brand { font-size: 20px; letter-spacing: -0.015em; }
+    .exec-title { letter-spacing: -0.025em; line-height: 1.15; }
+    .latency-big { letter-spacing: -0.03em; line-height: 1.05; font-variant-numeric: tabular-nums; font-size: clamp(2.5rem, 5vw, 3.6rem);
+      text-shadow: 0 0 34px color-mix(in oklab, var(--qx-state) 55%, transparent); }
+    [data-theme="daylight"] .latency-big { text-shadow: none; }
+    .viz-title, .drawer-label, table.tm-table th { letter-spacing: 0.14em; }
+    .deadline-caption, .typical-caption { line-height: 1.5; }
+
+    /* ---------- Top bar pills ---------- */
+    select, .pill-btn { background: linear-gradient(180deg, color-mix(in oklab, var(--card) 94%, transparent), color-mix(in oklab, var(--card) 84%, transparent));
+      box-shadow: inset 0 1px 0 var(--qx-hi), 0 8px 20px -14px var(--qx-deep); padding: 8px 15px; }
+    .pill-live { position: relative; background: color-mix(in oklab, var(--success) 12%, color-mix(in oklab, var(--card) 70%, transparent)); }
+    .pill-live::after { content: ""; position: absolute; inset: -1px; border-radius: inherit; border: 1.5px solid var(--success); opacity: 0; pointer-events: none; animation: qx-ring 3.2s ease-out infinite; }
+    .risk-badge { box-shadow: inset 0 1px 0 var(--qx-hi), 0 0 24px -8px var(--amber); }
+
+    /* ---------- Step rail: the line fills in as steps complete ---------- */
+    .workflow-rail::before { left: 12.5%; right: 12.5%; opacity: 0.7; }
+    .workflow-rail::after { content: ""; position: absolute; top: 50%; left: 12.5%; right: 12.5%; height: 2px; margin-top: -1px; border-radius: 2px; z-index: 0;
+      background: linear-gradient(90deg, var(--success), var(--qx-state)); box-shadow: 0 0 12px 0 color-mix(in oklab, var(--qx-state) 70%, transparent);
+      transform-origin: left center; transform: scaleX(0); transition: transform 0.9s cubic-bezier(0.22, 1, 0.36, 1); }
+    .workflow-rail:has(#step-2.active)::after, .workflow-rail:has(#step-2.fault)::after { transform: scaleX(0.3333); }
+    .workflow-rail:has(#step-3.active)::after, .workflow-rail:has(#step-3.fault)::after { transform: scaleX(0.6667); }
+    .workflow-rail:has(#step-4.active)::after, .workflow-rail:has(#step-4.fault)::after, .workflow-rail:has(#step-4.done)::after { transform: scaleX(1); }
+    .step-node { border-radius: 14px; padding: 11px 8px; transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+      box-shadow: inset 0 1px 0 var(--qx-hi), 0 10px 24px -16px var(--qx-deep); }
+    .step-node:hover { transform: translateY(-2px); }
+    .step-node::after { content: ""; position: absolute; inset: -1px; border-radius: inherit; border: 2px solid var(--primary); opacity: 0; pointer-events: none; }
+    .step-node.active { box-shadow: inset 0 1px 0 var(--qx-hi), 0 0 26px -6px var(--primary); }
+    .step-node.active::after { animation: qx-ring 2.4s ease-out infinite; }
+    .step-node.fault { box-shadow: inset 0 1px 0 var(--qx-hi), 0 0 26px -6px var(--destructive); }
+    .step-node.fault::after { border-color: var(--destructive); animation: qx-ring 2.4s ease-out infinite; }
+    .step-node.done { background: color-mix(in oklab, var(--success) 12%, var(--card)); animation: qx-pop 0.5s cubic-bezier(0.34, 1.56, 0.64, 1); }
+    [data-theme="daylight"] .step-node.fault::after { border-color: #ea580c; }
+    @keyframes qx-pop { 0% { transform: scale(0.94); } 60% { transform: scale(1.05); } 100% { transform: none; } }
+    @keyframes qx-ring { 0% { opacity: 0.6; transform: scale(1); } 70%, 100% { opacity: 0; transform: scale(1.1, 1.45); } }
+    @media (max-width: 640px) { .workflow-rail::after { display: none; } }
+
+    .jira-ticket { margin-bottom: 14px; }
+    .jira-ticket .jt-status { background: color-mix(in oklab, currentColor 10%, transparent); padding: 3px 10px; }
+    [data-theme="daylight"] .jira-ticket .jt-status.s-todo { color: #78350f; border-color: #b45309; background: #fef3c7; }
+    [data-theme="daylight"] .jira-ticket .jt-status.s-prog { color: #0b3d75; border-color: #0b5cad; background: #e0ecfa; }
+    [data-theme="daylight"] .jira-ticket .jt-status.s-done { color: #14532d; border-color: #166534; background: #dcfce7; }
+
+    /* ---------- Glass cards ---------- */
+    .focal-card { position: relative; isolation: isolate; border-radius: 28px;
+      background: linear-gradient(180deg, color-mix(in oklab, var(--card) 95%, transparent), color-mix(in oklab, var(--card) 87%, transparent));
+ border-color: color-mix(in oklab, var(--qx-state) 34%, var(--border));
+      box-shadow: inset 0 1px 0 var(--qx-hi), 0 2px 4px rgba(0,0,0,0.25), 0 40px 90px -30px var(--qx-deep); }
+    /* gate card: soft glow in the state colour that slowly breathes */
+    #gate-card::after, .paper-sheet::after { content: ""; position: absolute; inset: 0; border-radius: inherit; z-index: -1; pointer-events: none; opacity: 0.4;
+      box-shadow: 0 0 0 1px color-mix(in oklab, var(--qx-state) 60%, transparent), 0 0 80px -4px color-mix(in oklab, var(--qx-state) 55%, transparent);
+      animation: qx-breathe 4.6s ease-in-out infinite; }
+    @keyframes qx-breathe { 0%, 100% { opacity: 0.22; } 50% { opacity: 0.75; } }
+    /* light shine that crosses the card (fades in and out inside the card, so nothing needs clipping) */
+    #gate-card::before, .paper-sheet::before { content: ""; position: absolute; top: 0; bottom: 0; left: 0; width: 30%; z-index: 2; pointer-events: none; opacity: 0;
+      background: linear-gradient(90deg, transparent, var(--qx-shine) 50%, transparent); animation: qx-sheen 10s ease-in-out 1.4s infinite; }
+    @keyframes qx-sheen { 0% { transform: translate3d(0, 0, 0); opacity: 0; } 5% { opacity: 1; } 19% { opacity: 1; } 26%, 100% { transform: translate3d(233.4%, 0, 0); opacity: 0; } }
+    .paper-sheet { position: relative; isolation: isolate; border-radius: 28px;
+      background: linear-gradient(180deg, color-mix(in oklab, var(--paper-ink) 5%, var(--paper)), var(--paper) 140px);
+      box-shadow: inset 0 1px 0 var(--qx-hi), 0 40px 90px -28px var(--qx-deep); }
+    [data-theme="daylight"] #gate-card::after, [data-theme="daylight"] .paper-sheet::after {
+      box-shadow: 0 0 0 3px color-mix(in oklab, var(--qx-state) 55%, transparent), 0 0 46px 2px color-mix(in oklab, var(--qx-state) 40%, transparent); }
+
+    .viz-panel, .kpi-box, .spec-chip, .tm-table-wrap, details.eng-drawer, .plain-fix, .attempt-line, .ai-history { box-shadow: inset 0 1px 0 var(--qx-hi), 0 16px 30px -24px var(--qx-deep); }
+    .viz-panel { position: relative; border-radius: 20px; background: linear-gradient(180deg, color-mix(in oklab, var(--foreground) 5%, var(--panel)), var(--panel) 90px); transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1); }
+    .viz-panel:hover { transform: translateY(-3px); }
+    .viz-panel::after { content: ""; position: absolute; top: 0; bottom: 0; left: 0; width: 34%; pointer-events: none; opacity: 0; z-index: 1;
+      background: linear-gradient(90deg, transparent, var(--qx-shine) 50%, transparent); animation: qx-sweep 1.5s ease-out 0.7s 1 backwards; }
+    .viz-panel:hover::after { animation: qx-sweep-hover 1.1s ease-out 1; }
+    @keyframes qx-sweep { 0% { transform: translate3d(0, 0, 0); opacity: 0; } 20% { opacity: 1; } 75% { opacity: 1; } 100% { transform: translate3d(194%, 0, 0); opacity: 0; } }
+    @keyframes qx-sweep-hover { 0% { transform: translate3d(0, 0, 0); opacity: 0; } 20% { opacity: 1; } 75% { opacity: 1; } 100% { transform: translate3d(194%, 0, 0); opacity: 0; } }
+    .kpi-box, .spec-chip { border-radius: 14px; padding: 10px 12px; transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1); }
+    .kpi-box:hover, .spec-chip:hover { transform: translateY(-2px); }
+    .tm-table-wrap { border-radius: 16px; }
+    table.tm-table tbody tr:hover td { background: color-mix(in oklab, var(--primary) 8%, transparent); }
+    table.tm-table tbody tr:last-child td { border-bottom: 0; }
+    details.eng-drawer { border-radius: 16px; }
+    details.eng-drawer summary { padding: 13px 16px; }
+    details.eng-drawer summary:hover { background: color-mix(in oklab, var(--primary) 7%, transparent); }
+
+    /* ---------- Status badge and headline ---------- */
+    .status-pill { position: relative; padding: 8px 17px; }
+    .status-pill::after { content: ""; position: absolute; inset: -1px; border-radius: inherit; border: 2px solid var(--success); opacity: 0; pointer-events: none; animation: qx-ring 3s ease-out infinite; }
+    .status-ok { box-shadow: 0 0 26px -8px var(--success); }
+    .status-blocked, [data-theme="daylight"] .status-blocked { animation: none; }
+    .status-blocked { box-shadow: 0 0 30px -6px var(--destructive); }
+    .status-blocked::after { border-color: var(--destructive); animation-duration: 1.9s; }
+    [data-theme="daylight"] .status-blocked { box-shadow: 0 0 0 3px rgba(234, 88, 12, 0.85); }
+    [data-theme="daylight"] .status-blocked::after { inset: -4px; border-color: #ea580c; }
+    .sla-headline { padding: 8px 16px; box-shadow: inset 0 1px 0 var(--qx-hi), 0 0 24px -10px var(--qx-state); border-color: color-mix(in oklab, var(--qx-state) 40%, var(--border)); }
+
+    /* ---------- Buttons ---------- */
+    button { transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1); }
+    .btn-shine:hover:not(:disabled), .btn-danger:hover:not(:disabled), .btn-approve:hover:not(:disabled), .btn-soft:hover:not(:disabled), .btn-reject:hover:not(:disabled) { transform: translateY(-2px); }
+    button:active:not(:disabled) { transform: translateY(0) scale(0.985); }
+    .btn-shine, .btn-approve, .btn-danger { position: relative; overflow: visible; }
+    .btn-shine { background: linear-gradient(180deg, color-mix(in oklab, var(--primary) 88%, white), var(--primary) 60%, color-mix(in oklab, var(--primary) 90%, black));
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.35), 0 16px 34px -14px var(--primary); }
+    .btn-approve { background: linear-gradient(180deg, #17924a, #15803d 55%, #116c33); box-shadow: inset 0 1px 0 rgba(255,255,255,0.25), 0 16px 34px -14px #15803d; }
+    .btn-danger { background: linear-gradient(180deg, color-mix(in oklab, var(--destructive) 96%, white), color-mix(in oklab, var(--destructive) 84%, black));
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.22), 0 16px 34px -16px var(--destructive); }
+    .btn-soft { box-shadow: inset 0 1px 0 var(--qx-hi); border: 1px solid color-mix(in oklab, var(--paper-ink) 12%, transparent); }
+    /* a band of light crosses the main buttons */
+    .btn-shine::before, .btn-approve::before, .btn-danger::before { content: ""; position: absolute; top: 0; bottom: 0; left: 0; width: 30%; pointer-events: none; opacity: 0;
+      background: linear-gradient(90deg, transparent, rgba(255,255,255,0.26) 50%, transparent); animation: qx-sheen 6s ease-in-out 1s infinite; }
+    .btn-danger::before { animation: none; }
+    .btn-danger:hover:not(:disabled)::before { animation: qx-sweep-hover 0.9s ease-out 1; }
+    /* the next step softly pulses: "Let AI find a fix" and, most of all, "Approve" while it waits for a person */
+    .btn-shine::after, .btn-approve::after { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; opacity: 0.2;
+      box-shadow: 0 0 0 3px color-mix(in oklab, var(--primary) 55%, transparent), 0 0 34px 6px color-mix(in oklab, var(--primary) 50%, transparent);
+      animation: qx-halo 2.6s ease-in-out infinite; }
+    .btn-approve::after { box-shadow: 0 0 0 3px rgba(34, 197, 94, 0.55), 0 0 36px 8px rgba(34, 197, 94, 0.5); animation-duration: 2.2s; }
+    @keyframes qx-halo { 0%, 100% { opacity: 0.12; transform: scale(1); } 50% { opacity: 0.95; transform: scale(1.012, 1.1); } }
+    button:disabled::before, button:disabled::after { animation: none; opacity: 0; }
+    [data-theme="daylight"] .btn-shine, [data-theme="daylight"] .btn-approve { animation: none; }
+    [data-theme="daylight"] .btn-shine::after { box-shadow: 0 0 0 4px rgba(11, 92, 173, 0.4), 0 0 34px 8px rgba(11, 92, 173, 0.5); }
+    [data-theme="daylight"] .btn-approve::after { box-shadow: 0 0 0 4px rgba(21, 128, 61, 0.4), 0 0 34px 8px rgba(21, 128, 61, 0.5); }
+
+    .matrix-toggle { box-shadow: inset 0 1px 2px rgba(0,0,0,0.25); padding: 3px; }
+    .m-tab.active { box-shadow: 0 4px 14px -6px var(--primary), inset 0 1px 0 rgba(255,255,255,0.3); }
+
+    /* ---------- Charts ---------- */
+    .w-cell, .db-dot[data-tip] { transition: transform 0.14s ease; }
+    .line-chart circle { transition: none; }
+    .waffle-grid, .line-chart { border-radius: 14px; box-shadow: inset 0 2px 8px rgba(0,0,0,0.22); }
+    [data-theme="daylight"] .waffle-grid, [data-theme="daylight"] .line-chart { box-shadow: none; }
+    .w-cell { border-radius: 6px; background-image: linear-gradient(180deg, rgba(255,255,255,0.22), rgba(255,255,255,0) 60%); }
+    .w-cell.miss:not(.active):not(:hover) { box-shadow: 0 0 12px -2px var(--destructive); }
+    .db-track { box-shadow: inset 0 1px 3px rgba(0,0,0,0.3); }
+    [data-theme="daylight"] .db-track { box-shadow: none; }
+    .db-dot.before:not(.is-hot):not(:focus-visible) { box-shadow: 0 0 12px 0 var(--destructive); }
+    .db-dot.after:not(.is-hot):not(:focus-visible) { box-shadow: 0 0 12px 0 var(--success); }
+    .lane-track { border-radius: 8px; box-shadow: inset 0 1px 3px rgba(0,0,0,0.3); }
+    .seg-chaos { background-image: repeating-linear-gradient(135deg, rgba(255,255,255,0.07) 0 8px, transparent 8px 16px); }
+    .line-chart .lc-path { stroke-width: 1.6; stroke-linejoin: round; stroke-linecap: round; }
+
+    /* ---------- Menus, drawer, toast, help bubble ---------- */
+    @keyframes qx-drop { from { opacity: 0; transform: translate3d(0, -6px, 0); } to { opacity: 1; transform: none; } }
+    .scn-list { border-radius: 16px; background: color-mix(in oklab, var(--card) 98%, transparent);
+      box-shadow: inset 0 1px 0 var(--qx-hi), 0 24px 60px -12px var(--qx-deep); animation: qx-drop 0.2s ease-out backwards; }
+    .scn-opt { transition: transform 0.15s ease; }
+    .drawer-backdrop { }
+    .drawer { background: color-mix(in oklab, var(--card) 98%, transparent); box-shadow: -40px 0 90px -30px var(--qx-deep);
+      transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1); }
+    [data-theme="daylight"] .drawer { background: #ffffff; }
+    .audit-item, .pending-item { transition: transform 0.2s ease; }
+    .audit-item:hover { transform: translateY(-1px); }
+    @keyframes qx-fade { from { opacity: 0; } to { opacity: 1; } }
+    #tipbox { border-radius: 14px; animation: qx-fade 0.16s ease-out; }
+    @keyframes qx-toast { from { opacity: 0; transform: translate3d(-50%, 14px, 0); } to { opacity: 1; transform: translate3d(-50%, 0, 0); } }
+    #problem-toast { border-radius: 14px; border: 1px solid rgba(255,255,255,0.18); box-shadow: 0 18px 44px -10px rgba(0,0,0,0.6); animation: qx-toast 0.35s cubic-bezier(0.22, 1, 0.36, 1); }
+    .ai-source-pill { box-shadow: 0 0 20px -8px var(--primary); border: 1px solid color-mix(in oklab, var(--primary) 35%, transparent); }
+    .plain-fix { border-radius: 14px; padding: 12px 14px; }
+    .attempt-line { padding: 9px 12px; }
+
+    /* ---------- "?" help icons: clearly visible, calm ---------- */
+    .tip { opacity: 1; background: color-mix(in oklab, var(--card) 82%, transparent); border: 1.5px solid color-mix(in oklab, var(--primary) 50%, transparent); color: var(--primary);
+      transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1); }
+    .tip::before { content: ""; position: absolute; inset: -1.5px; border-radius: 50%; pointer-events: none; opacity: 0;
+      box-shadow: 0 0 0 1.5px var(--primary), 0 0 14px 2px color-mix(in oklab, var(--primary) 60%, transparent);
+      transition: opacity 0.2s ease; animation: qx-tip-hello 1.8s ease-out 1.1s 1; }
+    .is-loading .tip::before { animation: none; }
+    .tip:hover, .tip:focus-visible { opacity: 1; color: var(--primary); border-color: var(--primary); transform: scale(1.1); outline: none; }
+    .tip:hover::before, .tip:focus-visible::before { opacity: 1; }
+    @keyframes qx-tip-hello { 0% { opacity: 0; transform: scale(1); } 25% { opacity: 0.75; } 100% { opacity: 0; transform: scale(1.6); } }
+    [data-theme="daylight"] .tip { background: #ffffff; border: 1.5px solid #0b5cad; color: #0b5cad; opacity: 1; }
+    [data-theme="daylight"] .tip:hover, [data-theme="daylight"] .tip:focus-visible { background: #ffffff; border-color: #0b5cad; color: #0b5cad; opacity: 1; }
+    [data-theme="daylight"] .tip::before { box-shadow: 0 0 0 2px #0b5cad, 0 0 12px 2px rgba(11, 92, 173, 0.45); }
+
+    /* ==========================================================================
+       COBALT: deep blue "control room"
+       ========================================================================== */
+    [data-theme="cobalt"] {
+      --scene: radial-gradient(ellipse 130% 85% at 50% -12%, oklch(0.50 0.20 258), oklch(0.30 0.15 262) 40%, oklch(0.15 0.08 266) 100%);
+      --card: oklch(0.25 0.08 258); --paper: oklch(0.25 0.085 258); --border: oklch(0.84 0.12 215 / 36%);
+      --panel: oklch(0.14 0.06 264 / 46%); --panel-strong: oklch(0.12 0.06 264 / 60%); --track: oklch(0.85 0.1 230 / 14%);
+      --danger-text: #ffa59c; --tension-edge: color-mix(in oklab, oklch(0.62 0.25 22) 34%, transparent);
+      --qx-hi: rgba(180, 225, 255, 0.16); --qx-shine: rgba(150, 215, 255, 0.14); --qx-aurora: 26%; --qx-circuit: 0.55; --qx-deep: rgba(2, 8, 44, 0.82);
+    }
+    [data-theme="cobalt"] body { --qx-state: oklch(0.82 0.20 152); }
+    [data-theme="cobalt"] body:has(#vignette.cine-tension) { --qx-state: oklch(0.70 0.24 22); }
+    [data-theme="cobalt"] body:has(#step-3.active), [data-theme="cobalt"] body:has(#step-4.active) { --qx-state: oklch(0.86 0.16 82); }
+
+    /* scene: brighter circuit, light-blue particles, grid shimmer and a slow scan band */
+    [data-theme="cobalt"] .qx-circuit { color: oklch(0.84 0.13 222); }
+    [data-theme="cobalt"] .qx-aurora-ok { --qx-c: oklch(0.80 0.19 152); }
+    [data-theme="cobalt"] .qx-aurora-ok i:nth-child(2) { --qx-c: oklch(0.72 0.19 245); }
+    [data-theme="cobalt"] .qx-aurora-warn { --qx-c: oklch(0.84 0.17 80); }
+    [data-theme="cobalt"] .qx-aurora-warn i:nth-child(3) { --qx-c: oklch(0.72 0.19 245); }
+    [data-theme="cobalt"] .qx-aurora-bad { --qx-c: oklch(0.66 0.26 22); }
+    [data-theme="cobalt"] .qx-aurora-bad i:nth-child(2) { --qx-c: oklch(0.72 0.19 245); }
+    /* while the AI fix is tested / waits for a person, the red edge steps back so amber reads clearly */
+    [data-theme="cobalt"] body:has(#step-3.active) .cine-tension, [data-theme="cobalt"] body:has(#step-4.active) .cine-tension { animation: none; opacity: 0.25; }
+    [data-theme="cobalt"] .qx-aurora-bad i:nth-child(3) { --qx-c: oklch(0.72 0.19 245); }
+    [data-theme="cobalt"] .qx-particles i { background: oklch(0.90 0.08 225); box-shadow: 0 0 10px 2px oklch(0.80 0.14 235 / 75%); }
+    [data-theme="cobalt"] .qx-bg::before { content: ""; position: absolute; inset: 0; opacity: 0.6;
+      background: repeating-linear-gradient(0deg, rgba(150, 210, 255, 0.045) 0 1px, transparent 1px 4px),
+        linear-gradient(rgba(130, 200, 255, 0.07) 1px, transparent 1px) 0 0 / 100% 72px,
+        linear-gradient(90deg, rgba(130, 200, 255, 0.07) 1px, transparent 1px) 0 0 / 72px 100%;
+      animation: qx-shimmer 7s ease-in-out infinite; }
+    [data-theme="cobalt"] .qx-bg::after { content: ""; position: absolute; left: 0; right: 0; top: -60vh; height: 60vh; will-change: transform;
+      background: linear-gradient(180deg, transparent 0%, rgba(150, 215, 255, 0.012) 12%, rgba(150, 215, 255, 0.035) 26%, rgba(150, 215, 255, 0.06) 40%, rgba(150, 215, 255, 0.07) 50%, rgba(150, 215, 255, 0.06) 60%, rgba(150, 215, 255, 0.035) 74%, rgba(150, 215, 255, 0.012) 88%, transparent 100%);
+      animation: qx-scan 12s linear infinite; }
+    @keyframes qx-shimmer { 0%, 100% { opacity: 0.4; } 50% { opacity: 0.85; } }
+    @keyframes qx-scan { from { transform: translate3d(0, 0, 0); } to { transform: translate3d(0, 165vh, 0); } }
+
+    /* cards: frosted blue glass, thin cyan edge, cool glow */
+    [data-theme="cobalt"] .focal-card { background: linear-gradient(180deg, oklch(0.37 0.125 254 / 88%), oklch(0.22 0.09 262 / 90%));
+ border-color: color-mix(in oklab, var(--qx-state) 34%, oklch(0.86 0.12 212 / 62%));
+      box-shadow: inset 0 1px 0 rgba(200, 238, 255, 0.32), inset 0 0 0 1px oklch(0.86 0.12 212 / 9%), 0 0 70px -20px oklch(0.72 0.19 245 / 85%), 0 40px 90px -30px var(--qx-deep); }
+    [data-theme="cobalt"] .paper-sheet { background: linear-gradient(180deg, oklch(0.36 0.12 255), oklch(0.24 0.085 260) 160px);
+      border-color: oklch(0.86 0.12 212 / 55%); box-shadow: inset 0 1px 0 rgba(200, 238, 255, 0.3), 0 0 70px -20px oklch(0.72 0.19 245 / 85%), 0 40px 90px -28px var(--qx-deep); }
+    [data-theme="cobalt"] #gate-card::after, [data-theme="cobalt"] .paper-sheet::after {
+      box-shadow: 0 0 0 1.5px color-mix(in oklab, var(--qx-state) 85%, transparent), 0 0 30px 0 color-mix(in oklab, var(--qx-state) 50%, transparent), 0 0 70px 0 color-mix(in oklab, var(--qx-state) 50%, transparent);
+      animation-name: qx-breathe-strong; }
+    @keyframes qx-breathe-strong { 0%, 100% { opacity: 0.45; } 50% { opacity: 1; } }
+    [data-theme="cobalt"] .viz-panel { background: linear-gradient(180deg, oklch(0.44 0.13 250 / 26%), oklch(0.15 0.06 264 / 46%) 110px); border-color: oklch(0.86 0.12 212 / 30%);
+      box-shadow: inset 0 1px 0 rgba(200, 238, 255, 0.18), 0 0 34px -18px oklch(0.78 0.16 235), 0 16px 30px -24px var(--qx-deep); }
+    [data-theme="cobalt"] .kpi-box, [data-theme="cobalt"] .spec-chip, [data-theme="cobalt"] .tm-table-wrap, [data-theme="cobalt"] details.eng-drawer, [data-theme="cobalt"] .plain-fix, [data-theme="cobalt"] .attempt-line {
+      border-color: oklch(0.86 0.12 212 / 24%); box-shadow: inset 0 1px 0 rgba(200, 238, 255, 0.14), 0 0 26px -18px oklch(0.78 0.16 235), 0 16px 30px -24px var(--qx-deep); }
+    [data-theme="cobalt"] select, [data-theme="cobalt"] .pill-btn { background: linear-gradient(180deg, oklch(0.40 0.13 254 / 90%), oklch(0.25 0.09 262 / 90%));
+      box-shadow: inset 0 1px 0 rgba(200, 238, 255, 0.24), 0 0 22px -12px oklch(0.78 0.16 235), 0 8px 20px -14px var(--qx-deep); }
+    [data-theme="cobalt"] .step-node:not(.active):not(.fault):not(.done) { background: linear-gradient(180deg, oklch(0.38 0.12 255 / 90%), oklch(0.25 0.09 262 / 90%)); border-color: oklch(0.86 0.12 212 / 34%); }
+    [data-theme="cobalt"] .step-node.done { box-shadow: inset 0 1px 0 var(--qx-hi), 0 0 24px -8px oklch(0.82 0.20 152); }
+    [data-theme="cobalt"] .step-node.fault { box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.25), 0 0 0 1px rgba(255, 190, 180, 0.55), 0 0 34px -2px oklch(0.68 0.26 22); }
+    [data-theme="cobalt"] .step-node.fault::after { border-color: oklch(0.74 0.22 24); }
+    [data-theme="cobalt"] .status-ok { box-shadow: 0 0 0 1px oklch(0.86 0.18 152 / 45%), 0 0 30px -4px oklch(0.82 0.20 152); }
+    [data-theme="cobalt"] .status-blocked { box-shadow: 0 0 0 1px rgba(255, 190, 180, 0.6), 0 0 36px -2px oklch(0.68 0.26 22); }
+    [data-theme="cobalt"] .status-blocked::after { border-color: oklch(0.76 0.21 24); }
+    [data-theme="cobalt"] .sla-headline { background: oklch(0.16 0.07 264 / 55%); box-shadow: inset 0 1px 0 var(--qx-hi), 0 0 28px -8px var(--qx-state); }
+    [data-theme="cobalt"] .latency-big { text-shadow: 0 0 38px color-mix(in oklab, var(--qx-state) 70%, transparent); }
+    [data-theme="cobalt"] .w-cell.miss:not(.active):not(:hover) { box-shadow: 0 0 0 1px rgba(255, 200, 190, 0.5), 0 0 14px -1px oklch(0.68 0.26 22); }
+    /* white labels on the bright cobalt blue were hard to read: deeper blue behind them */
+    [data-theme="cobalt"] .btn-shine { background: linear-gradient(180deg, oklch(0.62 0.20 254), oklch(0.52 0.21 258) 60%, oklch(0.45 0.20 260));
+      box-shadow: inset 0 1px 0 rgba(210, 240, 255, 0.45), 0 16px 34px -14px oklch(0.70 0.19 250); }
+    [data-theme="cobalt"] .m-tab.active { background: oklch(0.52 0.21 258); }
+    [data-theme="cobalt"] .scn-list, [data-theme="cobalt"] .drawer { background: oklch(0.24 0.09 260 / 98%); border-color: oklch(0.86 0.12 212 / 34%); }
+
+    /* ==========================================================================
+       DAYLIGHT: bright, clean, high contrast. The page stays white in every state;
+       the state shows as an edge glow around the main card and the badge.
+       ========================================================================== */
+    [data-theme="daylight"] {
+      --scene: linear-gradient(180deg, #ffffff 0%, #f4f9ff 42%, #dcebfb 100%);
+      --tension-edge: transparent; --qx-circuit: 0.36; --qx-shine: rgba(11, 92, 173, 0.085); --qx-deep: rgba(30, 64, 120, 0.24);
+    }
+    [data-theme="daylight"] body { --qx-state: #16a34a; --qx-state-2: #4ade80; }
+    [data-theme="daylight"] body:has(#vignette.cine-tension) { --qx-state: #dc2626; --qx-state-2: #f97316; }
+    [data-theme="daylight"] body:has(#step-3.active), [data-theme="daylight"] body:has(#step-4.active) { --qx-state: #d97706; --qx-state-2: #fbbf24; }
+
+    /* scene: pastel light shapes that never change with the state, gentle circuit, no red wash */
+    [data-theme="daylight"] .cine-vignette { opacity: 0; animation: none; }
+    [data-theme="daylight"] .qx-aurora i { background: radial-gradient(closest-side, var(--qx-p), transparent); }
+    [data-theme="daylight"] .qx-aurora i:nth-child(1) { --qx-p: rgba(120, 188, 255, 0.36); }
+    [data-theme="daylight"] .qx-aurora i:nth-child(2) { --qx-p: rgba(190, 172, 255, 0.26); }
+    [data-theme="daylight"] .qx-aurora i:nth-child(3) { --qx-p: rgba(128, 226, 210, 0.30); }
+    [data-theme="daylight"] .qx-circuit { color: #2f7fd0; }
+    [data-theme="daylight"] .qx-particles i { background: #6aaef0; }
+
+    /* cards: white, soft layered shadows, subtle shine */
+    [data-theme="daylight"] .focal-card { background: #ffffff; border-color: color-mix(in oklab, var(--qx-state) 55%, #cbd5e1);
+      box-shadow: inset 0 1px 0 #ffffff, 0 1px 2px rgba(15, 23, 42, 0.06), 0 6px 14px -4px rgba(15, 23, 42, 0.08), 0 24px 48px -16px rgba(30, 64, 120, 0.18), 0 60px 100px -40px rgba(30, 64, 120, 0.24); }
+    [data-theme="daylight"] .paper-sheet { background: #ffffff;
+      box-shadow: inset 0 1px 0 #ffffff, 0 1px 2px rgba(15, 23, 42, 0.06), 0 6px 14px -4px rgba(15, 23, 42, 0.08), 0 24px 48px -16px rgba(30, 64, 120, 0.18), 0 60px 100px -40px rgba(30, 64, 120, 0.24); }
+    [data-theme="daylight"] #gate-card::after, [data-theme="daylight"] .paper-sheet::after {
+      box-shadow: 0 0 0 2.5px var(--qx-state), 0 0 0 7px color-mix(in oklab, var(--qx-state-2) 34%, transparent), 0 0 56px 8px color-mix(in oklab, var(--qx-state) 40%, transparent);
+      animation-name: qx-breathe-day; }
+    @keyframes qx-breathe-day { 0%, 100% { opacity: 0.55; } 50% { opacity: 1; } }
+    [data-theme="daylight"] .viz-panel { background: linear-gradient(180deg, #ffffff, #f8fbff); border-color: #cbd5e1;
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.05), 0 8px 18px -8px rgba(30, 64, 120, 0.16), 0 24px 44px -26px rgba(30, 64, 120, 0.24); }
+    [data-theme="daylight"] .kpi-box, [data-theme="daylight"] .spec-chip, [data-theme="daylight"] .tm-table-wrap, [data-theme="daylight"] details.eng-drawer, [data-theme="daylight"] .plain-fix, [data-theme="daylight"] .attempt-line, [data-theme="daylight"] .ai-history {
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.05), 0 8px 16px -10px rgba(30, 64, 120, 0.2); }
+    [data-theme="daylight"] select, [data-theme="daylight"] .pill-btn { background: #ffffff;
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.06), 0 8px 18px -10px rgba(30, 64, 120, 0.28); }
+    [data-theme="daylight"] .step-node:not(.active):not(.fault) { box-shadow: 0 1px 2px rgba(15, 23, 42, 0.06), 0 8px 16px -10px rgba(30, 64, 120, 0.26); }
+    [data-theme="daylight"] .step-node.active { box-shadow: 0 0 0 3px rgba(11, 92, 173, 0.22), 0 10px 22px -10px rgba(11, 92, 173, 0.6); }
+    [data-theme="daylight"] .step-node.fault { box-shadow: 0 0 0 3px rgba(249, 115, 22, 0.55), 0 0 24px 0 rgba(239, 68, 68, 0.45); }
+    [data-theme="daylight"] .status-ok { box-shadow: 0 0 0 3px rgba(34, 197, 94, 0.5), 0 0 22px 0 rgba(34, 197, 94, 0.45); }
+    [data-theme="daylight"] .status-ok::after { border-color: #16a34a; }
+    [data-theme="daylight"] .status-blocked { box-shadow: 0 0 0 3px rgba(234, 88, 12, 0.85), 0 0 24px 2px rgba(239, 68, 68, 0.5); }
+    [data-theme="daylight"] .sla-headline { box-shadow: 0 0 0 3px color-mix(in oklab, var(--qx-state) 22%, transparent), 0 8px 18px -10px rgba(30, 64, 120, 0.28); border-color: var(--qx-state); }
+    [data-theme="daylight"] .risk-badge { box-shadow: 0 6px 16px -8px rgba(180, 83, 9, 0.5); }
+    [data-theme="daylight"] .scn-list { background: #ffffff; box-shadow: 0 1px 2px rgba(15, 23, 42, 0.06), 0 24px 50px -14px rgba(30, 64, 120, 0.35); }
+
+    /* ---------- Daylight: measured text contrast, every label at least 4.5:1 ---------- */
+    [data-theme="daylight"] .w-cell { opacity: 1; background-image: none; }
+    [data-theme="daylight"] .seg-chaos { color: #7f1d1d; }
+    [data-theme="daylight"] .seg-isolated { color: #0a3d75; }
+    [data-theme="daylight"] .seg-safety { color: #14532d; }
+    [data-theme="daylight"] details.eng-drawer summary span { opacity: 1 !important; }
+    [data-theme="daylight"] .db-val-left, [data-theme="daylight"] .db-val-right { z-index: 2; padding: 1px 5px; border-radius: 6px; background: #ffffff; }
+    [data-theme="daylight"] .db-val-left { color: #14532d; margin-left: -8px; }
+    [data-theme="daylight"] .db-val-right { color: #991b1b; margin-left: 8px; }
+    [data-theme="daylight"] .btn-shine { background: linear-gradient(180deg, #0b5cad, #0a4f96 55%, #08427e); }
+    [data-theme="daylight"] .btn-approve { background: linear-gradient(180deg, #15803d, #146c34 55%, #125c2d); }
+    [data-theme="daylight"] .m-tab:disabled { color: #475569; }
+    [data-theme="daylight"] .btn-shine::before, [data-theme="daylight"] .btn-approve::before { background: linear-gradient(90deg, transparent, rgba(255,255,255,0.1) 50%, transparent); }
+
+    /* Daylight state lighting: strong edges, a white reading area. */
+    [data-theme="daylight"] body { --qx-edge: #15803d; --qx-halo: #22c55e; --qx-light: #4ade80; --qx-circuit-state: #228b50; }
+    [data-theme="daylight"] body:has(#vignette.cine-tension) { --qx-edge: #dc2626; --qx-halo: #f06419; --qx-light: #fb923c; --qx-circuit-state: #c65b30; }
+    [data-theme="daylight"] body:has(#step-3.active),
+    [data-theme="daylight"] body:has(#step-4.active) { --qx-edge: #d97706; --qx-halo: #f59e0b; --qx-light: #fbbf24; --qx-circuit-state: #ac741c; }
+    [data-theme="daylight"] { --scene: linear-gradient(180deg, #fff, #fafdff 60%, #f5faff); }
+    [data-theme="daylight"] .qx-bg::before { content: ""; position: absolute; inset: 0;
+      background: radial-gradient(ellipse 50% 58% at 0% 0%, color-mix(in srgb, var(--qx-halo) 43%, transparent), transparent 85%),
+        radial-gradient(ellipse 48% 60% at 100% 0%, color-mix(in srgb, var(--qx-light) 48%, transparent), transparent 85%),
+        radial-gradient(ellipse 45% 60% at 0% 100%, color-mix(in srgb, var(--qx-light) 38%, transparent), transparent 85%),
+        radial-gradient(ellipse 48% 58% at 100% 100%, color-mix(in srgb, var(--qx-halo) 43%, transparent), transparent 85%);
+      -webkit-mask-image: radial-gradient(ellipse 62% 70% at 50% 46%, transparent 46%, #000 100%);
+      mask-image: radial-gradient(ellipse 62% 70% at 50% 46%, transparent 46%, #000 100%);
+      opacity: 0.92; animation: qx-day-edge 6s ease-in-out infinite; }
+    [data-theme="daylight"] .qx-aurora { -webkit-mask-image: radial-gradient(ellipse 62% 70% at 50% 46%, transparent 46%, #000 100%);
+      mask-image: radial-gradient(ellipse 62% 70% at 50% 46%, transparent 46%, #000 100%); }
+    [data-theme="daylight"] .qx-aurora i:nth-child(1),
+    [data-theme="daylight"] .qx-aurora i:nth-child(2),
+    [data-theme="daylight"] .qx-aurora i:nth-child(3) {
+      --qx-p: color-mix(in srgb, var(--qx-light) 44%, transparent); }
+    [data-theme="daylight"] .qx-aurora i:nth-child(2) { --qx-p: color-mix(in srgb, var(--qx-halo) 42%, transparent); }
+    [data-theme="daylight"] .qx-circuit { color: var(--qx-circuit-state); opacity: 0.38; }
+    [data-theme="daylight"] .qx-particles i { background: var(--qx-halo); }
+    [data-theme="daylight"] .cine-spot { opacity: 0; }
+    /* White surfaces separate reading from the coloured perimeter. */
+    [data-theme="daylight"] nav { background: #fff; border-radius: 0 0 22px 22px; }
+    [data-theme="daylight"] .exec-banner,
+    [data-theme="daylight"] .jira-ticket { background: #fff; border-radius: 14px; }
+    [data-theme="daylight"] .focal-card,
+    [data-theme="daylight"] .paper-sheet { background: #fff; border-color: var(--qx-edge); }
+    /* A permanent 3px edge plus an independently pulsing halo: text never fades. */
+    [data-theme="daylight"] #gate-card,
+    [data-theme="daylight"] #hitl-card {
+      box-shadow: 0 0 0 3px var(--qx-edge), 0 2px 6px rgba(15,23,42,.08), 0 24px 48px -16px rgba(30,64,120,.18); }
+    [data-theme="daylight"] #gate-card::after,
+    [data-theme="daylight"] #hitl-card::after { inset: -3px; opacity: .88;
+      box-shadow: 0 0 0 3px color-mix(in srgb, var(--qx-halo) 66%, transparent),
+        0 0 24px 8px color-mix(in srgb, var(--qx-halo) 64%, transparent),
+        0 0 70px 20px color-mix(in srgb, var(--qx-halo) 40%, transparent);
+      animation: qx-day-edge 5.6s ease-in-out infinite; }
+    [data-theme="daylight"] .status-pill { background: #f0fdf4; color: #14532d; border: 2px solid #15803d; }
+    [data-theme="daylight"] .status-blocked { background: #fff7ed; color: #9a2714; border-color: #dc2626; }
+    [data-theme="daylight"] .status-pill,
+    [data-theme="daylight"] .step-node.fault,
+    [data-theme="daylight"] .step-node.active,
+    [data-theme="daylight"] .step-node.done {
+      box-shadow: 0 0 0 3px color-mix(in srgb, var(--qx-halo) 75%, transparent),
+        0 0 25px 5px color-mix(in srgb, var(--qx-halo) 46%, transparent); }
+    [data-theme="daylight"] .status-pill::after,
+    [data-theme="daylight"] .step-node.fault::after,
+    [data-theme="daylight"] .step-node.active::after {
+      inset: -4px; border: 2px solid var(--qx-halo); transform: none;
+      box-shadow: 0 0 18px 3px color-mix(in srgb, var(--qx-halo) 45%, transparent);
+      opacity: .9; animation: qx-day-edge 5.6s ease-in-out infinite; }
+    /* The safety gate remains blocked while the human reviews: its text stays red. */
+    [data-theme="daylight"] .status-pill { animation: none; }
+    @keyframes qx-day-edge { 0%, 100% { opacity: .68; } 50% { opacity: 1; } }
+
+    /* Cobalt: electric-blue surroundings, quiet navy reading surfaces. */
+    [data-theme="cobalt"] {
+      --foreground: #ffffff; --paper-ink: #ffffff; --muted-foreground: #dceafa;
+      --card: #101b2d; --paper: #101b2d; --panel: #111e32;
+      --panel-strong: #0b1526; --track: #26374d; --cell-ink: #ffffff;
+      --qx-hi: rgba(180, 225, 255, 0.10); --qx-shine: rgba(150, 215, 255, 0.07);
+    }
+    [data-theme="cobalt"] .focal-card,
+    [data-theme="cobalt"] .paper-sheet { background: linear-gradient(180deg, #142238, #0c1627); }
+    [data-theme="cobalt"] .viz-panel { background: linear-gradient(180deg, #142338, #0e1a2c); }
+    [data-theme="cobalt"] .kpi-box,
+    [data-theme="cobalt"] .spec-chip,
+    [data-theme="cobalt"] .tm-table-wrap,
+    [data-theme="cobalt"] details.eng-drawer,
+    [data-theme="cobalt"] .plain-fix,
+    [data-theme="cobalt"] .attempt-line,
+    [data-theme="cobalt"] .ai-history { background: #111e32; }
+    [data-theme="cobalt"] .scn-list,
+    [data-theme="cobalt"] .drawer { background: #101b2d; }
+    [data-theme="cobalt"] select,
+    [data-theme="cobalt"] .pill-btn,
+    [data-theme="cobalt"] .step-node:not(.active):not(.fault):not(.done) {
+      background: linear-gradient(180deg, #1b2b43, #101c30); }
+    [data-theme="cobalt"] .sla-headline { background: #0b1526; }
+    [data-theme="cobalt"] .latency-big,
+    [data-theme="cobalt"] .exec-title,
+    [data-theme="cobalt"] .viz-title,
+    [data-theme="cobalt"] .viz-stat,
+    [data-theme="cobalt"] .db-meta,
+    [data-theme="cobalt"] .kpi-box,
+    [data-theme="cobalt"] .paper-sheet h2,
+    [data-theme="cobalt"] .drawer h3 { color: #ffffff; }
+    [data-theme="cobalt"] .m-tab { color: #dceafa; }
+    [data-theme="cobalt"] .m-tab:disabled { color: #dceafa; opacity: 1; }
+    [data-theme="cobalt"] .m-tab.active { color: #ffffff; background: #164b85; }
+    [data-theme="cobalt"] details.eng-drawer summary span,
+    [data-theme="cobalt"] .seg-idle { opacity: 1 !important; }
+    [data-theme="cobalt"] .seg-idle { color: #dceafa; }
+    [data-theme="cobalt"] .seg-safety { background: #123d2a; color: #d3ffe3; }
+    [data-theme="cobalt"] .seg-chaos { background: #512329; color: #ffe1dc; }
+    [data-theme="cobalt"] .seg-isolated { background: #163451; color: #e0f0ff; }
+    /* Dark, saturated square fills preserve the state colour and make digits crisp. */
+    [data-theme="cobalt"] .w-cell { background: #166534; color: #ffffff; opacity: 1; }
+    [data-theme="cobalt"] .w-cell.miss { background: #a5222d; color: #ffffff; opacity: 1; }
+    [data-theme="cobalt"] .w-cell.active,
+    [data-theme="cobalt"] .w-cell:hover { color: #ffffff; }
+    [data-theme="cobalt"] .jira-ticket a,
+    [data-theme="cobalt"] .jira-ticket .jt-key { color: #d4ecff; background: #101b2d; border-radius: 4px; }
+    [data-theme="cobalt"] .jira-ticket .jt-status.s-done { color: #b8f5d6; background: #123d2a; }
+    [data-theme="cobalt"] .jira-ticket .jt-status.s-todo { color: #ffe1a0; background: #3f2c12; }
+    [data-theme="cobalt"] .jira-ticket .jt-status.s-prog { color: #d4ecff; background: #163451; }
+    [data-theme="cobalt"] .risk-badge { color: #ffe1a0; background: #302519; }
+    [data-theme="cobalt"] .btn-shine { color: #ffffff; background: linear-gradient(180deg, #164e91, #103567); }
+    [data-theme="cobalt"] .btn-danger { color: #ffffff; background: linear-gradient(180deg, #a5222d, #801822); }
+    [data-theme="cobalt"] .btn-approve { color: #ffffff; background: linear-gradient(180deg, #166534, #124c28); }
+    [data-theme="cobalt"] .btn-shine::before,
+    [data-theme="cobalt"] .btn-danger::before,
+    [data-theme="cobalt"] .btn-approve::before {
+      background: linear-gradient(90deg, transparent, rgba(255,255,255,0.07) 50%, transparent); }
+
     /* People who turn off animations in their OS get a calm, still screen */
     @media (prefers-reduced-motion: reduce) {
       *, *::before, *::after { animation: none !important; transition: none !important; }
@@ -501,6 +998,32 @@
   </style>
 </head>
 <body>
+  <div class="qx-bg" aria-hidden="true">
+    <div class="qx-aurora qx-aurora-ok"><i></i><i></i><i></i></div>
+    <div class="qx-aurora qx-aurora-warn"><i></i><i></i><i></i></div>
+    <div class="qx-aurora qx-aurora-bad"><i></i><i></i><i></i></div>
+    <div class="qx-circuit">
+      <svg class="qx-circuit-svg" focusable="false">
+        <defs>
+          <pattern id="qx-circuit-tile" width="160" height="160" patternUnits="userSpaceOnUse">
+            <path class="qx-circuit-line" d="M0 40H50L70 60H110L130 40H160"/>
+            <path class="qx-circuit-line" d="M120 0V30L100 50V110L120 130V160"/>
+            <path class="qx-circuit-line" d="M0 120H30L44 134H70"/>
+            <circle class="qx-circuit-node" cx="50" cy="40" r="2"/>
+            <circle class="qx-circuit-node" cx="110" cy="60" r="2"/>
+            <circle class="qx-circuit-node" cx="100" cy="110" r="2"/>
+            <circle class="qx-circuit-node" cx="70" cy="134" r="2"/>
+            <circle class="qx-circuit-dot" cx="20" cy="20" r="1"/>
+            <circle class="qx-circuit-dot" cx="60" cy="100" r="1"/>
+            <circle class="qx-circuit-dot" cx="140" cy="90" r="1"/>
+            <circle class="qx-circuit-dot" cx="20" cy="80" r="1"/>
+          </pattern>
+        </defs>
+        <rect width="100%" height="100%" fill="url(#qx-circuit-tile)"/>
+      </svg>
+    </div>
+    <div class="qx-particles"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+  </div>
   <div class="cine-layer cine-spot"></div>
   <div id="vignette" class="cine-layer cine-vignette"></div>
   <nav>
@@ -1797,8 +2320,9 @@
     .tour-dim { position: fixed; z-index: 10000; background: rgba(2, 6, 23, 0.76); transition: all .25s ease; }
     .tour-ring { position: fixed; z-index: 10001; border-radius: 14px; transition: all .25s ease;
       box-shadow: 0 0 0 3px var(--primary), 0 0 26px 4px color-mix(in oklab, var(--primary) 55%, transparent); }
-    .tour-ring.tour-action { pointer-events: none; animation: tour-pulse 1.3s ease-in-out infinite; }
-    @keyframes tour-pulse { 50% { box-shadow: 0 0 0 5px var(--amber), 0 0 36px 10px color-mix(in oklab, var(--amber) 60%, transparent); } }
+    .tour-ring.tour-action { pointer-events: none; }
+    .tour-ring.tour-action::after { content: ""; position: absolute; inset: 0; border-radius: inherit; opacity: 0; box-shadow: 0 0 0 5px var(--amber), 0 0 36px 10px color-mix(in oklab, var(--amber) 60%, transparent); animation: tour-pulse 1.3s ease-in-out infinite; }
+    @keyframes tour-pulse { 50% { opacity: 1; } }
     .tour-card { position: fixed; z-index: 10002; width: min(calc(420px * var(--ui-scale, 1)), calc(100vw - 24px)); background: var(--card); color: var(--foreground);
       border: 1px solid var(--primary); border-radius: 16px; padding: 18px 18px 14px; box-shadow: 0 18px 50px rgba(0, 0, 0, .55);
       font-size: 15px; line-height: 1.5; transition: top .25s ease, left .25s ease; }
