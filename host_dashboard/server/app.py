@@ -212,7 +212,7 @@ async def get_telemetry(profile: str = "automotive"):
 async def _jira_sync_once(profile: str) -> Dict[str, Any]:
     """Mirrors the Jira board column onto the dashboard.
     In Progress (dragged from To Do): the AI fix is run here, ending at the approval step.
-    Done: the waiting fix is approved here too. To Do: the waiting fix is withdrawn (step 3 must be redone)."""
+    Done: the waiting fix is approved here too. To Do (dragged back from In Progress or Done): the waiting fix is withdrawn (step 3 must be redone)."""
     st = _get_profile_state(profile)
     key = st.get("jira_issue_key")
     out: Dict[str, Any] = {"jira_issue_key": key, "jira_status": None, "category": None, "action": None}
@@ -247,7 +247,7 @@ async def _jira_sync_once(profile: str) -> Dict[str, Any]:
         st["jira_issue_key"] = None  # Jira is already Done: do not send a second Done transition back
         res = await approve_hitl(ApproveRequest(proposal_id=pid))
         out["action"] = "approved" if res.get("status") != "ERROR" else None
-    elif info["category"] == "new" and waiting:
+    elif info["category"] == "new" and prev_category in ("indeterminate", "done") and waiting:
         for pid in waiting:
             _PROPOSALS.pop(pid, None)
             mark_proposal_closed(pid, "rejected")
@@ -446,7 +446,7 @@ async def run_closed_loop_optimize(req: OptimizeRequest):
     resp["jira_in_progress"] = jira_in_progress
     if jira_in_progress:
         _set_ticket(st, status="In Progress")
-    if sandbox_verified:
+    if sandbox_verified and proposal_id in _PROPOSALS:
         _PROPOSALS[proposal_id]["opt"] = resp
     return resp
 
