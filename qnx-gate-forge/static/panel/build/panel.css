@@ -1501,3 +1501,9 @@ svg { display: block; }
 .qg-link { cursor: pointer; }
 .qg-history__text .qg-same { color: var(--ds-text-warning); font-weight: 600; }
 .qg-fix-source { display: block; margin-top: 2px; font-size: 12px; color: var(--ds-text-subtlest); }
+/* Teamwork Graph tag on the "Connected work" heading */
+.qg-graph-tag {
+  margin-left: 6px; padding: 1px 7px; border-radius: 999px; vertical-align: middle;
+  font-size: 10px; font-weight: 600; letter-spacing: .02em; text-transform: none;
+  color: var(--ds-text-discovery, #5e4db2); background: var(--ds-background-discovery, #f3f0ff);
+}

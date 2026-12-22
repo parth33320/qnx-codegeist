@@ -18,6 +18,7 @@ const ms = (us) => fmt(Number(us) / 1000, 1).replace(/\.0$/, "");
 const pct = (v, limit) => Math.round((Number(v) / Number(limit)) * 100);
 const when = (t) => new Date(t).toLocaleString([], { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" });
 const STATE = { new: "todo", indeterminate: "inprogress", done: "done" };
+const GRAPH_ICON = '<svg class="qg-history__icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg>';
 const HISTORY_ICON = '<svg class="qg-history__icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 7.5V12l3 2M4 12a8 8 0 1 0 2.6-5.9M4 4.5V8h3.5"/></svg>';
 
 function setText(f, text) { const n = $(f); if (n) n.textContent = text; }
@@ -61,7 +62,7 @@ function runCounters(state, previous) {
 
 // ---------- fill the live values ----------
 let model = null; // numbers the bars and steps need
-function fill(d, past) {
+function fill(d, past, graph) {
   const t = d.telemetry;
   const m = t.metrics || {};
   const c = t.culprit || {};
@@ -134,7 +135,17 @@ function fill(d, past) {
     }
     return `<li class="qg-history__item">${HISTORY_ICON}<p class="qg-history__text">${bits.join(" · ")}</p></li>`;
   }).join("");
-  $("history").querySelectorAll(".qg-link[data-key]").forEach((a) =>
+  // Teamwork Graph: Jira work connected to this ticket (linked, blocking, parent, child).
+  const linked = graph.items || [];
+  $("graph-box").hidden = !linked.length;
+  $("graph").innerHTML = linked.map((r) => {
+    const bits = [r.key ? `<a class="qg-link" href="#" data-key="${esc(r.key)}">${esc(r.key)}</a>` : esc(r.title || "work item")];
+    bits.push(`<span class="qg-same">${esc(r.relation)}</span>`);
+    if (r.key && r.title) bits.push(esc(r.title.length > 70 ? `${r.title.slice(0, 67)}…` : r.title));
+    if (r.status) bits.push(`<span class="qg-lozenge qg-lozenge--${STATE[r.statusCategory] || "todo"}">${esc(r.status)}</span>`);
+    return `<li class="qg-history__item">${GRAPH_ICON}<p class="qg-history__text">${bits.join(" · ")}</p></li>`;
+  }).join("");
+  [...$("history").querySelectorAll(".qg-link[data-key]"), ...$("graph").querySelectorAll(".qg-link[data-key]")].forEach((a) =>
     a.addEventListener("click", (e) => { e.preventDefault(); router.navigate(`/browse/${a.dataset.key}`).catch(() => {}); }));
 
   setText("next-todo", "Next: move this ticket to In Progress (or click “AI Tune & Verify” on the QNX dashboard). The AI fix is tested in the QNX sandbox before anyone can approve it.");
@@ -207,9 +218,10 @@ if ("IntersectionObserver" in window) {
 // ---------- data ----------
 let lastData = null;
 let past = [];
+let graph = { items: [] };
 let lastKey = "";
 function draw() {
-  const key = JSON.stringify([lastData, past]);
+  const key = JSON.stringify([lastData, past, graph]);
   if (key === lastKey) return; // nothing changed: the 5 s refresh never flickers or replays animations
   lastKey = key;
   const d = lastData;
@@ -218,7 +230,7 @@ function draw() {
     show("empty");
     return;
   }
-  fill(d, past);
+  fill(d, past, graph);
   show(STATE[d.statusCategory] || "todo");
 }
 async function load() {
@@ -241,10 +253,18 @@ async function loadPast() {
     // The history is extra; the panel works without it.
   }
 }
+async function loadGraph() {
+  try {
+    graph = (await invoke("getConnectedWork")) || { items: [] };
+    if (lastData) draw();
+  } catch (e) {
+    // Connected work is extra; the panel works without it.
+  }
+}
 
 view.theme.enable().catch(() => {});
 // First paint waits (briefly) for the history too, so the entrance animation is not cut short by a redraw.
-Promise.race([loadPast(), new Promise((r) => setTimeout(r, 1500))]).then(load);
+Promise.race([Promise.all([loadPast(), loadGraph()]), new Promise((r) => setTimeout(r, 1500))]).then(load);
 setInterval(() => { if (!document.hidden) load(); }, 5000); // follows the ticket as it moves on the board
-setInterval(() => { if (!document.hidden) loadPast(); }, 60000); // history changes rarely
+setInterval(() => { if (!document.hidden) { loadPast(); loadGraph(); } }, 60000); // history and links change rarely
 requestAnimationFrame(() => requestAnimationFrame(() => document.documentElement.classList.remove("qg-preload")));

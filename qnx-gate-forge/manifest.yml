@@ -41,6 +41,8 @@
         Past tickets: if a past ticket has sameProgram true, say this same program caused an
         earlier incident (give its key) and, if it has a decision, what fix a human approved
         then and the latency it reached. Use only the data returned; never invent past tickets.
+        Connected work: if connectedWork (from the Teamwork Graph) is not empty, name the linked
+        or blocking tickets by key and status in one short sentence; otherwise say nothing about it.
         3. Status "Done": say in one or two sentences that the fix was already approved
            and the OTA release is unlocked. Do not ask any question and do not approve.
         4. When the user asks to approve and the status is "In Progress", invoke
@@ -75,8 +77,8 @@
       function: ticket-context-fn
       actionVerb: GET
       description: >
-        Read-only. Returns the Jira status, the measured latency numbers and similar
-        past QNX-Gate tickets for an issue.
+        Read-only. Returns the Jira status, the measured latency numbers, similar
+        past QNX-Gate tickets and the connected work from the Teamwork Graph for an issue.
       inputs:
         issueKey:
           title: Jira Issue Key
@@ -147,6 +149,8 @@ permissions:
     - read:jira-work
     - write:jira-work
     - storage:app
+    - read:graph:issue:jira
+    - read:graph:issue-status:jira
   external:
     fetch:
       backend:

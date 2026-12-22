@@ -7,11 +7,17 @@ export const jira = {
   comments: [],
   flagged: {},
   opts: {},
+  links: [],
+  graph: null, // what the Teamwork Graph answers (null: no data)
+  graphCalls: [],
   reset(issues, opts = {}) {
     this.issues = { ...issues };
     this.comments = [];
     this.flagged = {};
     this.opts = opts;
+    this.links = [];
+    this.graph = null;
+    this.graphCalls = [];
   },
   status(key) {
     return this.issues[key];
@@ -27,14 +33,27 @@ async function requestJira(path, init = {}) {
   if (path === "/rest/api/3/field") {
     return reply(200, jira.opts.noFlaggedField ? [] : [{ id: "customfield_10021", name: "Flagged" }]);
   }
+  if (path === "/rest/api/3/issueLink" && method === "POST") {
+    jira.links.push(JSON.parse(init.body));
+    return reply(201, {});
+  }
+  if (path === "/rest/api/3/issue" && method === "POST") {
+    // New ticket: the next number after the highest one, in To Do.
+    const n = Math.max(0, ...Object.keys(jira.issues).map((k) => Number(k.split("-")[1]))) + 1;
+    jira.issues[`QNX-${n}`] = "To Do";
+    return reply(201, { key: `QNX-${n}`, id: String(n) });
+  }
   if (path === "/rest/api/3/search/jql") {
-    // Enough of JQL for the app: every ticket except `key != "X"`, newest (highest number) first.
-    const not = (JSON.parse(init.body).jql.match(/key != "([^"]+)"/) || [])[1];
+    // Enough of JQL for the app: every ticket except `key != "X"`, or `id in (..)`, newest (highest number) first.
+    const jql = JSON.parse(init.body).jql;
+    const not = (jql.match(/key != "([^"]+)"/) || [])[1];
+    const ids = (jql.match(/id in \(([^)]*)\)/) || [])[1];
     const keys = Object.keys(jira.issues)
       .filter((k) => k !== not)
+      .filter((k) => !ids || ids.split(",").includes(k.split("-")[1]))
       .sort((a, b) => Number(b.split("-")[1]) - Number(a.split("-")[1]));
     return reply(200, {
-      issues: keys.map((k) => ({ key: k, fields: { summary: `[QNX-Gate] ${k}`, status: { name: jira.issues[k], statusCategory: { key: CATEGORY[jira.issues[k]] } } } })),
+      issues: keys.map((k) => ({ key: k, id: k.split("-")[1], fields: { summary: `[QNX-Gate] ${k}`, status: { name: jira.issues[k], statusCategory: { key: CATEGORY[jira.issues[k]] } } } })),
     });
   }
   const st = path.match(/^\/rest\/api\/3\/status\/(.+)$/);
@@ -53,7 +72,7 @@ async function requestJira(path, init = {}) {
     return reply(204, {});
   }
   if (!sub) {
-    return reply(200, { key, fields: { status: { name: cur, statusCategory: { key: CATEGORY[cur] } } } });
+    return reply(200, { key, id: key.split("-")[1], fields: { status: { name: cur, statusCategory: { key: CATEGORY[cur] } } } });
   }
   if (sub === "/comment") {
     jira.comments.push({ key, body: JSON.parse(init.body) });
@@ -73,7 +92,11 @@ async function requestJira(path, init = {}) {
 
 export { IDS };
 export const route = (strings, ...values) => strings.reduce((acc, s, i) => acc + s + (i < values.length ? values[i] : ""), "");
-const api = { asApp: () => ({ requestJira }), fetch: async () => reply(200, {}) };
+async function requestTeamworkGraph(query, variables) {
+  jira.graphCalls.push({ query, variables });
+  return reply(200, jira.graph || { data: null });
+}
+const api = { asApp: () => ({ requestJira }), asUser: () => ({ requestTeamworkGraph }), fetch: async () => reply(200, {}) };
 export default api;
 
 const store = new Map();

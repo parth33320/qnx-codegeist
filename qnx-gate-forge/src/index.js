@@ -132,8 +132,88 @@ async function createIncidentIssue(payload) {
   }
   if (created.key) {
     await kvs.set(`telemetry:${created.key}`, payload);
+    try {
+      await linkToEarlierIncident(created.key);
+    } catch (e) {
+      // The link is extra: the incident ticket matters, not the link.
+    }
   }
   return created;
+}
+
+// When the same program caused an earlier incident, link the two tickets in Jira ("relates to").
+// The link becomes part of the Teamwork Graph, so the history follows the ticket everywhere.
+async function linkToEarlierIncident(issueKey) {
+  const earlier = (await pastIncidents(issueKey, 5)).find((r) => r.sameProgram);
+  if (!earlier) return null;
+  const res = await api.asApp().requestJira(route`/rest/api/3/issueLink`, {
+    method: "POST",
+    headers: { Accept: "application/json", "Content-Type": "application/json" },
+    body: JSON.stringify({ type: { name: "Relates" }, inwardIssue: { key: earlier.key }, outwardIssue: { key: issueKey } }),
+  });
+  return res.ok ? earlier.key : null;
+}
+
+// Teamwork Graph: the Jira work items connected to a ticket (linked, blocking, blocked by, parent, child).
+// It is read as the signed-in user, so people only see the work they are allowed to see.
+const GRAPH_KINDS = { linked: "LINKED", blocks: "BLOCKS", blockedBy: "BLOCKED_BY", parent: "PARENT", child: "CHILD" };
+const GRAPH_RELATION = { linked: "linked", blocks: "blocks", blockedBy: "blocked by", parent: "parent", child: "child" };
+const CONNECTED_WORK_QUERY = `query qnxGateConnectedWork($id: ID!) {${Object.entries(GRAPH_KINDS)
+  .map(([alias, kind]) => `
+  ${alias}: jiraWorkItemHierarchy(id: $id, kinds: [${kind}], first: 10) {
+    edges { node { __typename ... on JiraWorkItem { id title status { name } } } }
+  }`)
+  .join("")}
+}`;
+
+function cloudIdFrom(context) {
+  if (context?.cloudId) return context.cloudId;
+  const m = String(context?.installContext || "").match(/site\/([^/]+)$/);
+  return m ? m[1] : null;
+}
+
+async function connectedWork(issueId, cloudId) {
+  const none = { source: "Teamwork Graph", available: false, items: [] };
+  if (!/^\d+$/.test(String(issueId || "")) || !cloudId || typeof api.asUser !== "function") return none;
+  let body;
+  try {
+    const res = await api.asUser().requestTeamworkGraph(CONNECTED_WORK_QUERY, { id: `ari:cloud:jira:${cloudId}:issue/${issueId}` });
+    body = await res.json();
+  } catch (e) {
+    return none;
+  }
+  const items = [];
+  const seen = new Set([String(issueId)]);
+  for (const alias of Object.keys(GRAPH_KINDS)) {
+    for (const edge of body?.data?.[alias]?.edges || []) {
+      const node = edge?.node;
+      const id = String(node?.id || "").split("/").pop();
+      if (!/^\d+$/.test(id) || seen.has(id)) continue;
+      seen.add(id);
+      items.push({ id, title: node.title || "", status: node.status?.name || "", relation: GRAPH_RELATION[alias] });
+    }
+  }
+  // The graph gives ids; one Jira search adds the issue keys (for links) and the status colour.
+  if (items.length) {
+    try {
+      const res = await api.asApp().requestJira(route`/rest/api/3/search/jql`, {
+        method: "POST",
+        headers: { Accept: "application/json", "Content-Type": "application/json" },
+        body: JSON.stringify({ jql: `id in (${items.map((i) => i.id).join(",")})`, maxResults: 50, fields: ["status"] }),
+      });
+      const found = res.ok ? (await res.json()).issues || [] : [];
+      for (const item of items) {
+        const hit = found.find((i) => String(i.id) === item.id);
+        if (!hit) continue;
+        item.key = hit.key;
+        item.status = item.status || hit.fields?.status?.name || "";
+        item.statusCategory = (hit.fields?.status?.statusCategory?.key || "").toLowerCase();
+      }
+    } catch (e) {
+      // Keys are a nicety; the graph data stands on its own.
+    }
+  }
+  return { source: "Teamwork Graph", available: Boolean(body?.data), items };
 }
 
 export async function onQnxWebhook(req) {
@@ -310,7 +390,7 @@ export async function approveQnxPolicy(payload) {
   return { approved: true, status: after.name, issueKey, proposalId, message: `Approved: ${issueKey} is now ${after.name}.${note}` };
 }
 
-export async function getQnxTicketContext(payload) {
+export async function getQnxTicketContext(payload, context) {
   const { issueKey } = resolveIssueKey(payload);
   if (!issueKey) return { error: "No Jira ticket. Open the QNX-Gate ticket and ask again." };
   const issueRes = await api.asApp().requestJira(route`/rest/api/3/issue/${issueKey}?fields=status,summary,description`, {
@@ -327,10 +407,11 @@ export async function getQnxTicketContext(payload) {
       : category === "indeterminate"
         ? "Sandbox-verified and awaiting human approval. Ask whether to approve."
         : "Not verified yet. Move it to In Progress: QNX-Gate tests an AI fix in the QNX sandbox (the QNX dashboard's AI Tune & Verify; sample tickets get the fix from a recorded sandbox run).";
-  const [telemetry, testedFix, similar] = await Promise.all([
+  const [telemetry, testedFix, similar, graph] = await Promise.all([
     kvs.get(`telemetry:${issueKey}`),
     kvs.get(`verified:${issueKey}`),
     pastIncidents(issueKey),
+    connectedWork(issue.id, cloudIdFrom(context) || cloudIdFrom(payload?.context)),
   ]);
   return {
     issueKey,
@@ -342,6 +423,8 @@ export async function getQnxTicketContext(payload) {
     testedFix: testedFix || null,
     // sameProgram: the same program caused an earlier incident; decision: what a human approved then.
     similarPastTickets: similar,
+    // From the Teamwork Graph: Jira work connected to this ticket (linked, blocking, parent, child).
+    connectedWork: graph.items,
   };
 }
 // Board guard: a QNX-Gate ticket may not jump from To Do straight to Done (no tested fix),
@@ -570,6 +653,10 @@ resolverDef.define("getPastIncidents", async ({ context }) => {
   const issueKey = context?.extension?.issue?.key;
   return issueKey ? pastIncidents(issueKey, 4) : [];
 });
+
+resolverDef.define("getConnectedWork", async ({ context }) =>
+  connectedWork(context?.extension?.issue?.id, cloudIdFrom(context))
+);
 
 resolverDef.define("getTelemetry", async ({ context }) => {
   const issueKey = context.extension.issue.key;
